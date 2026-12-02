@@ -178,13 +178,21 @@ test('user can create an instance as administrator or request to join it', async
   });
   assert.equal(member.status, 201);
 
+  const lookup = await fetch(`${base}/api/v1/auth/instances/lookup?nome=Equipa`, {
+    headers: { authorization: `Bearer ${member.body.token}` },
+  });
+  assert.equal(lookup.status, 200);
+  const tenants = await lookup.json();
+  assert.equal(tenants.length, 1);
+  assert.equal(tenants[0].nome, 'Equipa Giro');
+
   const requested = await fetch(`${base}/api/v1/auth/instances/request`, {
     method: 'POST',
     headers: {
       authorization: `Bearer ${member.body.token}`,
       'content-type': 'application/json',
     },
-    body: JSON.stringify({ codigo: createdBody.instancia.codigoConvite }),
+    body: JSON.stringify({ tenantId: tenants[0].id }),
   });
   assert.equal(requested.status, 201);
   const requestedBody = await requested.json();

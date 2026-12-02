@@ -51,20 +51,23 @@ export function authService(repo, env) {
         token: signToken(updated, env.JWT_SECRET),
       };
     },
-    async lookupInstance(codigoConvite) {
+    async lookupInstanceByName(nomeEmpresa) {
       const instances = await repo.list('Instancia', { skip: 0, take: 1000 });
-      const instancia = instances.find((item) => item.codigoConvite === codigoConvite.trim().toUpperCase());
-      if (!instancia) throw Object.assign(new Error('Código de convite inválido'), { status: 404 });
-      return {
-        id: instancia.idInstancia ?? instancia.id,
-        nome: instancia.nome,
-        descricao: instancia.descricao,
-        codigoConvite: instancia.codigoConvite,
-      };
+      const query = nomeEmpresa.trim().toLocaleLowerCase('pt-PT');
+      const matches = instances
+        .filter((item) => String(item.nome || '').toLocaleLowerCase('pt-PT').includes(query))
+        .map((item) => ({
+          id: item.idInstancia ?? item.id,
+          nome: item.nome,
+          descricao: item.descricao,
+          codigoConvite: item.codigoConvite,
+        }));
+      if (matches.length === 0) throw Object.assign(new Error('Nenhum tenant encontrado com esse nome'), { status: 404 });
+      return matches;
     },
-    async requestInstanceJoin(userId, codigoConvite) {
-      const found = await this.lookupInstance(codigoConvite);
-      const instancia = await repo.findById('Instancia', found.id);
+    async requestInstanceJoin(userId, tenantId) {
+      const instancia = await repo.findById('Instancia', tenantId);
+      if (!instancia) throw Object.assign(new Error('Tenant não encontrado'), { status: 404 });
       const idInstancia = instancia.idInstancia ?? instancia.id;
       const memberships = await repo.list('MembroInstancia', { skip: 0, take: 1000 });
       const existing = memberships.find((item) => (item.idInstancia === idInstancia) && (item.idUtilizador === userId));

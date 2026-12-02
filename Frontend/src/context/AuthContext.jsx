@@ -163,16 +163,16 @@ const mapApiUser = (apiUser) => ({
     return result
   }, [])
 
-  const requestInstanceJoin = useCallback(async (code) => {
+  const requestInstanceJoin = useCallback(async (tenantId) => {
     const result = await apiRequest('/auth/instances/request', {
       method: 'POST',
-      body: JSON.stringify({ codigo: code }),
+      body: JSON.stringify({ tenantId }),
     })
     return result
   }, [])
 
-  const lookupInstance = useCallback(async (code) => {
-    return apiRequest(`/auth/instances/lookup?codigo=${encodeURIComponent(code)}`)
+  const lookupInstance = useCallback(async (companyName) => {
+    return apiRequest(`/auth/instances/lookup?nome=${encodeURIComponent(companyName)}`)
   }, [])
 
   const listInstanceRequests = useCallback(async (instanceId) => {

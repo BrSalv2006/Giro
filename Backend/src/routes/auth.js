@@ -29,17 +29,17 @@ export function authRoutes(service, authenticate) {
     });
     router.post('/instances/request', authenticate, async (req, res, next) => {
       try {
-        const input = z.object({ codigo: z.string().trim().min(6) }).parse(sanitizeBody(req.body));
-        res.status(201).json(await service.requestInstanceJoin(req.user.sub, input.codigo));
+        const input = z.object({ tenantId: z.string().trim().min(1) }).parse(sanitizeBody(req.body));
+        res.status(201).json(await service.requestInstanceJoin(req.user.sub, input.tenantId));
       } catch (e) {
         next(e);
       }
     });
     router.get('/instances/lookup', authenticate, async (req, res, next) => {
       try {
-        const codigo = typeof req.query.codigo === 'string' ? req.query.codigo.trim() : '';
-        if (codigo.length < 6) throw Object.assign(new Error('Indique um identificador válido'), { status: 400 });
-        res.json(await service.lookupInstance(codigo));
+        const nome = typeof req.query.nome === 'string' ? req.query.nome.trim() : '';
+        if (nome.length < 2) throw Object.assign(new Error('Indique pelo menos duas letras do nome da empresa'), { status: 400 });
+        res.json(await service.lookupInstanceByName(nome));
       } catch (e) {
         next(e);
       }

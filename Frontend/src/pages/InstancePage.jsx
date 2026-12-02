@@ -11,24 +11,27 @@ export function InstancePage() {
   const [mode, setMode] = useState('choose')
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
-  const [code, setCode] = useState('')
+  const [companyName, setCompanyName] = useState('')
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState('')
   const [error, setError] = useState('')
+  const [tenants, setTenants] = useState([])
   const [tenant, setTenant] = useState(null)
   const [lookingUp, setLookingUp] = useState(false)
 
   const handleLookup = async () => {
     setError('')
+    setTenants([])
     setTenant(null)
-    if (code.trim().length < 6) {
-      setError('Indique um identificador de tenant válido.')
+    if (companyName.trim().length < 2) {
+      setError('Indique pelo menos duas letras do nome da empresa.')
       return
     }
     setLookingUp(true)
     try {
-      const found = await lookupInstance(code.trim())
-      setTenant(found)
+      const found = await lookupInstance(companyName.trim())
+      setTenants(found)
+      if (found.length === 1) setTenant(found[0])
     } catch (submitError) {
       setError(submitError.message)
     } finally {
@@ -63,9 +66,11 @@ export function InstancePage() {
     }
     setLoading(true)
     try {
-      await requestInstanceJoin(code.trim())
+      await requestInstanceJoin(tenant.id)
       setSuccess('Pedido enviado. Aguarde aprovação do administrador da instância.')
-      setCode('')
+      setCompanyName('')
+      setTenants([])
+      setTenant(null)
     } catch (submitError) {
       setError(submitError.message)
     } finally {
@@ -121,13 +126,14 @@ export function InstancePage() {
         {mode === 'join' && (
           <form onSubmit={handleJoin} className="mt-7 space-y-4">
             <TextField
-              label="Identificador do tenant"
-              value={code}
+              label="Nome da empresa"
+              value={companyName}
               onChange={(event) => {
-                setCode(event.target.value.toUpperCase())
+                setCompanyName(event.target.value)
+                setTenants([])
                 setTenant(null)
               }}
-              placeholder="Ex: 6F2A91BC"
+              placeholder="Ex: Acme Tecnologia"
               required
               autoComplete="off"
             />
@@ -145,6 +151,21 @@ export function InstancePage() {
                 <p className="text-xs font-bold tracking-wider text-brand-action uppercase">Tenant encontrado</p>
                 <p className="mt-1 font-bold text-fg-primary">{tenant.nome}</p>
                 {tenant.descricao && <p className="mt-1 text-sm text-fg-secondary">{tenant.descricao}</p>}
+              </div>
+            )}
+            {tenants.length > 1 && (
+              <div className="space-y-2">
+                {tenants.map((item) => (
+                  <button
+                    type="button"
+                    key={item.id}
+                    onClick={() => setTenant(item)}
+                    className="w-full p-3 text-left rounded-lg border border-border-subtle bg-bg-surface hover:border-brand-primary"
+                  >
+                    <p className="text-sm font-bold text-fg-primary">{item.nome}</p>
+                    {item.descricao && <p className="mt-1 text-xs text-fg-secondary">{item.descricao}</p>}
+                  </button>
+                ))}
               </div>
             )}
             <div className="flex gap-3">

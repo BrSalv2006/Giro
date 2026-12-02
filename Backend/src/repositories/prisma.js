@@ -11,6 +11,7 @@ const primaryKeys = {
   Log: 'idLog', Sprint: 'idSprint', RoadmapRelease: 'idRelease',
   UserStory: 'idTarefa', Dependencia: 'idDependencia'
 };
+const publicUser = { select: { idUtilizador: true, nome: true, email: true, papel: true, ativo: true, dataRegisto: true } };
 
 export class PrismaRepository {
   constructor(prisma) { this.prisma = prisma; }
@@ -22,14 +23,14 @@ export class PrismaRepository {
   async list(model, options = {}) {
     const { skip, take } = normalizePagination(options);
     const include = {
-      Pedido: { autor: true, votos: true, comentarios: { include: { utilizador: true } }, historico: true, userStories: true },
+      Pedido: { autor: publicUser, votos: true, comentarios: { include: { utilizador: publicUser } }, historico: true, userStories: true },
       Utilizador: { pedidos: true, notificacoes: true, logs: true },
-      UserStory: { pedido: true, sprint: true, responsavel: true, release: true, dependenciasOrigem: true, dependenciasDestino: true },
+      UserStory: { pedido: true, sprint: true, responsavel: publicUser, release: true, dependenciasOrigem: true, dependenciasDestino: true },
       Sprint: { userStories: true },
       RoadmapRelease: { userStories: true },
-      Notificacao: { utilizador: true, pedido: true },
-      Comentario: { utilizador: true, pedido: true },
-      HistoricoPedido: { editor: true, pedido: true },
+      Notificacao: { utilizador: publicUser, pedido: true },
+      Comentario: { utilizador: publicUser, pedido: true },
+      HistoricoPedido: { editor: publicUser, pedido: true },
       Dependencia: { tarefaOrigem: true, tarefaDestino: true },
     }[model];
     const orderBy = model === 'Pedido' ? { dataCriacao: 'desc' }

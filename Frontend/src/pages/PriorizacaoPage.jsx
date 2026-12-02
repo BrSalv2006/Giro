@@ -388,7 +388,7 @@ export function PriorizacaoPage() {
                 <h2 className="text-base font-bold text-fg-primary">
                   Sugestões de IA para o próximo Sprint
                 </h2>
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#8B5CF6] text-white">
+                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#6D28D9] text-white">
                   Gemini AI · Dados protegidos
                 </span>
               </div>
@@ -629,11 +629,11 @@ export function PriorizacaoPage() {
           <div className="p-4 rounded-xl border border-[#FECACA] bg-[#FEE2E2]/20 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FEE2E2] text-[#DC2626] border border-[#FECACA]">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]">
                   <AlertCircle className="w-3.5 h-3.5" />
                   Reconsiderar (Baixo Impacto · Alto Esforço)
                 </span>
-                <span className="text-xs font-semibold text-[#DC2626]">Descartar / Congelar</span>
+                <span className="text-xs font-semibold text-[#B91C1C]">Descartar / Congelar</span>
               </div>
               <p className="text-[11px] text-fg-secondary mb-3">
                 Itens com relação custo-benefício desfavorável. Devem ser descartados ou repensados.
@@ -649,7 +649,7 @@ export function PriorizacaoPage() {
                     >
                       <div className="space-y-0.5 min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-[#DC2626] shrink-0">{item.id}</span>
+                          <span className="font-bold text-[#B91C1C] shrink-0">{item.id}</span>
                           <span className="font-medium text-fg-primary truncate">{item.title}</span>
                         </div>
                         <div className="text-[11px] text-fg-secondary flex items-center gap-2">
@@ -660,7 +660,7 @@ export function PriorizacaoPage() {
                           <span className="font-semibold text-brand-action">Score: {item.score}</span>
                         </div>
                       </div>
-                      <span className="text-[11px] text-[#DC2626] font-medium px-2 py-0.5 bg-[#FEE2E2] rounded shrink-0">
+                      <span className="text-[11px] text-[#B91C1C] font-medium px-2 py-0.5 bg-[#FEE2E2] rounded shrink-0">
                         Congelado
                       </span>
                     </div>
@@ -764,7 +764,7 @@ export function PriorizacaoPage() {
                             ? 'bg-[#DCFCE7] text-[#15803D]'
                             : item.impact === 'Médio'
                             ? 'bg-[#FEF3C7] text-[#B45309]'
-                            : 'bg-[#FEE2E2] text-[#DC2626]'
+                            : 'bg-[#FEE2E2] text-[#B91C1C]'
                         }`}
                       >
                         {item.impact}

@@ -166,6 +166,7 @@ export function Avatar({
       {/* Status Presence Badge */}
       {status !== 'none' && (
         <span
+          role="status"
           className={cn(
             'absolute bottom-0 right-0 rounded-full ring-white',
             sizeStyle.dot,

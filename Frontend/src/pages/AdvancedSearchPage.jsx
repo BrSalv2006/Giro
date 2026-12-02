@@ -309,8 +309,9 @@ export function AdvancedSearchPage() {
           {/* Filtros complementares: Estado & Ordenação */}
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5 text-xs text-fg-secondary">
-              <span>Estado:</span>
+              <label htmlFor="search-status-filter">Estado:</label>
               <select
+                id="search-status-filter"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="h-8 px-2 rounded-lg bg-bg-page border border-border-subtle text-xs text-fg-primary focus:outline-none focus:ring-1 focus:ring-brand-action cursor-pointer"
@@ -325,8 +326,9 @@ export function AdvancedSearchPage() {
             </div>
 
             <div className="flex items-center gap-1.5 text-xs text-fg-secondary">
-              <span>Ordenar por:</span>
+              <label htmlFor="search-sort-by">Ordenar por:</label>
               <select
+                id="search-sort-by"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 className="h-8 px-2 rounded-lg bg-bg-page border border-border-subtle text-xs text-fg-primary focus:outline-none focus:ring-1 focus:ring-brand-action cursor-pointer"
@@ -374,9 +376,9 @@ export function AdvancedSearchPage() {
           <div className="w-12 h-12 rounded-full bg-bg-page mx-auto flex items-center justify-center text-fg-secondary">
             <SearchIcon size={24} />
           </div>
-          <h3 className="text-base font-bold text-fg-primary">
+          <h2 className="text-base font-bold text-fg-primary">
             Nenhum resultado encontrado
-          </h3>
+          </h2>
           <p className="text-xs text-fg-secondary max-w-md mx-auto">
             Não foram encontrados registos para «{debouncedQuery}». Tente procurar por outros termos, remova os filtros de estado ou selecione «Todos».
           </p>
@@ -443,12 +445,12 @@ export function AdvancedSearchPage() {
                 </div>
 
                 {/* Título com Live Highlight */}
-                <h3 className="text-base font-bold text-fg-primary group-hover:text-brand-action transition-colors">
+                <h2 className="text-base font-bold text-fg-primary group-hover:text-brand-action transition-colors">
                   <HighlightText
                     text={item.title || item.name}
                     query={debouncedQuery}
                   />
-                </h3>
+                </h2>
 
                 {/* Descrição com Live Highlight */}
                 <p className="text-xs sm:text-sm text-fg-secondary line-clamp-2 leading-relaxed">

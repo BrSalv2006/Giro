@@ -39,7 +39,7 @@ export function authService(repo, env) {
     },
     async createInstance(userId, { nome, descricao }) {
       const user = await repo.findById('Utilizador', userId);
-      if (!user) throw Object.assign(new Error('Utilizador não encontrado'), { status: 404 });
+      if (!user) throw Object.assign(new Error('Sessão inválida. Inicie sessão novamente.'), { status: 401 });
       const codigoConvite = randomBytes(4).toString('hex').toUpperCase();
       const instancia = await repo.create('Instancia', { nome, descricao: descricao || null, codigoConvite });
       await repo.create('MembroInstancia', { idInstancia: instancia.idInstancia ?? instancia.id, idUtilizador: userId, papel: 'P05', estado: 'APROVADO' });

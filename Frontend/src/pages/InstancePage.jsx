@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 
 export function InstancePage() {
   const navigate = useNavigate()
-  const { currentUser, roleLabel, createInstance, requestInstanceJoin, lookupInstance } = useAuth()
+  const { currentUser, roleLabel, createInstance, requestInstanceJoin, lookupInstance, logout } = useAuth()
   const [mode, setMode] = useState('choose')
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
@@ -43,7 +43,7 @@ export function InstancePage() {
     event.preventDefault()
     setError('')
     if (!name.trim()) {
-      setError('Indique o nome da instância.')
+      setError('Indique o nome da empresa.')
       return
     }
     setLoading(true)
@@ -51,6 +51,11 @@ export function InstancePage() {
       await createInstance({ name: name.trim(), description: description.trim() })
       navigate('/')
     } catch (submitError) {
+      if (submitError.status === 401) {
+        logout()
+        navigate('/login')
+        return
+      }
       setError(submitError.message)
     } finally {
       setLoading(false)
@@ -61,7 +66,7 @@ export function InstancePage() {
     event.preventDefault()
     setError('')
     if (!tenant) {
-      setError('Pesquise primeiro o identificador do tenant.')
+      setError('Pesquise primeiro o nome da empresa e selecione o tenant.')
       return
     }
     setLoading(true)
@@ -182,7 +187,7 @@ export function InstancePage() {
         {mode === 'create' && (
           <form onSubmit={handleCreate} className="mt-7 space-y-4">
             <TextField
-              label="Nome da instância"
+              label="Nome da empresa"
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder="Ex: Produto Giro"

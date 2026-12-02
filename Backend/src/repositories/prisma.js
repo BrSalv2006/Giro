@@ -3,13 +3,15 @@ import { normalizePagination } from './pagination.js';
 const delegates = {
   Utilizador: 'utilizador', Pedido: 'pedido', HistoricoPedido: 'historicoPedido',
   Voto: 'voto', Comentario: 'comentario', Notificacao: 'notificacao', Log: 'log',
-  Sprint: 'sprint', RoadmapRelease: 'roadmapRelease', UserStory: 'userStory', Dependencia: 'dependencia'
+  Sprint: 'sprint', RoadmapRelease: 'roadmapRelease', UserStory: 'userStory', Dependencia: 'dependencia',
+  Instancia: 'instancia', MembroInstancia: 'membroInstancia'
 };
 const primaryKeys = {
   Utilizador: 'idUtilizador', Pedido: 'idPedido', HistoricoPedido: 'idHistorico',
   Voto: 'idVoto', Comentario: 'idComentario', Notificacao: 'idNotificacao',
   Log: 'idLog', Sprint: 'idSprint', RoadmapRelease: 'idRelease',
-  UserStory: 'idTarefa', Dependencia: 'idDependencia'
+  UserStory: 'idTarefa', Dependencia: 'idDependencia',
+  Instancia: 'idInstancia', MembroInstancia: 'idMembro'
 };
 
 export class PrismaRepository {

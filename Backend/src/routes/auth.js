@@ -19,6 +19,22 @@ export function authRoutes(service, authenticate) {
         next(e);
       }
     });
+    router.post('/instances', authenticate, async (req, res, next) => {
+      try {
+        const input = z.object({ nome: z.string().trim().min(1), descricao: z.string().trim().optional() }).parse(sanitizeBody(req.body));
+        res.status(201).json(await service.createInstance(req.user.sub, input));
+      } catch (e) {
+        next(e);
+      }
+    });
+    router.post('/instances/join', authenticate, async (req, res, next) => {
+      try {
+        const input = z.object({ codigo: z.string().trim().min(6) }).parse(sanitizeBody(req.body));
+        res.json(await service.joinInstance(req.user.sub, input.codigo));
+      } catch (e) {
+        next(e);
+      }
+    });
   }
   return router;
 }

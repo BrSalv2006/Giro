@@ -135,10 +135,10 @@ const mapApiUser = (apiUser) => ({
     return user
   }, [resetInactivity])
 
-  const register = useCallback(async ({ name, email, password, role = ROLE_CODES.CLIENT }) => {
+  const register = useCallback(async ({ name, email, password }) => {
     const result = await apiRequest('/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ nome: name, email, password, papel: role }),
+      body: JSON.stringify({ nome: name, email, password }),
     })
     setToken(result.token)
     const user = mapApiUser(result.user)
@@ -148,6 +148,34 @@ const mapApiUser = (apiUser) => ({
     resetInactivity()
     return user
   }, [resetInactivity])
+
+  const createInstance = useCallback(async ({ name, description }) => {
+    const result = await apiRequest('/auth/instances', {
+      method: 'POST',
+      body: JSON.stringify({ nome: name, descricao: description }),
+    })
+    setToken(result.token)
+    const user = mapApiUser(result.user)
+    localStorage.setItem('giro_user', JSON.stringify(user))
+    localStorage.setItem('giro_instance', JSON.stringify(result.instancia))
+    setCurrentUser(user)
+    setIsAuthenticated(true)
+    return result
+  }, [])
+
+  const joinInstance = useCallback(async (code) => {
+    const result = await apiRequest('/auth/instances/join', {
+      method: 'POST',
+      body: JSON.stringify({ codigo: code }),
+    })
+    setToken(result.token)
+    const user = mapApiUser(result.user)
+    localStorage.setItem('giro_user', JSON.stringify(user))
+    localStorage.setItem('giro_instance', JSON.stringify(result.instancia))
+    setCurrentUser(user)
+    setIsAuthenticated(true)
+    return result
+  }, [])
 
   const updateProfile = useCallback(async ({ name, email }) => {
     const result = await apiRequest('/auth/profile', {
@@ -198,6 +226,8 @@ const mapApiUser = (apiUser) => ({
     inactivityTimeoutMs,
     login,
     register,
+    createInstance,
+    joinInstance,
     updateProfile,
     logout,
     resetInactivity,

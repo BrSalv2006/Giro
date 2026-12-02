@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { normalizePagination } from './pagination.js';
 
-const models = ['Utilizador', 'Pedido', 'HistoricoPedido', 'Voto', 'Comentario', 'Notificacao', 'Log', 'Sprint', 'RoadmapRelease', 'UserStory', 'Dependencia'];
-const keys = { Utilizador: 'idUtilizador', Pedido: 'idPedido', HistoricoPedido: 'idHistorico', Voto: 'idVoto', Comentario: 'idComentario', Notificacao: 'idNotificacao', Log: 'idLog', Sprint: 'idSprint', RoadmapRelease: 'idRelease', UserStory: 'idTarefa', Dependencia: 'idDependencia' };
+const models = ['Utilizador', 'Instancia', 'MembroInstancia', 'Pedido', 'HistoricoPedido', 'Voto', 'Comentario', 'Notificacao', 'Log', 'Sprint', 'RoadmapRelease', 'UserStory', 'Dependencia'];
+const keys = { Utilizador: 'idUtilizador', Instancia: 'idInstancia', MembroInstancia: 'idMembro', Pedido: 'idPedido', HistoricoPedido: 'idHistorico', Voto: 'idVoto', Comentario: 'idComentario', Notificacao: 'idNotificacao', Log: 'idLog', Sprint: 'idSprint', RoadmapRelease: 'idRelease', UserStory: 'idTarefa', Dependencia: 'idDependencia' };
 const defaults = {
   Utilizador: { ativo: true },
   Pedido: { tags: [], estado: 'SUBMETIDO' },

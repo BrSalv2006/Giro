@@ -53,7 +53,7 @@ export function LoginPage() {
     try {
       await login(email, password)
       setLoading(false)
-      navigate('/')
+      navigate('/instancia')
     } catch (submitError) {
       setLoading(false)
       setError(submitError.message)

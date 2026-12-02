@@ -13,6 +13,7 @@ export { NotificationsPage } from './NotificationsPage.jsx'
 export { AdvancedSearchPage } from './AdvancedSearchPage.jsx'
 export { TeamSettingsPage } from './TeamSettingsPage.jsx'
 export { ProfilePage } from './ProfilePage.jsx'
+export { InstancePage } from './InstancePage.jsx'
 export { ComponentShowcasePage } from './ComponentShowcasePage.jsx'
 
 

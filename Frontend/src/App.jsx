@@ -23,6 +23,7 @@ import {
   AdvancedSearchPage,
   TeamSettingsPage,
   ProfilePage,
+  InstancePage,
   ComponentShowcasePage,
 } from './pages'
 
@@ -45,6 +46,7 @@ export default function App() {
                 {/* Redirecionamentos de conveniência */}
                 <Route path="/criar-conta" element={<Navigate to="/register" replace />} />
                 <Route path="/forgot-password" element={<Navigate to="/recuperar-senha" replace />} />
+                <Route path="/instancia" element={<ProtectedRoute><InstancePage /></ProtectedRoute>} />
 
                 {/* Rotas Principais Protegidas por Autenticação e RBAC */}
                 <Route

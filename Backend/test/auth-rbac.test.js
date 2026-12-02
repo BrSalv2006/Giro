@@ -145,6 +145,53 @@ test('authenticated user can update their own profile without changing their rol
   assert.equal(login.status, 200);
 });
 
+test('user can create an instance as administrator or join one with client privileges', async (t) => {
+  const { server, base } = await setup();
+  t.after(() => server.close());
+
+  const creator = await registerUser(base, {
+    nome: 'Criador',
+    email: 'criador-instancia@test.local',
+    password: 'password123',
+  });
+  assert.equal(creator.status, 201);
+  assert.equal(creator.body.user.papel, 'P04');
+
+  const created = await fetch(`${base}/api/v1/auth/instances`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${creator.body.token}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ nome: 'Equipa Giro', descricao: 'Instância de testes' }),
+  });
+  assert.equal(created.status, 201);
+  const createdBody = await created.json();
+  assert.equal(createdBody.membership.papel, 'P05');
+  assert.equal(createdBody.user.papel, 'P05');
+  assert.ok(createdBody.instancia.codigoConvite);
+
+  const member = await registerUser(base, {
+    nome: 'Novo membro',
+    email: 'membro-instancia@test.local',
+    password: 'password123',
+  });
+  assert.equal(member.status, 201);
+
+  const joined = await fetch(`${base}/api/v1/auth/instances/join`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${member.body.token}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ codigo: createdBody.instancia.codigoConvite }),
+  });
+  assert.equal(joined.status, 200);
+  const joinedBody = await joined.json();
+  assert.equal(joinedBody.membership.papel, 'P04');
+  assert.equal(joinedBody.user.papel, 'P04');
+});
+
 test('routes domain lifecycle actions cleanly through HTTP before resourceRouter', async (t) => {
   const { server, base } = await setup();
   t.after(() => server.close());

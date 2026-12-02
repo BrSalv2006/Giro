@@ -70,6 +70,32 @@ model Utilizador {
   notificacoes   Notificacao[]
   logs           Log[]
   userStories    UserStory[]        @relation("ResponsavelUserStory")
+  membrosInstancia MembroInstancia[]
+}
+
+model Instancia {
+  idInstancia    String            @id @default(uuid()) @map("id_instancia") @db.Uuid
+  nome           String
+  descricao      String?
+  codigoConvite  String            @unique @map("codigo_convite")
+  dataCriacao    DateTime          @default(now()) @map("data_criacao")
+  membros        MembroInstancia[]
+
+  @@map("instancia")
+}
+
+model MembroInstancia {
+  idMembro      String            @id @default(uuid()) @map("id_membro") @db.Uuid
+  idInstancia   String            @map("id_instancia") @db.Uuid
+  idUtilizador  String            @map("id_utilizador") @db.Uuid
+  papel         PapelUtilizador
+  dataEntrada   DateTime          @default(now()) @map("data_entrada")
+  instancia     Instancia         @relation(fields: [idInstancia], references: [idInstancia], onDelete: Cascade, onUpdate: Cascade)
+  utilizador    Utilizador        @relation(fields: [idUtilizador], references: [idUtilizador], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([idInstancia, idUtilizador])
+  @@index([idUtilizador])
+  @@map("membro_instancia")
 }
 
 model Pedido {

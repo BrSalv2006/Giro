@@ -41,7 +41,7 @@ function useSafeModal() {
 }
 
 const CATEGORY_MAP = {
-  BUG: { label: 'Bug', badgeClass: 'bg-[#FEE2E2] text-[#DC2626] border-[#FECACA]' },
+  BUG: { label: 'Bug', badgeClass: 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]' },
   MELHORIA: { label: 'Melhoria', badgeClass: 'bg-[#E0F2FE] text-[#0369A1] border-[#BAE6FD]' },
   NOVA_FUNCIONALIDADE: { label: 'Nova Funcionalidade', badgeClass: 'bg-[#DCFCE7] text-[#15803D] border-[#BBF7D0]' },
 }
@@ -352,9 +352,9 @@ export function PedidosPage() {
         {filteredPedidos.length === 0 ? (
           <div className="bg-bg-surface border border-dashed border-border-subtle rounded-xl p-12 text-center">
             <Layers className="w-10 h-10 text-fg-secondary/40 mx-auto mb-3" />
-            <h3 className="text-base font-semibold text-fg-primary">
+            <h2 className="text-base font-semibold text-fg-primary">
               Nenhum pedido encontrado
-            </h3>
+            </h2>
             <p className="text-xs text-fg-secondary mt-1 max-w-sm mx-auto">
               Não foram encontrados resultados para os filtros selecionados. Tente ajustar o termo de pesquisa ou a categoria.
             </p>
@@ -440,7 +440,7 @@ export function PedidosPage() {
                             {pedido.author?.name}
                           </span>
                           {pedido.author?.role && (
-                            <span className="text-fg-secondary/80">
+                            <span className="text-fg-secondary">
                               ({getRoleLabel(pedido.author.role)})
                             </span>
                           )}
@@ -612,9 +612,9 @@ export function PedidosPage() {
           aria-labelledby="delete-pedido-title"
         >
           <div className="max-w-md w-full bg-bg-surface rounded-2xl border border-border-subtle p-6 shadow-xl space-y-4">
-            <h3 id="delete-pedido-title" className="text-base font-bold text-fg-primary">
+            <h2 id="delete-pedido-title" className="text-base font-bold text-fg-primary">
               Confirmar eliminação de pedido
-            </h3>
+            </h2>
             <p className="text-xs text-fg-secondary leading-relaxed">
               Tem a certeza que pretende eliminar o pedido <strong>{pedidoToDelete.id}</strong> («{pedidoToDelete.title}»)? Esta ação ficará registada em auditoria (RNF-USA-03).
             </p>

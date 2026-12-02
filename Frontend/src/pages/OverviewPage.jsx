@@ -423,11 +423,11 @@ export function OverviewPage() {
           <div className="mt-5 pt-3.5 border-t border-border-subtle flex flex-wrap items-center justify-between text-xs text-fg-secondary">
             <span>Divisão por categorias:</span>
             <div className="flex items-center gap-2 font-medium">
-              <span className="text-[#DC2626]">Bug: {pedidoStats.categories.bug}</span>
+              <span className="text-[#B91C1C]">Bug: {pedidoStats.categories.bug}</span>
               <span>·</span>
-              <span className="text-[#0284C7]">Melhoria: {pedidoStats.categories.melhoria}</span>
+              <span className="text-[#0369A1]">Melhoria: {pedidoStats.categories.melhoria}</span>
               <span>·</span>
-              <span className="text-[#16A34A]">Nova Func.: {pedidoStats.categories.novaFunc}</span>
+              <span className="text-[#15803D]">Nova Func.: {pedidoStats.categories.novaFunc}</span>
             </div>
           </div>
         </div>
@@ -571,7 +571,7 @@ export function OverviewPage() {
             {/* Evento 4 - Marco Crítico Dinâmico */}
             <div className="p-3.5 rounded-lg border border-[#FDE68A] bg-[#FEF3C7]/40">
               <div className="flex items-center justify-between mb-2">
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F59E0B] text-white">
+                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#B45309] text-white">
                   {nextRelease?.marcoCritico ? 'MARCO CRÍTICO' : 'RELEASE'}
                 </span>
                 <span className="text-[11px] text-[#7A4D00] font-medium">{nextReleaseDateLabel}</span>

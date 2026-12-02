@@ -14,7 +14,7 @@ const TREND_CONFIGS = {
     ),
   },
   negative: {
-    container: 'bg-[#FEE2E2] text-[#DC2626] border-[#FECACA]',
+    container: 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]',
     arrow: (
       <svg className="w-3 h-3 shrink-0" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M6 2.5V9.5M6 9.5L2.5 6M6 9.5L9.5 6" strokeLinecap="round" strokeLinejoin="round" />
@@ -22,7 +22,7 @@ const TREND_CONFIGS = {
     ),
   },
   neutral: {
-    container: 'bg-[#E4E5EA] text-[#626976] border-[#CDD1D8]',
+    container: 'bg-[#E4E5EA] text-[#292D35] border-[#CDD1D8]',
     arrow: (
       <svg className="w-3 h-3 shrink-0" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M2.5 6H9.5" strokeLinecap="round" />

@@ -165,8 +165,8 @@ export function TraceabilityMatrixPage() {
             onClick={() => setStatusFilter('tracked')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               statusFilter === 'tracked'
-                ? 'bg-[#16A34A] text-white'
-                : 'bg-[#DCFCE7] text-[#16A34A] border border-[#BBF7D0]'
+                ? 'bg-[#15803D] text-white'
+                : 'bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]'
             }`}
           >
             Rastreado ({trackedCount})
@@ -175,8 +175,8 @@ export function TraceabilityMatrixPage() {
             onClick={() => setStatusFilter('partially_tracked')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               statusFilter === 'partially_tracked'
-                ? 'bg-[#D97706] text-white'
-                : 'bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A]'
+                ? 'bg-[#B45309] text-white'
+                : 'bg-[#FEF3C7] text-[#7A4D00] border border-[#FDE68A]'
             }`}
           >
             Parcial ({partialCount})
@@ -185,8 +185,8 @@ export function TraceabilityMatrixPage() {
             onClick={() => setStatusFilter('untracked')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               statusFilter === 'untracked'
-                ? 'bg-[#DC2626] text-white'
-                : 'bg-[#FEE2E2] text-[#DC2626] border border-[#FECACA]'
+                ? 'bg-[#B91C1C] text-white'
+                : 'bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]'
             }`}
           >
             Sem Cobertura ({untrackedCount})
@@ -306,7 +306,7 @@ export function TraceabilityMatrixPage() {
                             ? 'bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]'
                             : item.status === 'partially_tracked'
                             ? 'bg-[#FEF3C7] text-[#7A4D00] border border-[#FDE68A]'
-                            : 'bg-[#FEE2E2] text-[#DC2626] border border-[#FECACA]'
+                            : 'bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]'
                         }`}
                       >
                         {item.status === 'tracked'

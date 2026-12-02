@@ -42,7 +42,7 @@ export function authService(repo, env) {
       if (!user) throw Object.assign(new Error('Utilizador não encontrado'), { status: 404 });
       const codigoConvite = randomBytes(4).toString('hex').toUpperCase();
       const instancia = await repo.create('Instancia', { nome, descricao: descricao || null, codigoConvite });
-      await repo.create('MembroInstancia', { idInstancia: instancia.idInstancia ?? instancia.id, idUtilizador: userId, papel: 'P05' });
+      await repo.create('MembroInstancia', { idInstancia: instancia.idInstancia ?? instancia.id, idUtilizador: userId, papel: 'P05', estado: 'APROVADO' });
       const updated = await repo.update('Utilizador', userId, { papel: 'P05' });
       return {
         instancia,
@@ -51,10 +51,20 @@ export function authService(repo, env) {
         token: signToken(updated, env.JWT_SECRET),
       };
     },
-    async requestInstanceJoin(userId, codigoConvite) {
+    async lookupInstance(codigoConvite) {
       const instances = await repo.list('Instancia', { skip: 0, take: 1000 });
       const instancia = instances.find((item) => item.codigoConvite === codigoConvite.trim().toUpperCase());
       if (!instancia) throw Object.assign(new Error('Código de convite inválido'), { status: 404 });
+      return {
+        id: instancia.idInstancia ?? instancia.id,
+        nome: instancia.nome,
+        descricao: instancia.descricao,
+        codigoConvite: instancia.codigoConvite,
+      };
+    },
+    async requestInstanceJoin(userId, codigoConvite) {
+      const found = await this.lookupInstance(codigoConvite);
+      const instancia = await repo.findById('Instancia', found.id);
       const idInstancia = instancia.idInstancia ?? instancia.id;
       const memberships = await repo.list('MembroInstancia', { skip: 0, take: 1000 });
       const existing = memberships.find((item) => (item.idInstancia === idInstancia) && (item.idUtilizador === userId));
@@ -63,11 +73,43 @@ export function authService(repo, env) {
         if (existing.estado === 'APROVADO') throw Object.assign(new Error('Já pertence a esta instância'), { status: 409 });
       }
       const pedido = await repo.create('MembroInstancia', { idInstancia, idUtilizador: userId, papel: 'P04', estado: 'PENDENTE' });
+      const updatedMemberships = await repo.list('MembroInstancia', { skip: 0, take: 1000 });
+      const requester = await repo.findById('Utilizador', userId);
+      const admins = updatedMemberships.filter((item) =>
+        item.idInstancia === idInstancia && item.papel === 'P05' && item.estado === 'APROVADO'
+      );
+      for (const admin of admins) {
+        await repo.create('Notificacao', {
+          tipo: 'ALERTA',
+          mensagem: `${requester?.nome || 'Um utilizador'} pediu para entrar na instância ${instancia.nome}.`,
+          idUtilizador: admin.idUtilizador ?? admin.id,
+          idPedido: null,
+        });
+      }
       return {
         instancia,
         pedido: { id: pedido.idMembro ?? pedido.id, estado: 'PENDENTE' },
         status: 'PENDENTE',
       };
+    },
+    async listInstanceRequests(actorId, instanceId) {
+      const memberships = await repo.list('MembroInstancia', { skip: 0, take: 1000 });
+      const isAdmin = memberships.some((item) =>
+        item.idInstancia === instanceId && item.idUtilizador === actorId && item.papel === 'P05' && item.estado === 'APROVADO'
+      );
+      if (!isAdmin) throw Object.assign(new Error('Permissão insuficiente'), { status: 403 });
+      const pending = memberships.filter((item) => item.idInstancia === instanceId && item.estado === 'PENDENTE');
+      return Promise.all(pending.map(async (item) => {
+        const user = await repo.findById('Utilizador', item.idUtilizador);
+        return {
+          id: item.idMembro ?? item.id,
+          userId: item.idUtilizador,
+          nome: user?.nome || 'Utilizador',
+          email: user?.email || '',
+          papel: item.papel,
+          estado: item.estado,
+        };
+      }));
     },
     async reviewInstanceRequest(actorId, instanceId, memberId, estado) {
       const memberships = await repo.list('MembroInstancia', { skip: 0, take: 1000 });

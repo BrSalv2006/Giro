@@ -171,6 +171,21 @@ const mapApiUser = (apiUser) => ({
     return result
   }, [])
 
+  const lookupInstance = useCallback(async (code) => {
+    return apiRequest(`/auth/instances/lookup?codigo=${encodeURIComponent(code)}`)
+  }, [])
+
+  const listInstanceRequests = useCallback(async (instanceId) => {
+    return apiRequest(`/auth/instances/${instanceId}/requests`)
+  }, [])
+
+  const reviewInstanceRequest = useCallback(async (instanceId, memberId, estado) => {
+    return apiRequest(`/auth/instances/${instanceId}/requests/${memberId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ estado }),
+    })
+  }, [])
+
   const updateProfile = useCallback(async ({ name, email }) => {
     const result = await apiRequest('/auth/profile', {
       method: 'PATCH',
@@ -222,6 +237,9 @@ const mapApiUser = (apiUser) => ({
     register,
     createInstance,
     requestInstanceJoin,
+    lookupInstance,
+    listInstanceRequests,
+    reviewInstanceRequest,
     updateProfile,
     logout,
     resetInactivity,

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Avatar,
@@ -51,7 +51,7 @@ const ROLE_OPTIONS = [
  */
 export function TeamSettingsPage() {
   const navigate = useNavigate()
-  const { currentUser, role, roleLabel } = useSafeAuth()
+  const { currentUser, role, roleLabel, listInstanceRequests, reviewInstanceRequest } = useSafeAuth()
   const dataContext = useData()
 
   const workspaceConfig = dataContext.workspaceConfig || {}
@@ -92,6 +92,19 @@ export function TeamSettingsPage() {
   const [showInviteModal, setShowInviteModal] = useState(false)
   const [inviteEmail, setInviteEmail] = useState('')
   const [inviteRole, setInviteRole] = useState('Programador')
+  const [pendingRequests, setPendingRequests] = useState([])
+
+  useEffect(() => {
+    if (!isAdmin) return
+    const instance = (() => {
+      try { return JSON.parse(localStorage.getItem('giro_instance') || 'null') } catch { return null }
+    })()
+    if (!instance?.id && !instance?.idInstancia) return
+    const instanceId = instance.idInstancia || instance.id
+    listInstanceRequests?.(instanceId)
+      .then(setPendingRequests)
+      .catch(() => setPendingRequests([]))
+  }, [isAdmin, listInstanceRequests])
 
   const isAdmin = role === ROLES?.ADMIN || role === 'ADMIN'
   const isClient = role === ROLES?.CLIENT || role === 'CLIENT'
@@ -496,6 +509,55 @@ export function TeamSettingsPage() {
                   Pedir convite de membro
                 </Button>
               </div>
+
+              {isAdmin && pendingRequests.length > 0 && (
+                <div className="rounded-xl border border-border-subtle overflow-hidden">
+                  <div className="px-4 py-3 bg-brand-selection border-b border-border-subtle">
+                    <h3 className="text-sm font-bold text-fg-primary">Pedidos para entrar no tenant</h3>
+                    <p className="text-xs text-fg-secondary mt-0.5">
+                      Novos pedidos pendentes de aprovação.
+                    </p>
+                  </div>
+                  <div className="divide-y divide-border-subtle">
+                    {pendingRequests.map((request) => (
+                      <div key={request.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-semibold text-fg-primary">{request.nome}</p>
+                          <p className="text-xs text-fg-secondary">{request.email}</p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="secondary"
+                            className="h-9 px-3 text-xs"
+                            onClick={async () => {
+                              const instance = JSON.parse(localStorage.getItem('giro_instance') || 'null')
+                              if (!instance) return
+                              await reviewInstanceRequest(instance.idInstancia || instance.id, request.id, 'RECUSADO')
+                              setPendingRequests((items) => items.filter((item) => item.id !== request.id))
+                              setFeedbackMsg('Pedido recusado.')
+                            }}
+                          >
+                            Recusar
+                          </Button>
+                          <Button
+                            variant="primary"
+                            className="h-9 px-3 text-xs"
+                            onClick={async () => {
+                              const instance = JSON.parse(localStorage.getItem('giro_instance') || 'null')
+                              if (!instance) return
+                              await reviewInstanceRequest(instance.idInstancia || instance.id, request.id, 'APROVADO')
+                              setPendingRequests((items) => items.filter((item) => item.id !== request.id))
+                              setFeedbackMsg('Pedido aprovado.')
+                            }}
+                          >
+                            Aprovar
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="overflow-x-auto rounded-xl border border-border-subtle">
                 <table className="w-full text-left border-collapse">

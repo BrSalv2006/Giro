@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 
 export function InstancePage() {
   const navigate = useNavigate()
-  const { currentUser, roleLabel, createInstance, requestInstanceJoin } = useAuth()
+  const { currentUser, roleLabel, createInstance, requestInstanceJoin, lookupInstance } = useAuth()
   const [mode, setMode] = useState('choose')
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
@@ -15,6 +15,26 @@ export function InstancePage() {
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState('')
   const [error, setError] = useState('')
+  const [tenant, setTenant] = useState(null)
+  const [lookingUp, setLookingUp] = useState(false)
+
+  const handleLookup = async () => {
+    setError('')
+    setTenant(null)
+    if (code.trim().length < 6) {
+      setError('Indique um identificador de tenant válido.')
+      return
+    }
+    setLookingUp(true)
+    try {
+      const found = await lookupInstance(code.trim())
+      setTenant(found)
+    } catch (submitError) {
+      setError(submitError.message)
+    } finally {
+      setLookingUp(false)
+    }
+  }
 
   const handleCreate = async (event) => {
     event.preventDefault()
@@ -37,8 +57,8 @@ export function InstancePage() {
   const handleJoin = async (event) => {
     event.preventDefault()
     setError('')
-    if (code.trim().length < 6) {
-      setError('Indique um código de convite válido.')
+    if (!tenant) {
+      setError('Pesquise primeiro o identificador do tenant.')
       return
     }
     setLoading(true)
@@ -101,13 +121,32 @@ export function InstancePage() {
         {mode === 'join' && (
           <form onSubmit={handleJoin} className="mt-7 space-y-4">
             <TextField
-              label="Código da instância"
+              label="Identificador do tenant"
               value={code}
-              onChange={(event) => setCode(event.target.value.toUpperCase())}
-              placeholder="Ex: A1B2C3D4"
+              onChange={(event) => {
+                setCode(event.target.value.toUpperCase())
+                setTenant(null)
+              }}
+              placeholder="Ex: 6F2A91BC"
               required
               autoComplete="off"
             />
+            <Button
+              type="button"
+              variant="secondary"
+              loading={lookingUp}
+              onClick={handleLookup}
+              className="w-full"
+            >
+              Procurar tenant
+            </Button>
+            {tenant && (
+              <div className="p-4 rounded-lg border border-brand-primary/30 bg-brand-selection">
+                <p className="text-xs font-bold tracking-wider text-brand-action uppercase">Tenant encontrado</p>
+                <p className="mt-1 font-bold text-fg-primary">{tenant.nome}</p>
+                {tenant.descricao && <p className="mt-1 text-sm text-fg-secondary">{tenant.descricao}</p>}
+              </div>
+            )}
             <div className="flex gap-3">
               <Button type="button" variant="secondary" onClick={() => setMode('choose')}>
                 Voltar

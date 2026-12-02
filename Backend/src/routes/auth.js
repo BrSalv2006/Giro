@@ -35,6 +35,22 @@ export function authRoutes(service, authenticate) {
         next(e);
       }
     });
+    router.get('/instances/lookup', authenticate, async (req, res, next) => {
+      try {
+        const codigo = typeof req.query.codigo === 'string' ? req.query.codigo.trim() : '';
+        if (codigo.length < 6) throw Object.assign(new Error('Indique um identificador válido'), { status: 400 });
+        res.json(await service.lookupInstance(codigo));
+      } catch (e) {
+        next(e);
+      }
+    });
+    router.get('/instances/:instanceId/requests', authenticate, async (req, res, next) => {
+      try {
+        res.json(await service.listInstanceRequests(req.user.sub, req.params.instanceId));
+      } catch (e) {
+        next(e);
+      }
+    });
     router.patch('/instances/:instanceId/requests/:memberId', authenticate, async (req, res, next) => {
       try {
         const input = z.object({ estado: z.enum(['APROVADO', 'RECUSADO']) }).parse(sanitizeBody(req.body));

@@ -1,3 +1,5 @@
+CREATE TYPE "EstadoPedidoInstancia" AS ENUM ('PENDENTE', 'APROVADO', 'RECUSADO');
+
 CREATE TABLE "instancia" (
     "id_instancia" UUID NOT NULL,
     "nome" TEXT NOT NULL,
@@ -12,6 +14,7 @@ CREATE TABLE "membro_instancia" (
     "id_instancia" UUID NOT NULL,
     "id_utilizador" UUID NOT NULL,
     "papel" "PapelUtilizador" NOT NULL,
+    "estado" "EstadoPedidoInstancia" NOT NULL DEFAULT 'PENDENTE',
     "data_entrada" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "membro_instancia_pkey" PRIMARY KEY ("id_membro")
 );

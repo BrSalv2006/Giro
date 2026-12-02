@@ -145,7 +145,7 @@ test('authenticated user can update their own profile without changing their rol
   assert.equal(login.status, 200);
 });
 
-test('user can create an instance as administrator or join one with client privileges', async (t) => {
+test('user can create an instance as administrator or request to join it', async (t) => {
   const { server, base } = await setup();
   t.after(() => server.close());
 
@@ -178,7 +178,7 @@ test('user can create an instance as administrator or join one with client privi
   });
   assert.equal(member.status, 201);
 
-  const joined = await fetch(`${base}/api/v1/auth/instances/join`, {
+  const requested = await fetch(`${base}/api/v1/auth/instances/request`, {
     method: 'POST',
     headers: {
       authorization: `Bearer ${member.body.token}`,
@@ -186,10 +186,10 @@ test('user can create an instance as administrator or join one with client privi
     },
     body: JSON.stringify({ codigo: createdBody.instancia.codigoConvite }),
   });
-  assert.equal(joined.status, 200);
-  const joinedBody = await joined.json();
-  assert.equal(joinedBody.membership.papel, 'P04');
-  assert.equal(joinedBody.user.papel, 'P04');
+  assert.equal(requested.status, 201);
+  const requestedBody = await requested.json();
+  assert.equal(requestedBody.status, 'PENDENTE');
+  assert.equal(requestedBody.pedido.estado, 'PENDENTE');
 });
 
 test('routes domain lifecycle actions cleanly through HTTP before resourceRouter', async (t) => {

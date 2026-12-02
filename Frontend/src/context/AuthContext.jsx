@@ -163,17 +163,11 @@ const mapApiUser = (apiUser) => ({
     return result
   }, [])
 
-  const joinInstance = useCallback(async (code) => {
-    const result = await apiRequest('/auth/instances/join', {
+  const requestInstanceJoin = useCallback(async (code) => {
+    const result = await apiRequest('/auth/instances/request', {
       method: 'POST',
       body: JSON.stringify({ codigo: code }),
     })
-    setToken(result.token)
-    const user = mapApiUser(result.user)
-    localStorage.setItem('giro_user', JSON.stringify(user))
-    localStorage.setItem('giro_instance', JSON.stringify(result.instancia))
-    setCurrentUser(user)
-    setIsAuthenticated(true)
     return result
   }, [])
 
@@ -227,7 +221,7 @@ const mapApiUser = (apiUser) => ({
     login,
     register,
     createInstance,
-    joinInstance,
+    requestInstanceJoin,
     updateProfile,
     logout,
     resetInactivity,

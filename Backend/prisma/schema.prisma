@@ -89,6 +89,7 @@ model MembroInstancia {
   idInstancia   String            @map("id_instancia") @db.Uuid
   idUtilizador  String            @map("id_utilizador") @db.Uuid
   papel         PapelUtilizador
+  estado        EstadoPedidoInstancia @default(PENDENTE)
   dataEntrada   DateTime          @default(now()) @map("data_entrada")
   instancia     Instancia         @relation(fields: [idInstancia], references: [idInstancia], onDelete: Cascade, onUpdate: Cascade)
   utilizador    Utilizador        @relation(fields: [idUtilizador], references: [idUtilizador], onDelete: Cascade, onUpdate: Cascade)
@@ -96,6 +97,12 @@ model MembroInstancia {
   @@unique([idInstancia, idUtilizador])
   @@index([idUtilizador])
   @@map("membro_instancia")
+}
+
+enum EstadoPedidoInstancia {
+  PENDENTE
+  APROVADO
+  RECUSADO
 }
 
 model Pedido {

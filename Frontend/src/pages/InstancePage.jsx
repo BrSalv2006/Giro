@@ -7,12 +7,13 @@ import { useAuth } from '../context/AuthContext.jsx'
 
 export function InstancePage() {
   const navigate = useNavigate()
-  const { currentUser, roleLabel, createInstance, joinInstance } = useAuth()
+  const { currentUser, roleLabel, createInstance, requestInstanceJoin } = useAuth()
   const [mode, setMode] = useState('choose')
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [code, setCode] = useState('')
   const [loading, setLoading] = useState(false)
+  const [success, setSuccess] = useState('')
   const [error, setError] = useState('')
 
   const handleCreate = async (event) => {
@@ -42,8 +43,9 @@ export function InstancePage() {
     }
     setLoading(true)
     try {
-      await joinInstance(code.trim())
-      navigate('/')
+      await requestInstanceJoin(code.trim())
+      setSuccess('Pedido enviado. Aguarde aprovação do administrador da instância.')
+      setCode('')
     } catch (submitError) {
       setError(submitError.message)
     } finally {
@@ -69,6 +71,12 @@ export function InstancePage() {
           </div>
         )}
 
+        {success && (
+          <div role="status" className="mt-5 p-3 rounded-lg bg-[#DCFCE7] text-[#166534] text-sm">
+            {success}
+          </div>
+        )}
+
         {mode === 'choose' && (
           <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <button
@@ -76,8 +84,8 @@ export function InstancePage() {
               onClick={() => setMode('join')}
               className="p-5 text-left rounded-xl border border-border-subtle bg-bg-page hover:border-brand-primary transition-colors"
             >
-              <h2 className="font-bold text-fg-primary">Aderir a uma instância</h2>
-              <p className="mt-2 text-sm text-fg-secondary">Introduza o código de convite fornecido pelo administrador.</p>
+              <h2 className="font-bold text-fg-primary">Pedir acesso a uma instância</h2>
+              <p className="mt-2 text-sm text-fg-secondary">Introduza o código e aguarde a aprovação de um administrador.</p>
             </button>
             <button
               type="button"
@@ -105,7 +113,7 @@ export function InstancePage() {
                 Voltar
               </Button>
               <Button type="submit" variant="primary" loading={loading}>
-                Aderir
+                Enviar pedido
               </Button>
             </div>
           </form>

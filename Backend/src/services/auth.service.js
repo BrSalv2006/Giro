@@ -51,23 +51,38 @@ export function authService(repo, env) {
         token: signToken(updated, env.JWT_SECRET),
       };
     },
-    async joinInstance(userId, codigoConvite) {
+    async requestInstanceJoin(userId, codigoConvite) {
       const instances = await repo.list('Instancia', { skip: 0, take: 1000 });
       const instancia = instances.find((item) => item.codigoConvite === codigoConvite.trim().toUpperCase());
       if (!instancia) throw Object.assign(new Error('Código de convite inválido'), { status: 404 });
       const idInstancia = instancia.idInstancia ?? instancia.id;
       const memberships = await repo.list('MembroInstancia', { skip: 0, take: 1000 });
-      if (memberships.some((item) => (item.idInstancia === idInstancia) && (item.idUtilizador === userId))) {
-        throw Object.assign(new Error('Já pertence a esta instância'), { status: 409 });
+      const existing = memberships.find((item) => (item.idInstancia === idInstancia) && (item.idUtilizador === userId));
+      if (existing) {
+        if (existing.estado === 'PENDENTE') throw Object.assign(new Error('Já existe um pedido pendente para esta instância'), { status: 409 });
+        if (existing.estado === 'APROVADO') throw Object.assign(new Error('Já pertence a esta instância'), { status: 409 });
       }
-      await repo.create('MembroInstancia', { idInstancia, idUtilizador: userId, papel: 'P04' });
-      const updated = await repo.findById('Utilizador', userId);
+      const pedido = await repo.create('MembroInstancia', { idInstancia, idUtilizador: userId, papel: 'P04', estado: 'PENDENTE' });
       return {
         instancia,
-        membership: { papel: 'P04' },
-        user: { id: updated.idUtilizador ?? updated.id, nome: updated.nome, email: updated.email, papel: 'P04' },
-        token: signToken({ ...updated, papel: 'P04' }, env.JWT_SECRET),
+        pedido: { id: pedido.idMembro ?? pedido.id, estado: 'PENDENTE' },
+        status: 'PENDENTE',
       };
+    },
+    async reviewInstanceRequest(actorId, instanceId, memberId, estado) {
+      const memberships = await repo.list('MembroInstancia', { skip: 0, take: 1000 });
+      const adminMembership = memberships.find((item) =>
+        item.idInstancia === instanceId && item.idUtilizador === actorId && item.papel === 'P05' && item.estado === 'APROVADO'
+      );
+      if (!adminMembership) throw Object.assign(new Error('Permissão insuficiente'), { status: 403 });
+      const pedido = memberships.find((item) => (item.idMembro ?? item.id) === memberId && item.idInstancia === instanceId);
+      if (!pedido) throw Object.assign(new Error('Pedido não encontrado'), { status: 404 });
+      if (pedido.estado !== 'PENDENTE') throw Object.assign(new Error('Pedido já foi analisado'), { status: 409 });
+      const updated = await repo.update('MembroInstancia', memberId, { estado });
+      if (estado === 'APROVADO') {
+        await repo.update('Utilizador', pedido.idUtilizador, { papel: pedido.papel || 'P04' });
+      }
+      return { pedido: updated };
     }
   };
 }

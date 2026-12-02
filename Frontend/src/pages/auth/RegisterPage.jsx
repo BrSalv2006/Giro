@@ -166,7 +166,7 @@ export function RegisterPage() {
                   className="w-full h-11 text-sm font-semibold"
                   onClick={() => navigate('/instancia')}
                 >
-                  Selecionar instância
+                  Criar ou pedir acesso a uma instância
                 </Button>
                 <Button
                   variant="secondary"

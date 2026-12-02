@@ -27,10 +27,18 @@ export function authRoutes(service, authenticate) {
         next(e);
       }
     });
-    router.post('/instances/join', authenticate, async (req, res, next) => {
+    router.post('/instances/request', authenticate, async (req, res, next) => {
       try {
         const input = z.object({ codigo: z.string().trim().min(6) }).parse(sanitizeBody(req.body));
-        res.json(await service.joinInstance(req.user.sub, input.codigo));
+        res.status(201).json(await service.requestInstanceJoin(req.user.sub, input.codigo));
+      } catch (e) {
+        next(e);
+      }
+    });
+    router.patch('/instances/:instanceId/requests/:memberId', authenticate, async (req, res, next) => {
+      try {
+        const input = z.object({ estado: z.enum(['APROVADO', 'RECUSADO']) }).parse(sanitizeBody(req.body));
+        res.json(await service.reviewInstanceRequest(req.user.sub, req.params.instanceId, req.params.memberId, input.estado));
       } catch (e) {
         next(e);
       }

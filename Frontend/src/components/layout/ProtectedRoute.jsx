@@ -1,4 +1,4 @@
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Navigate, Outlet, useNavigate } from 'react-router-dom'
 import { ShieldAlert, LogIn, ArrowLeft } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { Button } from '../common/Button.jsx'
@@ -22,6 +22,14 @@ export function ProtectedRoute({ allowedRoles = [], children }) {
     logout,
   } = useAuth()
   const navigate = useNavigate()
+  const activeInstance = (() => {
+    try { return JSON.parse(localStorage.getItem('giro_instance') || 'null') } catch { return null }
+  })()
+  const requiresInstance = typeof window !== 'undefined' && window.location.pathname !== '/instancia' && window.location.pathname !== '/perfil'
+
+  if (isAuthenticated && requiresInstance && !activeInstance) {
+    return <Navigate to="/instancia" replace />
+  }
 
   // 1. Caso de Sessão Expirada por Inatividade (RNF-SEG-01) ou Não Autenticado
   if (!isAuthenticated) {

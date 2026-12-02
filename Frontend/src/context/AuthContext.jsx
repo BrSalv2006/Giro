@@ -143,6 +143,12 @@ const mapApiUser = (apiUser) => ({
     setToken(result.token)
     const user = mapApiUser(result.user)
     localStorage.setItem('giro_user', JSON.stringify(user))
+    localStorage.removeItem('giro_instance')
+    if (result.activeInstance) {
+      localStorage.setItem('giro_instance', JSON.stringify(result.activeInstance))
+    } else {
+      localStorage.removeItem('giro_instance')
+    }
     setCurrentUser(user)
     setIsAuthenticated(true)
     resetInactivity()
@@ -201,6 +207,7 @@ const mapApiUser = (apiUser) => ({
   const logout = useCallback(() => {
     setToken(null)
     localStorage.removeItem('giro_user')
+    localStorage.removeItem('giro_instance')
     setCurrentUser(null)
     setIsAuthenticated(false)
     setIsWarningActive(false)

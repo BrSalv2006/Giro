@@ -14,7 +14,23 @@ export function authService(repo, env) {
       const user = await repo.findUserByEmail(email);
       if (!user || !user.passwordHash || !(await argon2.verify(user.passwordHash, password))) throw Object.assign(new Error('Credenciais inválidas'), { status: 401 });
       if (user.ativo === false) throw Object.assign(new Error('Conta desativada'), { status: 403 });
-      return { user: { id: user.idUtilizador ?? user.id, nome: user.nome, email, papel: user.papel }, token: signToken(user, env.JWT_SECRET) };
+      const memberships = await repo.list('MembroInstancia', { skip: 0, take: 1000 });
+      const approved = memberships.filter((item) =>
+        item.idUtilizador === (user.idUtilizador ?? user.id) && item.estado === 'APROVADO'
+      );
+      const activeMembership = approved[0] || null;
+      let activeInstance = null;
+      if (activeMembership) {
+        activeInstance = await repo.findById('Instancia', activeMembership.idInstancia);
+      }
+      const activeRole = activeMembership?.papel || 'P04';
+      const responseUser = { id: user.idUtilizador ?? user.id, nome: user.nome, email, papel: activeRole, globalPapel: user.papel };
+      return {
+        user: responseUser,
+        activeInstance,
+        activeRole,
+        token: signToken({ ...user, papel: activeRole }, env.JWT_SECRET),
+      };
     },
     async updateProfile(userId, input) {
       const existing = await repo.findById('Utilizador', userId);
@@ -43,12 +59,12 @@ export function authService(repo, env) {
       const codigoConvite = randomBytes(4).toString('hex').toUpperCase();
       const instancia = await repo.create('Instancia', { nome, descricao: descricao || null, codigoConvite });
       await repo.create('MembroInstancia', { idInstancia: instancia.idInstancia ?? instancia.id, idUtilizador: userId, papel: 'P05', estado: 'APROVADO' });
-      const updated = await repo.update('Utilizador', userId, { papel: 'P05' });
+      const updated = user;
       return {
         instancia,
         membership: { papel: 'P05' },
-        user: { id: updated.idUtilizador ?? updated.id, nome: updated.nome, email: updated.email, papel: updated.papel },
-        token: signToken(updated, env.JWT_SECRET),
+        user: { id: updated.idUtilizador ?? updated.id, nome: updated.nome, email: updated.email, papel: 'P05', globalPapel: 'P04' },
+        token: signToken({ ...updated, papel: 'P05' }, env.JWT_SECRET),
       };
     },
     async lookupInstanceByName(nomeEmpresa) {
@@ -124,9 +140,6 @@ export function authService(repo, env) {
       if (!pedido) throw Object.assign(new Error('Pedido não encontrado'), { status: 404 });
       if (pedido.estado !== 'PENDENTE') throw Object.assign(new Error('Pedido já foi analisado'), { status: 409 });
       const updated = await repo.update('MembroInstancia', memberId, { estado });
-      if (estado === 'APROVADO') {
-        await repo.update('Utilizador', pedido.idUtilizador, { papel: pedido.papel || 'P04' });
-      }
       return { pedido: updated };
     }
   };

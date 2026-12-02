@@ -53,7 +53,10 @@ export function LoginPage() {
     try {
       await login(email, password)
       setLoading(false)
-      navigate('/instancia')
+      const activeInstance = (() => {
+        try { return JSON.parse(localStorage.getItem('giro_instance') || 'null') } catch { return null }
+      })()
+      navigate(activeInstance ? '/' : '/instancia')
     } catch (submitError) {
       setLoading(false)
       setError(submitError.message)

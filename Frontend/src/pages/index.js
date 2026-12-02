@@ -12,6 +12,7 @@ export { LoginPage, RegisterPage, ForgotPasswordPage } from './auth/index.js'
 export { NotificationsPage } from './NotificationsPage.jsx'
 export { AdvancedSearchPage } from './AdvancedSearchPage.jsx'
 export { TeamSettingsPage } from './TeamSettingsPage.jsx'
+export { ProfilePage } from './ProfilePage.jsx'
 export { ComponentShowcasePage } from './ComponentShowcasePage.jsx'
 
 

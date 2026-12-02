@@ -149,6 +149,17 @@ const mapApiUser = (apiUser) => ({
     return user
   }, [resetInactivity])
 
+  const updateProfile = useCallback(async ({ name, email }) => {
+    const result = await apiRequest('/auth/profile', {
+      method: 'PATCH',
+      body: JSON.stringify({ nome: name, email }),
+    })
+    const user = mapApiUser(result.user)
+    localStorage.setItem('giro_user', JSON.stringify(user))
+    setCurrentUser(user)
+    return user
+  }, [])
+
   // Logout manual
   const logout = useCallback(() => {
     setToken(null)
@@ -187,6 +198,7 @@ const mapApiUser = (apiUser) => ({
     inactivityTimeoutMs,
     login,
     register,
+    updateProfile,
     logout,
     resetInactivity,
     testSimulateInactivity,

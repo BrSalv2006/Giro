@@ -21,9 +21,8 @@ export async function createApp() {
   app.use(express.json({ limit: '100kb' }));
   app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 100, standardHeaders: true, legacyHeaders: false }));
   app.get('/api/v1/health', (req, res) => res.json({ status: 'ok', service: 'giro-backend' }));
-  app.use('/api/v1/auth', authRoutes(authService(repo, env)));
-
   const auth = authenticate(env.JWT_SECRET);
+  app.use('/api/v1/auth', authRoutes(authService(repo, env), auth));
   app.use('/api/v1', domainRoutes({ auth, repo, service: domainService(repo, new AIAdapter()) }));
 
   const routes = {

@@ -4,12 +4,14 @@ import {
   BrandLogo,
   Button,
   TextField,
+  Select,
   Checkbox,
   SparklesIcon,
   ShieldCheckIcon,
   CheckIcon,
 } from '../../components/common'
 import { useAuth } from '../../context/AuthContext.jsx'
+import { ROLE_CODES, ROLE_LABELS } from '../../context/authConstants.js'
 import heroImg from '../../assets/hero.png'
 
 function useSafeAuth() {
@@ -33,6 +35,7 @@ export function RegisterPage() {
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [role, setRole] = useState(ROLE_CODES.CLIENT)
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [termsAccepted, setTermsAccepted] = useState(false)
@@ -49,6 +52,10 @@ export function RegisterPage() {
     }
     if (!email || !email.includes('@')) {
       setError('Por favor indique um e-mail válido.')
+      return
+    }
+    if (!Object.values(ROLE_CODES).includes(role)) {
+      setError('Por favor selecione um perfil de utilizador válido.')
       return
     }
     if (!password || password.length < 8) {
@@ -68,7 +75,7 @@ export function RegisterPage() {
     setLoading(true)
 
     try {
-      await register({ name, email, password, role: 'P04' })
+      await register({ name, email, password, role })
       setLoading(false)
       setIsSuccess(true)
     } catch (submitError) {
@@ -222,6 +229,21 @@ export function RegisterPage() {
                   required
                   autoComplete="email"
                   className="bg-bg-surface"
+                />
+
+                <Select
+                  label="Perfil do utilizador"
+                  value={role}
+                  onChange={setRole}
+                  required
+                  helperText="Defina o papel associado à sua conta."
+                  options={[
+                    { value: ROLE_CODES.PRODUCT_OWNER, label: ROLE_LABELS.PRODUCT_OWNER },
+                    { value: ROLE_CODES.SCRUM_MASTER, label: ROLE_LABELS.SCRUM_MASTER },
+                    { value: ROLE_CODES.DEVELOPER, label: ROLE_LABELS.DEVELOPER },
+                    { value: ROLE_CODES.CLIENT, label: ROLE_LABELS.CLIENT },
+                    { value: ROLE_CODES.ADMIN, label: ROLE_LABELS.ADMIN },
+                  ]}
                 />
 
                 <TextField

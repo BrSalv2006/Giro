@@ -109,6 +109,42 @@ test('default registration assigns P04 and enforces RBAC on users, analytics, an
   assert.equal(deactivatedLogin.status, 403);
 });
 
+test('authenticated user can update their own profile without changing their role', async (t) => {
+  const { server, base } = await setup();
+  t.after(() => server.close());
+
+  const registration = await registerUser(base, {
+    nome: 'Utilizador Original',
+    email: 'perfil@test.local',
+    password: 'password123',
+  });
+  assert.equal(registration.status, 201);
+
+  const update = await fetch(`${base}/api/v1/auth/profile`, {
+    method: 'PATCH',
+    headers: {
+      authorization: `Bearer ${registration.body.token}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      nome: 'Utilizador Atualizado',
+      email: 'novo-perfil@test.local',
+    }),
+  });
+  assert.equal(update.status, 200);
+  const body = await update.json();
+  assert.equal(body.user.nome, 'Utilizador Atualizado');
+  assert.equal(body.user.email, 'novo-perfil@test.local');
+  assert.equal(body.user.papel, 'P04');
+
+  const login = await fetch(`${base}/api/v1/auth/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'novo-perfil@test.local', password: 'password123' }),
+  });
+  assert.equal(login.status, 200);
+});
+
 test('routes domain lifecycle actions cleanly through HTTP before resourceRouter', async (t) => {
   const { server, base } = await setup();
   t.after(() => server.close());

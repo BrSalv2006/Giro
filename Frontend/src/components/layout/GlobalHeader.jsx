@@ -161,7 +161,7 @@ export function GlobalHeader() {
 
 							{/* Itens do Menu */}
 							<Link
-								to="/definicoes"
+								to="/perfil"
 								onClick={closeProfileMenu}
 								className="flex items-center gap-3 px-4 py-2.5 text-sm text-fg-primary hover:bg-bg-page transition-colors"
 								role="menuitem"

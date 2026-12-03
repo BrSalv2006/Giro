@@ -1,5 +1,5 @@
-import React, { useId } from 'react'
-import { AlertCircle } from 'lucide-react'
+import React, { useId, useState } from 'react'
+import { AlertCircle, Eye, EyeOff } from 'lucide-react'
 import { cn } from '../../utils/cn.js'
 
 /**
@@ -27,11 +27,15 @@ export const TextField = React.forwardRef(function TextField(
     className,
     containerClassName,
     id: idProp,
+    type,
     ...props
   },
   ref
 ) {
   const generatedId = useId()
+  const [showPassword, setShowPassword] = useState(false)
+  const isPassword = type === 'password'
+  const resolvedType = isPassword && showPassword ? 'text' : type
   const inputId = idProp || generatedId
   const errorId = `${inputId}-error`
   const helperId = `${inputId}-helper`
@@ -93,6 +97,7 @@ export const TextField = React.forwardRef(function TextField(
         <input
           ref={ref}
           id={inputId}
+          type={resolvedType}
           disabled={disabled}
           required={required}
           aria-invalid={hasError ? 'true' : undefined}
@@ -114,11 +119,24 @@ export const TextField = React.forwardRef(function TextField(
             'disabled:bg-bg-disabled disabled:border-border-disabled disabled:text-fg-disabled disabled:cursor-not-allowed disabled:placeholder:text-fg-disabled',
             // Espaçamento para ícones
             icon && iconPosition === 'left' && 'pl-10',
-            icon && iconPosition === 'right' && 'pr-10',
+            ((icon && iconPosition === 'right') || isPassword) && 'pr-10',
             className
           )}
           {...props}
         />
+
+        {isPassword && !icon && (
+          <button
+            type="button"
+            tabIndex={-1}
+            disabled={disabled}
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'}
+            className="absolute inset-y-0 right-3 flex items-center text-fg-secondary hover:text-fg-primary focus:outline-none disabled:opacity-50"
+          >
+            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          </button>
+        )}
 
         {iconPosition === 'right' && renderIcon()}
       </div>

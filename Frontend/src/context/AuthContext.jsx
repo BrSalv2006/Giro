@@ -10,7 +10,7 @@ import {
   getRoleLabel,
   normalizeRoleKey,
 } from './authConstants.js'
-import { apiRequest, getToken, setToken } from '../services/api.js'
+import { apiRequest } from '../services/api.js'
 
 export {
   ROLES,
@@ -30,12 +30,11 @@ const WARNING_THRESHOLD_MS = 5 * 60 * 1000 // aviso aos 55 minutos (restam 5 min
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
-  const storedToken = getToken()
   const storedUser = (() => {
     try { return JSON.parse(localStorage.getItem('giro_user') || 'null') } catch { return null }
   })()
   const [currentUser, setCurrentUser] = useState(storedUser)
-  const [isAuthenticated, setIsAuthenticated] = useState(Boolean(storedToken && storedUser))
+  const [isAuthenticated, setIsAuthenticated] = useState(Boolean(storedUser))
 
   // Estados de gestão de sessão e inatividade (RNF-SEG-01)
   const [inactivityTimeoutMs, setInactivityTimeoutMs] = useState(DEFAULT_INACTIVITY_TIMEOUT_MS)
@@ -95,6 +94,9 @@ export function AuthProvider({ children }) {
 
       // Sessão expirada
       if (remainingMs <= 0) {
+        apiRequest('/auth/logout', { method: 'POST' }).catch(() => {})
+        localStorage.removeItem('giro_user')
+        setCurrentUser(null)
         setIsAuthenticated(false)
         setIsWarningActive(false)
         setIsLoggedOutDueToInactivity(true)
@@ -119,6 +121,27 @@ const mapApiUser = (apiUser) => ({
   roleCode: apiUser.papel || ROLE_CODES.CLIENT,
 })
 
+  // Validar sessão httpOnly ao carregar a aplicação
+  useEffect(() => {
+    let active = true
+    localStorage.removeItem('giro_token')
+    apiRequest('/auth/me')
+      .then((res) => {
+        if (!active || !res?.user) return
+        const user = mapApiUser(res.user)
+        localStorage.setItem('giro_user', JSON.stringify(user))
+        setCurrentUser(user)
+        setIsAuthenticated(true)
+      })
+      .catch(() => {
+        if (!active) return
+        localStorage.removeItem('giro_user')
+        setCurrentUser(null)
+        setIsAuthenticated(false)
+      })
+    return () => { active = false }
+  }, [])
+
   // Login
   const login = useCallback(async (email, password) => {
     const result = await apiRequest('/auth/login', {
@@ -126,7 +149,6 @@ const mapApiUser = (apiUser) => ({
       body: JSON.stringify({ email, password }),
     })
     const user = mapApiUser(result.user)
-    setToken(result.token)
     localStorage.setItem('giro_user', JSON.stringify(user))
     setCurrentUser(user)
     setIsAuthenticated(true)
@@ -135,23 +157,25 @@ const mapApiUser = (apiUser) => ({
     return user
   }, [resetInactivity])
 
-  const register = useCallback(async ({ name, email, password, role = ROLE_CODES.CLIENT }) => {
+  const register = useCallback(async ({ name, email, password }) => {
     const result = await apiRequest('/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ nome: name, email, password, papel: role }),
+      body: JSON.stringify({ nome: name, email, password }),
     })
-    setToken(result.token)
+    if (result.requiresEmailConfirmation) {
+      return { requiresEmailConfirmation: true, user: mapApiUser(result.user) }
+    }
     const user = mapApiUser(result.user)
     localStorage.setItem('giro_user', JSON.stringify(user))
     setCurrentUser(user)
     setIsAuthenticated(true)
     resetInactivity()
-    return user
+    return { requiresEmailConfirmation: false, user }
   }, [resetInactivity])
 
   // Logout manual
   const logout = useCallback(() => {
-    setToken(null)
+    apiRequest('/auth/logout', { method: 'POST' }).catch(() => {})
     localStorage.removeItem('giro_user')
     setCurrentUser(null)
     setIsAuthenticated(false)

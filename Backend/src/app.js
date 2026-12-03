@@ -13,14 +13,11 @@ import { domainService } from './services/domain.service.js';
 import { domainRoutes } from './routes/domain.js';
 import { AIAdapter } from './ai/adapter.js';
 
-export async function createApp() {
-  const env = getEnv();
-  const repo = await createRepository(env);
-  const supabase = env.NODE_ENV !== 'test' && env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY
-    ? createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      })
-    : null;
+export async function createApp({ env = getEnv(), repo, supabase } = {}) {
+  const resolvedRepo = repo ?? (await createRepository());
+  const resolvedSupabase = supabase ?? createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   const app = express();
   app.use(helmet());
   app.use(cors({ origin: env.FRONTEND_ORIGIN, credentials: true }));
@@ -28,9 +25,9 @@ export async function createApp() {
   app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 100, standardHeaders: true, legacyHeaders: false }));
   app.get('/api/v1/health', (req, res) => res.json({ status: 'ok', service: 'giro-backend' }));
 
-  const auth = authenticate({ jwtSecret: env.JWT_SECRET, supabase, repo });
-  app.use('/api/v1/auth', authRoutes(authService(repo, env, supabase), auth, env));
-  app.use('/api/v1', domainRoutes({ auth, repo, service: domainService(repo, new AIAdapter()) }));
+  const auth = authenticate({ supabase: resolvedSupabase, repo: resolvedRepo });
+  app.use('/api/v1/auth', authRoutes(authService(resolvedRepo, env, resolvedSupabase), auth, env));
+  app.use('/api/v1', domainRoutes({ auth, repo: resolvedRepo, service: domainService(resolvedRepo, new AIAdapter()) }));
 
   const routes = {
     pedidos: ['Pedido', ['P01', 'P02', 'P03', 'P04', 'P05']],
@@ -47,7 +44,7 @@ export async function createApp() {
 
   for (const [path, [model, roles, options = {}]] of Object.entries(routes)) {
     app.use(`/api/v1/${path}`, resourceRouter({
-      repo,
+      repo: resolvedRepo,
       model,
       auth: [auth, requireRoles(...roles)],
       ...options,

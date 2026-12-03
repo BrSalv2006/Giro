@@ -147,7 +147,7 @@ export function resolveActorId(actor, fallbackId) {
 }
 
 export async function notifyPedidoStateChange(repo, { pedido, previousState, newState, actorId }) {
-  const pedidoId = pedido.idPedido ?? pedido.id;
+  const pedidoId = pedido.idPedido;
   const votes = (await listAll(repo, 'Voto')).filter((v) => v.idPedido === pedidoId);
   const recipients = new Set([pedido.idAutor, ...votes.map((v) => v.idUtilizador)].filter(Boolean));
   const mensagem = `O estado do pedido "${pedido.titulo}" foi alterado de ${previousState} para ${newState}.`;
@@ -174,7 +174,7 @@ export async function notifyPedidoStateChange(repo, { pedido, previousState, new
 }
 
 export async function updatePedidoWithAudit(repo, { pedido, data, actorId }) {
-  const pedidoId = pedido.idPedido ?? pedido.id;
+  const pedidoId = pedido.idPedido;
   const previousState = pedido.estado ?? 'SUBMETIDO';
   const effectiveActorId = resolveActorId(actorId, pedido.idAutor);
 

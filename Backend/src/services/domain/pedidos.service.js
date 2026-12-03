@@ -188,7 +188,7 @@ export function pedidosService(repo, aiAdapter) {
       if (!await repo.findById('Pedido', pedidoId)) throw httpError(404, 'Pedido não encontrado');
       const existing = await repo.findVote(pedidoId, userId);
       if (existing) {
-        await repo.removeVote(existing.idVoto ?? existing.id);
+        await repo.removeVote(existing.idVoto);
         return { voted: false };
       }
       await repo.create('Voto', { idPedido: pedidoId, idUtilizador: userId });

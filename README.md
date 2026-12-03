@@ -27,52 +27,61 @@ GIRO é uma plataforma web para gestão colaborativa de pedidos de funcionalidad
 
 ```text
 Giro/
-├── Backend/
-│   ├── prisma/
-│   │   ├── schema.prisma                # 11 modelos e 6 enums PostgreSQL
-│   │   └── migrations/0_init/
-│   ├── src/
-│   │   ├── app.js                       # Express app, CORS, Helmet, rate-limit, montagem de rotas
-│   │   ├── server.js                    # Arranque HTTP
-│   │   ├── ai/adapter.js                # Integração Google Gemini + fallback heurístico
-│   │   ├── config/env.js                # Validação Zod das variáveis de ambiente
-│   │   ├── repositories/                # PrismaRepository e paginação
-│   │   ├── routes/                      # auth.js, domain.js, factory.js (CRUD genérico)
-│   │   ├── security/                    # auth.js (cookies httpOnly + Supabase getClaims + RBAC), sanitize.js
-│   │   └── services/
-│   │       ├── auth.service.js          # Registo, login, refresh, logout, forgot/reset password
-│   │       ├── domain.service.js        # Fachada pública DomainService + schemas
-│   │       └── domain/                  # schemas.js, pedidos.service.js, stories.service.js,
-│   │                                    # sprints.service.js, planning.service.js
-│   └── test/                            # Testes automatizados (node --test) por US/RNF
-├── Frontend/
-│   └── src/
-│       ├── App.jsx                      # Router principal e rotas protegidas
-│       ├── components/
-│       │   ├── common/                  # Botões, campos, badges, cards, ícones, timeline
-│       │   ├── layout/                  # AppLayout, GlobalHeader, SidebarNav, ProtectedRoute
-│       │   └── modals/                  # NewFeatureModal, CreateStoryModal, SprintModal
-│       ├── context/                     # AuthContext, DataContext, ModalContext, ThemeContext
-│       ├── data/                        # constants.js, normalizers.js
-│       ├── pages/
-│       │   ├── auth/                    # AuthShell, LoginPage, RegisterPage, Forgot/ResetPassword
-│       │   ├── dashboard/               # OverviewPage (Visão Geral)
-│       │   ├── pedidos/                 # PedidosPage, PriorizacaoPage, AdvancedSearchPage
-│       │   ├── planeamento/             # ProductBacklogPage, SprintKanbanPage, ProductRoadmapPage
-│       │   ├── gestao/                  # TeamWorkspacePage, TraceabilityMatrixPage,
-│       │   │                            # TeamSettingsPage, NotificationsPage
-│       │   └── index.js                 # Re-exportação central das páginas
-│       ├── services/api.js              # Fetch com credentials: 'include' e auto-refresh
-│       ├── theme/tokens.js              # Tokens de design
-│       └── utils/cn.js
+├── .github/
+│   ├── dependabot.yml                   # Atualizações semanais npm (minor/patch agrupados) e Actions
+│   └── workflows/ci.yml                 # CI (prisma validate/generate, test, lint, build)
 ├── Database/
 │   └── init.sql                         # DDL PostgreSQL + trigger auth.users -> public."Utilizador"
-└── README.md
+├── prisma/
+│   ├── schema.prisma                    # 11 modelos e 6 enums PostgreSQL
+│   └── migrations/0_init/
+├── public/
+│   └── favicon.svg
+├── src/
+│   ├── client/                          # Frontend React 19 + Vite + Tailwind CSS
+│   │   ├── App.jsx                      # Router principal e rotas protegidas
+│   │   ├── components/
+│   │   │   ├── common/                  # Botões, campos, badges, cards, ícones, timeline
+│   │   │   ├── layout/                  # AppLayout, GlobalHeader, SidebarNav, ProtectedRoute
+│   │   │   └── modals/                  # NewFeatureModal, CreateStoryModal, SprintModal
+│   │   ├── context/                     # AuthContext, DataContext, ModalContext, ThemeContext
+│   │   ├── data/                        # constants.js, normalizers.js
+│   │   ├── pages/
+│   │   │   ├── auth/                    # AuthShell, LoginPage, RegisterPage, Forgot/ResetPassword
+│   │   │   ├── dashboard/               # OverviewPage (Visão Geral)
+│   │   │   ├── pedidos/                 # PedidosPage, PriorizacaoPage, AdvancedSearchPage
+│   │   │   ├── planeamento/             # ProductBacklogPage, SprintKanbanPage, ProductRoadmapPage
+│   │   │   ├── gestao/                  # TeamWorkspacePage, TraceabilityMatrixPage,
+│   │   │   │                            # TeamSettingsPage, NotificationsPage
+│   │   │   └── index.js                 # Re-exportação central das páginas
+│   │   ├── services/api.js              # Fetch com credentials: 'include' e auto-refresh
+│   │   ├── theme/tokens.js              # Tokens de design
+│   │   └── utils/cn.js
+│   └── server/                          # Backend Node.js + Express 5 + Prisma + Supabase
+│       ├── app.js                       # Express app, CORS, Helmet, rate-limit, montagem de rotas
+│       ├── server.js                    # Arranque HTTP
+│       ├── ai/adapter.js                # Integração Google Gemini + fallback heurístico
+│       ├── config/env.js                # Validação Zod das variáveis de ambiente
+│       ├── repositories/                # PrismaRepository e paginação
+│       ├── routes/                      # auth.js, domain.js, factory.js (CRUD genérico)
+│       ├── security/                    # auth.js (cookies httpOnly + Supabase getClaims + RBAC), sanitize.js
+│       └── services/
+│           ├── auth.service.js          # Registo, login, refresh, logout, forgot/reset password
+│           ├── domain.service.js        # Fachada pública DomainService + schemas
+│           └── domain/                  # schemas.js, pedidos.service.js, stories.service.js,
+│                                        # sprints.service.js, planning.service.js
+├── test/                                # Testes automatizados (node --test) por US/RNF
+├── .env.example
+├── eslint.config.js
+├── index.html
+├── package.json                         # Projeto único unificado (server + client)
+├── README.md
+└── vite.config.js
 ```
 
 ### Mapa rápido por funcionalidade
 
-| Funcionalidade | Frontend | Backend | Base de Dados |
+| Funcionalidade | Frontend (`src/client/`) | Backend (`src/server/`) | Base de Dados |
 |---|---|---|---|
 | **Auth, Sessão & Recuperação** | `pages/auth/*`, `context/AuthContext.jsx`, `services/api.js` | `routes/auth.js`, `services/auth.service.js`, `security/auth.js` | `auth.users`, `Utilizador` |
 | **Pedidos, Votos, Pesquisa & IA** | `pages/pedidos/*`, `modals/NewFeatureModal.jsx` | `services/domain/pedidos.service.js`, `ai/adapter.js` | `Pedido`, `Voto`, `Comentario`, `HistoricoPedido` |
@@ -84,39 +93,27 @@ Giro/
 
 ## Pré-requisitos
 
-- Node.js 20 ou superior
+- Node.js 20 ou superior (recomendado Node 22+)
 - npm
 - PostgreSQL / Supabase
 
 ## Iniciar o projeto (Prisma + Supabase Auth)
 
-### 1. Configurar o backend
-
 ```powershell
-cd Backend
 npm install
 Copy-Item .env.example .env
-# Preencher DATABASE_URL, SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY em Backend/.env
+# Preencher DATABASE_URL, SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY em .env
 npm run prisma:validate
 npm run prisma:generate
 npm run dev
 ```
 
-A API ficará disponível em `http://localhost:3001`.
-
-### 2. Configurar o frontend
-
-```powershell
-cd Frontend
-npm install
-npm run dev
-```
-
-A aplicação ficará disponível em `http://localhost:5173`. O proxy do Vite (`Frontend/vite.config.js`) encaminha `/api` para `http://localhost:3001` mantendo os cookies `httpOnly` em *same-origin*.
+- `npm run dev` arranca simultaneamente a API (`http://localhost:3001`) e o Vite (`http://localhost:5173`) via `concurrently`.
+- O proxy do Vite (`vite.config.js`) encaminha `/api` para `http://localhost:3001` mantendo os cookies `httpOnly` em *same-origin*.
 
 ## Usar Supabase (PostgreSQL + Auth Nativo)
 
-1. Configure `Backend/.env`:
+1. Configure `.env` na raiz:
 
 ```text
 NODE_ENV=development
@@ -128,10 +125,9 @@ FRONTEND_ORIGIN=http://localhost:5173
 ```
 
 2. Garanta o esquema e o trigger `on_auth_user_created` (`Database/init.sql`) aplicados no Supabase.
-3. Valide e gere o cliente Prisma e arranque o servidor:
+3. Valide e gere o cliente Prisma e arranque a aplicação:
 
 ```powershell
-cd Backend
 npm run prisma:validate
 npm run prisma:generate
 npm run dev
@@ -139,7 +135,7 @@ npm run dev
 
 > Em produção, os cookies de sessão definem `Secure=true`.
 
-## Variáveis de ambiente do backend
+## Variáveis de ambiente
 
 | Variável | Obrigatória | Valor padrão | Descrição |
 |---|---:|---|---|
@@ -152,29 +148,25 @@ npm run dev
 
 ## Comandos
 
-### Backend
-
 ```powershell
-cd Backend
-npm run dev               # Servidor com recarregamento automático
-npm start                 # Servidor normal
+npm run dev               # Arranca servidor + cliente em paralelo (concurrently)
+npm run dev:server        # Apenas API Express com recarregamento automático
+npm run dev:client        # Apenas Vite dev server
+npm start                 # Servidor API em produção
+npm run build             # Build de produção do cliente (Vite)
+npm run preview           # Pré-visualizar build de produção
 npm test                  # Testes Node (node --test)
-npm run lint              # Validação sintática do servidor
-npm run prisma:validate   # Validar schema.prisma
+npm run lint              # ESLint (cliente, servidor, testes) + node --check
+npm run prisma:validate   # Validar prisma/schema.prisma
 npm run prisma:generate   # Gerar cliente Prisma
 npm run prisma:migrate    # Criar/aplicar migração em desenvolvimento
 npm run prisma:deploy     # Aplicar migrações em produção
 ```
 
-### Frontend
+## CI & Dependabot
 
-```powershell
-cd Frontend
-npm run dev     # Servidor de desenvolvimento
-npm run build   # Build de produção
-npm run preview # Pré-visualizar build de produção
-npm run lint    # Executar ESLint
-```
+- **GitHub Actions (`.github/workflows/ci.yml`):** executa `npm ci`, `prisma:validate`, `prisma:generate`, `npm test`, `npm run lint` e `npm run build` em *pushes* e *pull requests* para `main`.
+- **Dependabot (`.github/dependabot.yml`):** agrupa atualizações semanais `minor`/`patch` de `npm` (mantendo `prisma` e `@prisma/client` fixos na v6) e atualizações semanais de `github-actions`.
 
 ## API
 

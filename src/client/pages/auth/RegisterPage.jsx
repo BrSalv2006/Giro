@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Button, TextField, Checkbox, ShieldCheckIcon, CheckIcon } from '../../components/common'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { AuthShell } from './AuthShell.jsx'
-
-const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/
+import { NAME_REGEX, PASSWORD_RULE, PASSWORD_HINT, PASSWORD_ERROR, NAME_ERROR } from './authValidation.js'
 
 export function RegisterPage() {
 	const navigate = useNavigate()
@@ -26,12 +25,19 @@ export function RegisterPage() {
 	const handleSubmit = async (e) => {
 		e?.preventDefault()
 
-		if (!firstName.trim()) {
+		const cleanFirstName = firstName.trim()
+		const cleanLastName = lastName.trim()
+
+		if (!cleanFirstName) {
 			setError('Por favor indique o seu nome.')
 			return
 		}
-		if (!lastName.trim()) {
+		if (!cleanLastName) {
 			setError('Por favor indique o seu apelido.')
+			return
+		}
+		if (!NAME_REGEX.test(cleanFirstName) || !NAME_REGEX.test(cleanLastName)) {
+			setError(NAME_ERROR)
 			return
 		}
 		if (!email || !email.includes('@')) {
@@ -39,7 +45,7 @@ export function RegisterPage() {
 			return
 		}
 		if (!PASSWORD_RULE.test(password)) {
-			setError('A palavra-passe deve ter pelo menos 8 caracteres, com letras e números.')
+			setError(PASSWORD_ERROR)
 			return
 		}
 		if (password !== confirmPassword) {
@@ -54,7 +60,7 @@ export function RegisterPage() {
 		setError('')
 		setLoading(true)
 		try {
-			const result = await register({ name: fullName, email, password })
+			const result = await register({ firstName: cleanFirstName, lastName: cleanLastName, email, password })
 			setLoading(false)
 			setRequiresConfirmation(Boolean(result?.requiresEmailConfirmation))
 			setIsSuccess(true)
@@ -185,7 +191,7 @@ export function RegisterPage() {
 								className="bg-bg-surface"
 							/>
 						</div>
-						<p className="text-xs text-fg-secondary -mt-1">Mínimo 8 caracteres, com letras e números.</p>
+						<p className="text-xs text-fg-secondary -mt-1">{PASSWORD_HINT}</p>
 
 						<div className="pt-0.5">
 							<Checkbox

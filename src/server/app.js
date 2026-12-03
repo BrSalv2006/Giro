@@ -38,7 +38,6 @@ export async function createApp({ env = getEnv(), repo, supabase } = {}) {
 		analytics: ['Log', ['P01', 'P02', 'P03', 'P05'], { writeAuth: [requireRoles('P05')] }],
 		users: ['Utilizador', ['P01', 'P02', 'P05'], {
 			writeAuth: [requireRoles('P05')],
-			transform: ({ passwordHash, ...safeUser }) => safeUser,
 		}],
 	}
 

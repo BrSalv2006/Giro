@@ -173,7 +173,10 @@ function createFakeSupabaseAuth() {
 					id: randomUUID(),
 					email,
 					password,
-					user_metadata: { nome: options?.data?.nome ?? email.split('@')[0] },
+					user_metadata: {
+						first_name: options?.data?.first_name ?? email.split('@')[0],
+						last_name: options?.data?.last_name ?? '',
+					},
 				}
 				usersByEmail.set(email, user)
 				return { data: { user, session: issueSession(user) }, error: null }
@@ -266,7 +269,12 @@ export async function createUser(base, papel = 'P04', overrides = {}) {
 	const password = overrides.password ?? 'Password123!'
 	const res = await apiJson(base, '/api/v1/auth/register', {
 		method: 'POST',
-		body: { nome: overrides.nome ?? `Utilizador ${papel} ${counter}`, email, password },
+		body: {
+			firstName: overrides.firstName ?? 'Utilizador',
+			lastName: overrides.lastName ?? 'Teste',
+			email,
+			password,
+		},
 	})
 	if (res.status !== 201) {
 		throw new Error(`Falha a registar ${papel}: ${res.status} ${JSON.stringify(res.body)}`)

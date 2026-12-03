@@ -59,7 +59,6 @@ model Utilizador {
   idUtilizador   String             @id @default(uuid()) @map("id_utilizador") @db.Uuid
   nome           String
   email          String             @unique
-  passwordHash   String             @map("password_hash")
   papel          PapelUtilizador
   ativo          Boolean            @default(true)
   dataRegisto    DateTime           @default(now()) @map("data_registo")

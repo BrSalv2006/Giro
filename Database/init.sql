@@ -27,7 +27,6 @@ CREATE TABLE "Utilizador" (
     "id_utilizador" UUID NOT NULL,
     "nome" TEXT NOT NULL,
     "email" TEXT NOT NULL,
-    "password_hash" TEXT NOT NULL,
     "papel" "PapelUtilizador" NOT NULL,
     "ativo" BOOLEAN NOT NULL DEFAULT true,
     "data_registo" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -297,12 +296,21 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  INSERT INTO public."Utilizador" (id_utilizador, nome, email, password_hash, papel, ativo)
+  INSERT INTO public."Utilizador" (id_utilizador, nome, email, papel, ativo)
   VALUES (
     NEW.id,
-    COALESCE(NULLIF(trim(NEW.raw_user_meta_data->>'nome'), ''), split_part(NEW.email, '@', 1)),
+    COALESCE(
+      NULLIF(
+        trim(concat_ws(
+          ' ',
+          NULLIF(trim(NEW.raw_user_meta_data->>'first_name'), ''),
+          NULLIF(trim(NEW.raw_user_meta_data->>'last_name'), '')
+        )),
+        ''
+      ),
+      split_part(NEW.email, '@', 1)
+    ),
     NEW.email,
-    'SUPABASE_AUTH',
     'P04',
     true
   )

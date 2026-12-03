@@ -22,21 +22,45 @@ const carimbo = (registo) => registo.dataHora ?? registo.dataCriacao ?? registo.
 test('US09 #1 — contas: e-mail único (409), validações, sem passwordHash exposto e conta desativada bloqueada (403)', async (t) => {
 	const { base } = await startApp(t)
 	const admin = await createUser(base, 'P05')
-	const dados = { nome: 'Ana Silva', email: 'ana@giro.test', password: 'Password123!' }
+	const dados = { firstName: 'Ana', lastName: 'Silva', email: 'ana@giro.test', password: 'Password123!' }
 
 	const registo = await registar(base, dados)
 	assert.equal(registo.status, 201)
+	assert.equal(registo.body.user.nome, 'Ana Silva')
 	assert.equal(registo.body.user.papel, 'P04', 'o papel por omissão é P04')
 	assert.equal(registo.body.token, undefined)
 	assert.ok(registo.cookies.some((c) => c.startsWith('giro_access_token=')), 'o registo deve definir o cookie httpOnly')
 	assert.ok(!JSON.stringify(registo.body).includes('passwordHash'), 'o registo não pode expor passwordHash')
-	assert.ok(!JSON.stringify(registo.body).includes('SUPABASE_AUTH'), 'o registo não pode expor o hash da palavra-passe')
 
 	assert.equal((await registar(base, dados)).status, 409, 'e-mail repetido')
 	assert.equal((await registar(base, { ...dados, email: 'outra@giro.test', password: 'curta' })).status, 400, 'palavra-passe curta')
+	assert.equal((await registar(base, { ...dados, email: 'so-nums@giro.test', password: '12345678' })).status, 400, 'palavra-passe só com números')
+	assert.equal((await registar(base, { ...dados, email: 'sem-simb@giro.test', password: 'Password1' })).status, 400, 'palavra-passe sem símbolo')
+	assert.equal((await registar(base, { ...dados, email: 'sem-maiusc@giro.test', password: 'password1!' })).status, 400, 'palavra-passe sem maiúscula')
+	assert.equal((await registar(base, { ...dados, email: 'sem-minusc@giro.test', password: 'PASSWORD1!' })).status, 400, 'palavra-passe sem minúscula')
 	assert.equal((await registar(base, { ...dados, email: 'nao-e-um-email' })).status, 400, 'e-mail inválido')
 	assert.equal((await registar(base, { email: 'sem-nome@giro.test', password: 'Password123!' })).status, 400, 'sem nome')
 	assert.equal((await registar(base, { ...dados, email: 'papel@giro.test', papel: 'P09' })).status, 400, 'papel inexistente')
+
+	// Issue #6: bloqueia caracteres especiais / SQLi / dígitos no nome e aceita nomes internacionais
+	for (const badName of ["Ana'; DROP TABLE Utilizador;--", 'Ana <script>', 'Ana=1', 'Ana123', 'Ana$Silva', 'Ana--Silva']) {
+		assert.equal((await registar(base, { ...dados, firstName: badName, email: `bad-${Math.random()}@giro.test` })).status, 400, `nome inválido "${badName}" deve dar 400`)
+		assert.equal((await registar(base, { ...dados, lastName: badName, email: `badl-${Math.random()}@giro.test` })).status, 400, `apelido inválido "${badName}" deve dar 400`)
+	}
+	for (const [fn, ln, em] of [
+		['João-Pedro', 'Conceição', 'joao@giro.test'],
+		['José María', 'García-López', 'jose@giro.test'],
+		['Łukasz', 'Żółć', 'lukasz@giro.test'],
+		['Михаил', 'Иванов', 'mikhail@giro.test'],
+	]) {
+		const okRes = await registar(base, { firstName: fn, lastName: ln, email: em, password: 'Password123!' })
+		assert.equal(okRes.status, 201, `nome internacional "${fn} ${ln}" devia ser aceite`)
+	}
+	const weakReset = await apiJson(base, `${AUTH}/reset-password`, {
+		method: 'POST',
+		body: { accessToken: 'tok', refreshToken: 'ref', password: 'Password1' },
+	})
+	assert.equal(weakReset.status, 400, 'reset-password deve rejeitar palavra-passe sem símbolo')
 
 	const login = await entrar(base, dados.email, dados.password)
 	assert.equal(login.status, 200)
@@ -50,7 +74,6 @@ test('US09 #1 — contas: e-mail único (409), validações, sem passwordHash ex
 	const utilizadores = await listAll(base, USERS, admin.token)
 	assert.ok(utilizadores.length >= 2)
 	for (const u of utilizadores) assert.ok(!('passwordHash' in u), `o utilizador ${u.email} não pode expor passwordHash`)
-	assert.ok(!JSON.stringify(utilizadores).includes('SUPABASE_AUTH'))
 
 	// Desativar a conta: o login passa a ser 403 e a resposta não traz passwordHash.
 	const idAna = registo.body.user.id

@@ -152,10 +152,10 @@ export function AuthProvider({ children }) {
 		return user
 	}, [resetInactivity])
 
-	const register = useCallback(async ({ name, email, password }) => {
+	const register = useCallback(async ({ firstName, lastName, email, password }) => {
 		const result = await apiRequest('/auth/register', {
 			method: 'POST',
-			body: JSON.stringify({ nome: name, email, password }),
+			body: JSON.stringify({ firstName, lastName, email, password }),
 		})
 		if (result.requiresEmailConfirmation) {
 			return { requiresEmailConfirmation: true, user: mapApiUser(result.user) }

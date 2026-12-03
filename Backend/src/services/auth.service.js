@@ -111,7 +111,7 @@ export function authService(repo, env, supabase = null) {
     async forgotPassword(email) {
       if (!supabase) return { ok: true };
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${env.FRONTEND_ORIGIN}/redefinir-senha`,
+        redirectTo: `${env.FRONTEND_ORIGIN}/reset-password`,
       });
       if (error) throw Object.assign(new Error(error.message), { status: 400 });
       return { ok: true };

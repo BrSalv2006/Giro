@@ -109,7 +109,7 @@ export function LoginPage() {
             onChange={(e) => setRememberMe(e.target.checked)}
           />
           <Link
-            to="/recuperar-senha"
+            to="/forgot-password"
             className="text-sm font-medium text-brand-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focusRing rounded"
           >
             Recuperar palavra-passe

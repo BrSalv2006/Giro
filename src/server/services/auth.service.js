@@ -14,13 +14,12 @@ export function authService(repo, env, supabase) {
 		let user = id ? await repo.findById('Utilizador', id) : null
 		if (!user && email) user = await repo.findUserByEmail(email)
 		if (!user) {
-			user = await repo.create('Utilizador', {
+			const created = await repo.create('Utilizador', {
 				idUtilizador: id,
-				nome: nome || email.split('@')[0],
-				email,
 				papel: 'P04',
 				ativo: true,
 			})
+			user = { ...created, nome: nome || email.split('@')[0], email }
 		}
 		return user
 	}

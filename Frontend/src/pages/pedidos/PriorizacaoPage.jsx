@@ -24,22 +24,6 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { useData } from '../../context/DataContext.jsx'
 import { useModal } from '../../context/ModalContext.jsx'
 
-function useSafeAuth() {
-  try {
-    return useAuth() || {}
-  } catch {
-    return {}
-  }
-}
-
-function useSafeData() {
-  try {
-    return useData() || {}
-  } catch {
-    return {}
-  }
-}
-
 function useSafeModal() {
   try {
     return useModal() || {}
@@ -53,8 +37,8 @@ function useSafeModal() {
  * Conforme Figma frame 325:1640 ("Painel de Priorização e Votação", 1600x1200)
  */
 export function PriorizacaoPage() {
-  const authContext = useSafeAuth()
-  const dataContext = useSafeData()
+  const authContext = useAuth()
+  const dataContext = useData()
   const modalContext = useSafeModal()
 
   const currentUser = authContext.currentUser

@@ -4,17 +4,9 @@ import { Button, TextField, Checkbox, ShieldCheckIcon } from '../../components/c
 import { useAuth } from '../../context/AuthContext.jsx'
 import { AuthShell } from './AuthShell.jsx'
 
-function useSafeAuth() {
-  try {
-    return useAuth()
-  } catch {
-    return { login: async () => {}, currentUser: null }
-  }
-}
-
 export function LoginPage() {
   const navigate = useNavigate()
-  const { login } = useSafeAuth()
+  const { login } = useAuth()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

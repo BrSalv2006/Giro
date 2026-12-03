@@ -22,14 +22,6 @@ import { useAuth, getRoleLabel } from '../../context/AuthContext.jsx'
 import { useData } from '../../context/DataContext.jsx'
 import { useModal } from '../../context/ModalContext.jsx'
 
-function useSafeData() {
-  try {
-    return useData() || {}
-  } catch {
-    return {}
-  }
-}
-
 function useSafeModal() {
   try {
     return useModal() || {}
@@ -67,7 +59,7 @@ function formatDateRange(startValue, endValue) {
  */
 export function SprintKanbanPage() {
   const { permissions } = useAuth()
-  const dataContext = useSafeData()
+  const dataContext = useData()
   const modalContext = useSafeModal()
 
   const canManageLifecycle = Boolean(permissions?.canManageSprintLifecycle)

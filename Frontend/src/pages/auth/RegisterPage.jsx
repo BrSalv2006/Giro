@@ -6,17 +6,9 @@ import { AuthShell } from './AuthShell.jsx'
 
 const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/
 
-function useSafeAuth() {
-  try {
-    return useAuth()
-  } catch {
-    return { register: async () => ({}) }
-  }
-}
-
 export function RegisterPage() {
   const navigate = useNavigate()
-  const { register } = useSafeAuth()
+  const { register } = useAuth()
 
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')

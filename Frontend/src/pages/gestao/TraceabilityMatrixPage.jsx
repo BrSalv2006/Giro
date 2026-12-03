@@ -19,20 +19,8 @@ import {
 } from 'lucide-react'
 import { useData } from '../../context/DataContext.jsx'
 
-function useSafeData() {
-  try {
-    return useData() || {}
-  } catch {
-    return {}
-  }
-}
-
-/**
- * TraceabilityMatrixPage Component
- * Conforme Figma frame 325:2722 ("Matriz de Rastreabilidade de Requisitos", 1600x1200)
- */
 export function TraceabilityMatrixPage() {
-  const dataContext = useSafeData()
+  const dataContext = useData()
 
   const items = useMemo(() => dataContext.traceability || [], [dataContext.traceability])
   const [searchTerm, setSearchTerm] = useState('')

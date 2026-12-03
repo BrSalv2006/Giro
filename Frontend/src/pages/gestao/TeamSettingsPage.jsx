@@ -18,18 +18,6 @@ import {
 } from '../../context/AuthContext.jsx'
 import { useData } from '../../context/DataContext.jsx'
 
-function useSafeAuth() {
-  try {
-    return useAuth() || {}
-  } catch {
-    return {
-      currentUser: null,
-      role: 'CLIENT',
-      roleLabel: 'Cliente Final',
-    }
-  }
-}
-
 const ROLE_BADGE_CLASSES = {
   PRODUCT_OWNER: 'bg-brand-selection text-brand-action border border-brand-primary/30',
   SCRUM_MASTER: 'bg-[#EDE9FE] dark:bg-[#2E1F4D] text-[#5B21B6] dark:text-[#C4B5FD] border border-[#DDD6FE] dark:border-[#8B5CF6]/40',
@@ -51,7 +39,7 @@ const ROLE_OPTIONS = [
  */
 export function TeamSettingsPage() {
   const navigate = useNavigate()
-  const { currentUser, role, roleLabel } = useSafeAuth()
+  const { currentUser, role, roleLabel } = useAuth()
   const dataContext = useData()
 
   const workspaceConfig = dataContext.workspaceConfig || {}

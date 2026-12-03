@@ -16,12 +16,15 @@ import { Button } from '../common/Button.jsx'
 export function ProtectedRoute({ allowedRoles = [], children }) {
   const {
     isAuthenticated,
+    isAuthLoading,
     role,
     roleLabel,
     isLoggedOutDueToInactivity,
     logout,
   } = useAuth()
   const navigate = useNavigate()
+
+  if (isAuthLoading) return null
 
   // 1. Caso de Sessão Expirada por Inatividade (RNF-SEG-01) ou Não Autenticado
   if (!isAuthenticated) {

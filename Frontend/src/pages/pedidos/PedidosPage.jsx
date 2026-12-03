@@ -16,22 +16,6 @@ import { useAuth, getRoleLabel } from '../../context/AuthContext.jsx'
 import { useData } from '../../context/DataContext.jsx'
 import { useModal } from '../../context/ModalContext.jsx'
 
-function useSafeAuth() {
-  try {
-    return useAuth() || {}
-  } catch {
-    return {}
-  }
-}
-
-function useSafeData() {
-  try {
-    return useData() || {}
-  } catch {
-    return {}
-  }
-}
-
 function useSafeModal() {
   try {
     return useModal() || {}
@@ -62,8 +46,8 @@ const STATUS_SELECT_OPTIONS = [
  */
 export function PedidosPage() {
   const [searchParams] = useSearchParams()
-  const authContext = useSafeAuth()
-  const dataContext = useSafeData()
+  const authContext = useAuth()
+  const dataContext = useData()
   const modalContext = useSafeModal()
 
   const currentUser = authContext.currentUser

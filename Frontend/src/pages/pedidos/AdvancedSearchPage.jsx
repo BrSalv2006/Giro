@@ -9,14 +9,6 @@ import {
 import { getRoleLabel } from '../../context/AuthContext.jsx'
 import { useData } from '../../context/DataContext.jsx'
 
-function useSafeData() {
-  try {
-    return useData() || {}
-  } catch {
-    return {}
-  }
-}
-
 /**
  * Função utilitária para realçar as ocorrências da pesquisa (Live Highlight)
  */
@@ -50,7 +42,7 @@ function HighlightText({ text = '', query = '' }) {
  */
 export function AdvancedSearchPage() {
   const navigate = useNavigate()
-  const dataContext = useSafeData()
+  const dataContext = useData()
   const searchInputRef = useRef(null)
 
   // Estados da pesquisa

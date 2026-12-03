@@ -7,15 +7,15 @@ import {
   SprintTimelineStrip,
   PlusIcon,
   SearchIcon,
-} from '../components/common'
+} from '../../components/common'
 import {
   MoveUp,
   MoveDown,
   Calendar,
 } from 'lucide-react'
-import { useAuth } from '../context/AuthContext.jsx'
-import { useData } from '../context/DataContext.jsx'
-import { useModal } from '../context/ModalContext.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { useData } from '../../context/DataContext.jsx'
+import { useModal } from '../../context/ModalContext.jsx'
 
 function useSafeData() {
   try {

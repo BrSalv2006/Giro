@@ -5,16 +5,16 @@ import {
   StatusBadge,
   Avatar,
   PlusIcon,
-} from '../components/common'
+} from '../../components/common'
 import {
   Download,
   CheckCircle2,
   Milestone,
   Calendar,
 } from 'lucide-react'
-import { useAuth } from '../context/AuthContext.jsx'
-import { useModal } from '../context/ModalContext.jsx'
-import { useData } from '../context/DataContext.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { useModal } from '../../context/ModalContext.jsx'
+import { useData } from '../../context/DataContext.jsx'
 
 function useSafeModal() {
   try {

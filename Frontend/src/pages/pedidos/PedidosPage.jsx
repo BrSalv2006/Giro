@@ -10,11 +10,11 @@ import {
   PlusIcon,
   SearchIcon,
   SparklesIcon,
-} from '../components/common'
+} from '../../components/common'
 import { Layers, Tag, ExternalLink, MessageSquare, Send, Trash2 } from 'lucide-react'
-import { useAuth, getRoleLabel } from '../context/AuthContext.jsx'
-import { useData } from '../context/DataContext.jsx'
-import { useModal } from '../context/ModalContext.jsx'
+import { useAuth, getRoleLabel } from '../../context/AuthContext.jsx'
+import { useData } from '../../context/DataContext.jsx'
+import { useModal } from '../../context/ModalContext.jsx'
 
 function useSafeAuth() {
   try {

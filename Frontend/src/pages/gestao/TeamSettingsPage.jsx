@@ -6,7 +6,7 @@ import {
   TextField,
   Toggle,
   User,
-} from '../components/common'
+} from '../../components/common'
 import {
   useAuth,
   ROLES,
@@ -15,8 +15,8 @@ import {
   ROLE_PERMISSIONS,
   getRoleCode,
   getRoleLabel,
-} from '../context/AuthContext.jsx'
-import { useData } from '../context/DataContext.jsx'
+} from '../../context/AuthContext.jsx'
+import { useData } from '../../context/DataContext.jsx'
 
 function useSafeAuth() {
   try {

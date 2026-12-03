@@ -23,7 +23,6 @@ import {
   NotificationsPage,
   AdvancedSearchPage,
   TeamSettingsPage,
-  ComponentShowcasePage,
 } from './pages'
 
 /**
@@ -80,9 +79,6 @@ export default function App() {
                   <Route path="notificacoes" element={<NotificationsPage />} />
                   <Route path="pesquisa" element={<AdvancedSearchPage />} />
                   <Route path="definicoes" element={<TeamSettingsPage />} />
-
-                  {/* Catálogo de Design Tokens & Componentes */}
-                  <Route path="showcase" element={<ComponentShowcasePage />} />
                 </Route>
 
                 {/* Rota Fallback / 404 -> Redirecionar para Início */}

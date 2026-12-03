@@ -1,8 +1,7 @@
 // Requisitos não funcionais transversais: autenticação por JWT. Critérios: RNF-SEG-01, RNF-DIS-01.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import jwt from 'jsonwebtoken';
-import { startApp, apiJson, createUser } from './helpers.js';
+import { startApp, apiJson, createUser, signTestToken } from './helpers.js';
 
 const PEDIDOS = '/api/v1/pedidos';
 const USERS = '/api/v1/users';
@@ -10,9 +9,9 @@ const USERS = '/api/v1/users';
 const agora = () => Math.floor(Date.now() / 1000);
 const base64url = (objeto) => Buffer.from(JSON.stringify(objeto)).toString('base64url');
 
-/** Assina um token com o segredo da app, no formato que o backend espera. */
-const assinar = (utilizador, extra = {}, segredo = process.env.JWT_SECRET) =>
-  jwt.sign({ sub: utilizador.id, papel: utilizador.papel, email: utilizador.email, ...extra }, segredo);
+/** Assina um token com o segredo de teste, no formato que o backend espera. */
+const assinar = (utilizador, extra = {}, segredo) =>
+  signTestToken({ sub: utilizador.id, papel: utilizador.papel, email: utilizador.email, ...extra }, segredo);
 
 test('RNF-SEG-01 #2 — token expirado é rejeitado com 401 em qualquer rota protegida', async (t) => {
   const { base } = await startApp(t);

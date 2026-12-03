@@ -1,37 +1,37 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    push:
+        branches: [main]
+    pull_request:
+        branches: [main]
 
 jobs:
-  ci:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+    ci:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
 
-      - run: npm ci
+            - run: npm ci
 
-      - name: Validate Prisma schema
-        run: npm run prisma:validate
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/giro
+            - name: Validate Prisma schema
+              run: npm run prisma:validate
+              env:
+                  DATABASE_URL: postgresql://postgres:postgres@localhost:5432/giro
 
-      - name: Generate Prisma client
-        run: npm run prisma:generate
+            - name: Generate Prisma client
+              run: npm run prisma:generate
 
-      - name: Run tests
-        run: npm test
+            - name: Run tests
+              run: npm test
 
-      - name: Run lint
-        run: npm run lint
+            - name: Run lint
+              run: npm run lint
 
-      - name: Build client
-        run: npm run build
+            - name: Build client
+              run: npm run build

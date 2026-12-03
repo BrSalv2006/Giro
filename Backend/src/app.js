@@ -2,6 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
+import { createClient } from '@supabase/supabase-js';
 import { getEnv } from './config/env.js';
 import { createRepository } from './repositories/index.js';
 import { authenticate, requireRoles } from './security/auth.js';
@@ -15,15 +16,20 @@ import { AIAdapter } from './ai/adapter.js';
 export async function createApp() {
   const env = getEnv();
   const repo = await createRepository(env);
+  const supabase = env.NODE_ENV !== 'test' && env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY
+    ? createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      })
+    : null;
   const app = express();
   app.use(helmet());
-  app.use(cors({ origin: env.FRONTEND_ORIGIN }));
+  app.use(cors({ origin: env.FRONTEND_ORIGIN, credentials: true }));
   app.use(express.json({ limit: '100kb' }));
   app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 100, standardHeaders: true, legacyHeaders: false }));
   app.get('/api/v1/health', (req, res) => res.json({ status: 'ok', service: 'giro-backend' }));
-  app.use('/api/v1/auth', authRoutes(authService(repo, env)));
 
-  const auth = authenticate(env.JWT_SECRET);
+  const auth = authenticate({ jwtSecret: env.JWT_SECRET, supabase, repo });
+  app.use('/api/v1/auth', authRoutes(authService(repo, env, supabase), auth, env));
   app.use('/api/v1', domainRoutes({ auth, repo, service: domainService(repo, new AIAdapter()) }));
 
   const routes = {

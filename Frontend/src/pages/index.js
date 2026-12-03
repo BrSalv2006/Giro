@@ -8,7 +8,7 @@ export { TeamWorkspacePage } from './TeamWorkspacePage.jsx'
 export { TraceabilityMatrixPage } from './TraceabilityMatrixPage.jsx'
 
 // Auth & Utility Pages
-export { LoginPage, RegisterPage, ForgotPasswordPage } from './auth/index.js'
+export { LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage } from './auth/index.js'
 export { NotificationsPage } from './NotificationsPage.jsx'
 export { AdvancedSearchPage } from './AdvancedSearchPage.jsx'
 export { TeamSettingsPage } from './TeamSettingsPage.jsx'

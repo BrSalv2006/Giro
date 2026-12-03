@@ -19,6 +19,7 @@ import {
   LoginPage,
   RegisterPage,
   ForgotPasswordPage,
+  ResetPasswordPage,
   NotificationsPage,
   AdvancedSearchPage,
   TeamSettingsPage,
@@ -40,10 +41,8 @@ export default function App() {
                 {/* Rotas Públicas de Autenticação */}
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
-                <Route path="/recuperar-senha" element={<ForgotPasswordPage />} />
-                {/* Redirecionamentos de conveniência */}
-                <Route path="/criar-conta" element={<Navigate to="/register" replace />} />
-                <Route path="/forgot-password" element={<Navigate to="/recuperar-senha" replace />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
 
                 {/* Rotas Principais Protegidas por Autenticação e RBAC */}
                 <Route

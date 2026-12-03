@@ -289,3 +289,33 @@ ALTER TABLE "Dependencia" ADD CONSTRAINT "Dependencia_id_tarefa_origem_fkey" FOR
 -- AddForeignKey
 ALTER TABLE "Dependencia" ADD CONSTRAINT "Dependencia_id_tarefa_destino_fkey" FOREIGN KEY ("id_tarefa_destino") REFERENCES "UserStory"("id_tarefa") ON DELETE CASCADE ON UPDATE CASCADE;
 
+-- Supabase Auth -> public."Utilizador" sync (always defaults papel to P04)
+CREATE OR REPLACE FUNCTION public.handle_new_auth_user()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO public."Utilizador" (id_utilizador, nome, email, password_hash, papel, ativo)
+  VALUES (
+    NEW.id,
+    COALESCE(NULLIF(trim(NEW.raw_user_meta_data->>'nome'), ''), split_part(NEW.email, '@', 1)),
+    NEW.email,
+    'SUPABASE_AUTH',
+    'P04',
+    true
+  )
+  ON CONFLICT (id_utilizador) DO NOTHING;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.handle_new_auth_user() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_auth_user();
+
+

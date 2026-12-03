@@ -21,7 +21,7 @@ export function AppLayout({ children }) {
   const { isWarningActive, remainingSeconds, resetInactivity, logout } = useAuth()
 
   return (
-    <div className="h-screen w-screen bg-bg-page flex flex-col overflow-hidden font-sans text-fg-primary antialiased">
+    <div className="h-dvh w-full bg-bg-page flex flex-col overflow-hidden font-sans text-fg-primary antialiased">
       {/* 1. Cabeçalho Global (76px) */}
       <GlobalHeader />
 

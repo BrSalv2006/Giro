@@ -1,24 +1,49 @@
 const API_BASE = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '')
 
 export function getToken() {
-  return localStorage.getItem('giro_token')
+  return Boolean(localStorage.getItem('giro_user'))
 }
 
-export function setToken(token) {
-  if (token) localStorage.setItem('giro_token', token)
-  else localStorage.removeItem('giro_token')
+let refreshPromise = null
+
+async function tryRefreshSession() {
+  if (!refreshPromise) {
+    refreshPromise = fetch(`${API_BASE}/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+    })
+      .then((res) => res.ok)
+      .catch(() => false)
+      .finally(() => {
+        refreshPromise = null
+      })
+  }
+  return refreshPromise
 }
 
 export async function apiRequest(path, options = {}) {
-  const token = getToken()
+  const { _retried, ...fetchOptions } = options
   const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
+    ...fetchOptions,
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(options.headers || {}),
+      ...(fetchOptions.headers || {}),
     },
   })
+
+  if (
+    response.status === 401 &&
+    !_retried &&
+    !path.startsWith('/auth/login') &&
+    !path.startsWith('/auth/register') &&
+    !path.startsWith('/auth/refresh')
+  ) {
+    const refreshed = await tryRefreshSession()
+    if (refreshed) {
+      return apiRequest(path, { ...options, _retried: true })
+    }
+  }
 
   const body = await response.json().catch(() => null)
   if (!response.ok) {

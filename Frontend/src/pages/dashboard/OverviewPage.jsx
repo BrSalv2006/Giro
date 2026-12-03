@@ -12,14 +12,6 @@ import { Download, AlertTriangle, TrendingUp, Layers, CheckCircle2 } from 'lucid
 import { useData } from '../../context/DataContext.jsx'
 import { useModal } from '../../context/ModalContext.jsx'
 
-function useSafeData() {
-  try {
-    return useData() || {}
-  } catch {
-    return {}
-  }
-}
-
 function useSafeModal() {
   try {
     return useModal() || {}
@@ -33,7 +25,7 @@ function useSafeModal() {
  * Conforme Figma frame 325:1098 ("Visão geral", 1600x1200)
  */
 export function OverviewPage() {
-  const dataContext = useSafeData()
+  const dataContext = useData()
   const modalContext = useSafeModal()
 
   const pedidos = useMemo(() => dataContext.pedidos || [], [dataContext.pedidos])

@@ -21,6 +21,12 @@ test('Auth cookies httpOnly, SameSite=Lax, /auth/me e /auth/logout', async (t) =
   assert.match(accessCookie, /Path=\/api\/v1/i);
 
   const cookiePair = accessCookie.split(';')[0];
+  const token = cookiePair.slice('giro_access_token='.length);
+  const bearerRes = await fetch(`${base}/api/v1/auth/me`, {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  assert.equal(bearerRes.status, 401, 'Bearer sem cookie deve ser rejeitado');
+
   const meRes = await fetch(`${base}/api/v1/auth/me`, {
     headers: { cookie: cookiePair },
   });

@@ -18,8 +18,8 @@ GIRO é uma plataforma web para gestão colaborativa de pedidos de funcionalidad
 ## Tecnologias
 
 - **Frontend:** React 19, React Router, Vite, Tailwind CSS, ESLint.
-- **Backend:** Node.js, Express 5, `@supabase/supabase-js`, Prisma, Zod, Argon2, Helmet, CORS.
-- **Base de dados:** PostgreSQL (Supabase) / Prisma ORM + repositório em memória para desenvolvimento e testes.
+- **Backend:** Node.js, Express 5, `@supabase/supabase-js`, Prisma, Zod, Helmet, CORS.
+- **Base de dados:** PostgreSQL (Supabase) / Prisma ORM (`npm test` usa *fakes* isolados em `test/helpers.js`).
 
 ---
 
@@ -36,9 +36,9 @@ Giro/
 │   │   ├── server.js                    # Arranque HTTP
 │   │   ├── ai/adapter.js                # Integração Google Gemini + fallback heurístico
 │   │   ├── config/env.js                # Validação Zod das variáveis de ambiente
-│   │   ├── repositories/                # PrismaRepository, MemoryRepository, paginação
+│   │   ├── repositories/                # PrismaRepository e paginação
 │   │   ├── routes/                      # auth.js, domain.js, factory.js (CRUD genérico)
-│   │   ├── security/                    # auth.js (cookies httpOnly + JWT/JWKS + RBAC), sanitize.js
+│   │   ├── security/                    # auth.js (cookies httpOnly + Supabase getClaims + RBAC), sanitize.js
 │   │   └── services/
 │   │       ├── auth.service.js          # Registo, login, refresh, logout, forgot/reset password
 │   │       ├── domain.service.js        # Fachada pública DomainService + schemas
@@ -53,7 +53,7 @@ Giro/
 │       │   ├── layout/                  # AppLayout, GlobalHeader, SidebarNav, ProtectedRoute
 │       │   └── modals/                  # NewFeatureModal, CreateStoryModal, SprintModal
 │       ├── context/                     # AuthContext, DataContext, ModalContext, ThemeContext
-│       ├── data/                        # constants.js, heuristics.js, normalizers.js
+│       ├── data/                        # constants.js, normalizers.js
 │       ├── pages/
 │       │   ├── auth/                    # AuthShell, LoginPage, RegisterPage, Forgot/ResetPassword
 │       │   ├── dashboard/               # OverviewPage (Visão Geral)
@@ -75,7 +75,7 @@ Giro/
 | Funcionalidade | Frontend | Backend | Base de Dados |
 |---|---|---|---|
 | **Auth, Sessão & Recuperação** | `pages/auth/*`, `context/AuthContext.jsx`, `services/api.js` | `routes/auth.js`, `services/auth.service.js`, `security/auth.js` | `auth.users`, `Utilizador` |
-| **Pedidos, Votos, Pesquisa & IA** | `pages/pedidos/*`, `data/heuristics.js`, `modals/NewFeatureModal.jsx` | `services/domain/pedidos.service.js`, `ai/adapter.js` | `Pedido`, `Voto`, `Comentario`, `HistoricoPedido` |
+| **Pedidos, Votos, Pesquisa & IA** | `pages/pedidos/*`, `modals/NewFeatureModal.jsx` | `services/domain/pedidos.service.js`, `ai/adapter.js` | `Pedido`, `Voto`, `Comentario`, `HistoricoPedido` |
 | **Backlog & Sprint Kanban** | `pages/planeamento/ProductBacklogPage.jsx`, `SprintKanbanPage.jsx` | `services/domain/stories.service.js`, `sprints.service.js` | `UserStory`, `Sprint` |
 | **Roadmap & Dependências** | `pages/planeamento/ProductRoadmapPage.jsx` | `services/domain/planning.service.js` | `RoadmapRelease`, `Dependencia` |
 | **Equipa, RBAC & Auditoria** | `pages/gestao/*`, `pages/dashboard/OverviewPage.jsx` | `services/domain/planning.service.js`, `routes/factory.js` | `Utilizador`, `Notificacao`, `Log` |
@@ -86,11 +86,9 @@ Giro/
 
 - Node.js 20 ou superior
 - npm
-- PostgreSQL / Supabase (opcional se correr em `REPOSITORY_MODE=memory`)
+- PostgreSQL / Supabase
 
-## Iniciar o projeto em modo rápido (`memory`)
-
-Neste modo, o backend usa armazenamento em memória e JWT local.
+## Iniciar o projeto (Prisma + Supabase Auth)
 
 ### 1. Configurar o backend
 
@@ -98,6 +96,9 @@ Neste modo, o backend usa armazenamento em memória e JWT local.
 cd Backend
 npm install
 Copy-Item .env.example .env
+# Preencher DATABASE_URL, SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY em Backend/.env
+npm run prisma:validate
+npm run prisma:generate
 npm run dev
 ```
 
@@ -123,9 +124,7 @@ PORT=3001
 DATABASE_URL=postgresql://postgres.<ref>:<password>@aws-1-eu-west-1.pooler.supabase.com:6543/postgres?pgbouncer=true&sslmode=require&connect_timeout=15
 SUPABASE_URL=https://<ref>.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-JWT_SECRET=replace-with-at-least-32-characters
 FRONTEND_ORIGIN=http://localhost:5173
-REPOSITORY_MODE=prisma
 ```
 
 2. Garanta o esquema e o trigger `on_auth_user_created` (`Database/init.sql`) aplicados no Supabase.
@@ -138,7 +137,7 @@ npm run prisma:generate
 npm run dev
 ```
 
-> Em produção, `REPOSITORY_MODE=prisma` é obrigatório e os cookies definem `Secure=true`.
+> Em produção, os cookies de sessão definem `Secure=true`.
 
 ## Variáveis de ambiente do backend
 
@@ -146,12 +145,10 @@ npm run dev
 |---|---:|---|---|
 | `NODE_ENV` | Não | `development` | `development`, `test` ou `production` |
 | `PORT` | Não | `3001` | Porta de execução da API |
-| `SUPABASE_URL` | Condicional | — | URL do projeto Supabase (obrigatória para Supabase Auth) |
-| `SUPABASE_PUBLISHABLE_KEY` | Condicional | — | Chave pública (*publishable*) do projeto Supabase |
-| `JWT_SECRET` | Condicional | — | Segredo (≥ 32 chars) usado em `memory`/`test` quando Supabase não está ativo |
+| `DATABASE_URL` | Sim | — | URL PostgreSQL (recomendada porta `6543` com `pgbouncer=true&sslmode=require`) |
+| `SUPABASE_URL` | Sim | — | URL do projeto Supabase |
+| `SUPABASE_PUBLISHABLE_KEY` | Sim | — | Chave pública (*publishable*) do projeto Supabase |
 | `FRONTEND_ORIGIN` | Não | `http://localhost:5173` | Origem autorizada pelo CORS (`credentials: true`) |
-| `REPOSITORY_MODE` | Não | `memory` | `memory` ou `prisma` |
-| `DATABASE_URL` | Prisma | — | URL PostgreSQL (recomendada porta `6543` com `pgbouncer=true&sslmode=require`) |
 
 ## Comandos
 

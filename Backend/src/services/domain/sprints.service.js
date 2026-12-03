@@ -20,7 +20,7 @@ export function sprintsService(repo) {
           recurso: 'Sprint',
           idUtilizador: actorId,
           detalhes: {
-            idSprint: created.idSprint ?? created.id,
+            idSprint: created.idSprint,
             numeroSprint: created.numeroSprint,
             estado: created.estado,
           },
@@ -39,7 +39,7 @@ export function sprintsService(repo) {
       const sprints = await listAll(repo, 'Sprint');
       if (
         sprintPatch.numeroSprint !== undefined &&
-        sprints.some((s) => (s.idSprint ?? s.id) !== sprintId && Number(s.numeroSprint) === Number(sprintPatch.numeroSprint))
+        sprints.some((s) => s.idSprint !== sprintId && Number(s.numeroSprint) === Number(sprintPatch.numeroSprint))
       ) {
         throw httpError(409, `Já existe outro Sprint com o número ${sprintPatch.numeroSprint}`);
       }
@@ -53,7 +53,7 @@ export function sprintsService(repo) {
       if (
         sprintPatch.estado === 'ATIVO' &&
         sprint.estado !== 'ATIVO' &&
-        sprints.some((s) => (s.idSprint ?? s.id) !== sprintId && s.estado === 'ATIVO')
+        sprints.some((s) => s.idSprint !== sprintId && s.estado === 'ATIVO')
       ) {
         throw httpError(409, 'Já existe outro Sprint ativo. Conclua-o primeiro.');
       }
@@ -79,7 +79,7 @@ export function sprintsService(repo) {
         const incompleteStories = stories.filter((s) => s.estadoTecnico !== 'CONCLUIDO');
         await Promise.all(
           incompleteStories.map((story) =>
-            repo.update('UserStory', story.idTarefa ?? story.id, {
+            repo.update('UserStory', story.idTarefa, {
               idSprint: incompletePolicy === 'NEXT_SPRINT' ? targetSprintId : null,
               estadoTecnico: incompletePolicy === 'NEXT_SPRINT' ? 'TODO' : 'BACKLOG',
             })
@@ -112,7 +112,7 @@ export function sprintsService(repo) {
       const stories = (await listAll(repo, 'UserStory')).filter((s) => s.idSprint === sprintId);
       await Promise.all(
         stories.map((story) =>
-          repo.update('UserStory', story.idTarefa ?? story.id, {
+          repo.update('UserStory', story.idTarefa, {
             idSprint: null,
             ...(story.estadoTecnico === 'CONCLUIDO' ? {} : { estadoTecnico: 'BACKLOG' }),
           })

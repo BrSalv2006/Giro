@@ -1,5 +1,3 @@
-import jwt from 'jsonwebtoken';
-
 export const ACCESS_COOKIE = 'giro_access_token';
 export const REFRESH_COOKIE = 'giro_refresh_token';
 
@@ -37,52 +35,29 @@ export function clearAuthCookies(res, env) {
 }
 
 export function extractToken(req) {
-  const header = req.get('authorization');
-  if (header?.startsWith('Bearer ')) return header.slice(7);
   return parseCookies(req.get('cookie'))[ACCESS_COOKIE] || null;
 }
 
-export function signToken(user, secret) {
-  const id = user.idUtilizador ?? user.id;
-  return jwt.sign({ sub: id, papel: user.papel, email: user.email }, secret, { expiresIn: '60m' });
-}
-
-export function authenticate(secretOrOptions) {
-  const options = typeof secretOrOptions === 'string' ? { jwtSecret: secretOrOptions } : secretOrOptions;
-  const { jwtSecret, supabase, repo } = options;
-
+export function authenticate({ supabase, repo }) {
   return async (req, res, next) => {
     const token = extractToken(req);
     if (!token) return res.status(401).json({ error: 'Token de autenticação necessário' });
 
     let claims = null;
-    if (supabase) {
-      try {
-        const { data, error } = await supabase.auth.getClaims(token);
-        if (!error && data?.claims?.sub) claims = data.claims;
-      } catch {
-        // Fallback only allowed when jwtSecret is configured (e.g. non-Supabase test tokens)
-      }
-    }
-    if (!claims && jwtSecret) {
-      try {
-        claims = jwt.verify(token, jwtSecret);
-      } catch {
-        claims = null;
-      }
+    try {
+      const { data, error } = await supabase.auth.getClaims(token);
+      if (!error && data?.claims?.sub) claims = data.claims;
+    } catch {
+      claims = null;
     }
     if (!claims) return res.status(401).json({ error: 'Token inválido ou expirado' });
 
-    if (repo) {
-      let user = claims.sub ? await repo.findById('Utilizador', claims.sub) : null;
-      if (!user && claims.email) user = await repo.findUserByEmail(claims.email);
-      if (!user || user.ativo === false) {
-        return res.status(403).json({ error: 'Conta desativada' });
-      }
-      req.user = { sub: user.idUtilizador ?? user.id, papel: user.papel, email: user.email };
-    } else {
-      req.user = claims;
+    let user = await repo.findById('Utilizador', claims.sub);
+    if (!user && claims.email) user = await repo.findUserByEmail(claims.email);
+    if (!user || user.ativo === false) {
+      return res.status(403).json({ error: 'Conta desativada' });
     }
+    req.user = { sub: user.idUtilizador, papel: user.papel, email: user.email };
     return next();
   };
 }

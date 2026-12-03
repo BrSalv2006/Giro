@@ -15,14 +15,6 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { useData } from '../../context/DataContext.jsx'
 import { cn } from '../../utils/cn.js'
 
-function useSafeData() {
-  try {
-    return useData() || {}
-  } catch {
-    return {}
-  }
-}
-
 /**
  * Estrutura de Navegação do GIRO com títulos exatos do Figma frame 325:1118
  */
@@ -65,7 +57,7 @@ const NAV_SECTIONS = [
  */
 export function SidebarNav({ className }) {
   const { permissions } = useAuth()
-  const { users = [], activeSprintLabel = 'Sem sprint ativo', workspaceConfig } = useSafeData()
+  const { users = [], activeSprintLabel = 'Sem sprint ativo', workspaceConfig } = useData()
   const teamName = workspaceConfig?.teamName || 'Equipa Principal'
   const internalMembersCount =
     users.filter((u) => u.active !== false && u.role !== 'CLIENT' && u.roleCode !== 'P04').length

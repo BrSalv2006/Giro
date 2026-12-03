@@ -3,7 +3,7 @@ import { PEDIDO_STATUS, ROLE_SCOPE_MAP } from './constants.js'
 
 export function normalizeSprintRecord(sprint) {
   return {
-    idSprint: sprint.idSprint || sprint.id,
+    idSprint: sprint.idSprint,
     numeroSprint: Number(sprint.numeroSprint),
     dataInicio: sprint.dataInicio,
     dataFim: sprint.dataFim,
@@ -14,75 +14,73 @@ export function normalizeSprintRecord(sprint) {
 }
 
 export function normalizeUserRecord(user) {
-  const roleKey = normalizeRoleKey(user.papel || user.role)
-  const roleCode = getRoleCode(user.papel || user.role)
+  const roleKey = normalizeRoleKey(user.papel)
+  const roleCode = getRoleCode(user.papel)
   return {
-    id: user.idUtilizador || user.id,
-    name: user.nome || user.name || 'Utilizador',
+    id: user.idUtilizador,
+    name: user.nome || 'Utilizador',
     email: user.email || '',
     role: roleKey,
     roleCode,
-    active: user.ativo !== undefined ? Boolean(user.ativo) : user.active !== false,
-    scope: user.scope || ROLE_SCOPE_MAP[roleKey] || 'Membro da plataforma GIRO',
+    active: Boolean(user.ativo ?? true),
+    scope: ROLE_SCOPE_MAP[roleKey] || 'Membro da plataforma GIRO',
   }
 }
 
 export function normalizeCommentRecord(comment) {
-  const authorName = comment.utilizador?.nome || comment.authorName || 'Utilizador'
-  const authorRole = comment.utilizador?.papel || comment.authorRole || ''
+  const authorName = comment.utilizador?.nome || 'Utilizador'
+  const authorRole = comment.utilizador?.papel || ''
   return {
-    id: comment.idComentario || comment.id || `cmt-${Date.now()}`,
-    content: comment.conteudo || comment.content || '',
-    createdAt: comment.dataCriacao || comment.createdAt || new Date().toISOString(),
+    id: comment.idComentario || `cmt-${Date.now()}`,
+    content: comment.conteudo || '',
+    createdAt: comment.dataCriacao || new Date().toISOString(),
     authorName,
     authorRole,
   }
 }
 
 export function normalizePedidoRecord(pedido) {
-  const authorName = pedido.autor?.nome || pedido.author?.name || 'Utilizador'
-  const authorRole = pedido.autor?.papel || pedido.author?.role || ''
+  const authorName = pedido.autor?.nome || 'Utilizador'
+  const authorRole = pedido.autor?.papel || ''
   return {
-    id: pedido.idPedido || pedido.id,
-    title: pedido.titulo || pedido.title || '',
-    description: pedido.descricao || pedido.description || '',
-    category: pedido.categoria || pedido.category || 'NOVA_FUNCIONALIDADE',
-    status: PEDIDO_STATUS[pedido.estado] || pedido.status || 'pending',
-    backendStatus: pedido.estado || pedido.backendStatus || 'SUBMETIDO',
-    effort: pedido.esforcoEstimado ?? pedido.effort ?? null,
-    impact: pedido.impactoNegocio ?? pedido.impact ?? null,
-    voteCount: pedido.votos?.length ?? pedido.voteCount ?? 0,
-    votedBy: pedido.votos?.map((voto) => voto.idUtilizador) || pedido.votedBy || [],
+    id: pedido.idPedido,
+    title: pedido.titulo || '',
+    description: pedido.descricao || '',
+    category: pedido.categoria || 'NOVA_FUNCIONALIDADE',
+    status: PEDIDO_STATUS[pedido.estado] || 'pending',
+    backendStatus: pedido.estado || 'SUBMETIDO',
+    effort: pedido.esforcoEstimado ?? null,
+    impact: pedido.impactoNegocio ?? null,
+    voteCount: pedido.votos?.length ?? 0,
+    votedBy: pedido.votos?.map((voto) => voto.idUtilizador) || [],
     tags: pedido.tags || [],
-    createdAt: pedido.dataCriacao || pedido.createdAt || new Date().toISOString(),
+    createdAt: pedido.dataCriacao || new Date().toISOString(),
     author: {
       name: authorName,
       role: authorRole,
-      avatar: pedido.author?.avatar || authorName.slice(0, 2).toUpperCase() || 'US',
+      avatar: authorName.slice(0, 2).toUpperCase() || 'US',
     },
-    linkedStoryId: pedido.userStories?.[0]?.codigoUs || pedido.linkedStoryId || null,
+    linkedStoryId: pedido.userStories?.[0]?.codigoUs || null,
     aiRecommendation: pedido.aiRecommendation || null,
     aiConfidence: pedido.aiConfidence || null,
     comments: Array.isArray(pedido.comentarios)
       ? pedido.comentarios.map(normalizeCommentRecord)
-      : Array.isArray(pedido.comments)
-      ? pedido.comments.map(normalizeCommentRecord)
       : [],
-    history: pedido.historico || pedido.history || [],
+    history: pedido.historico || [],
   }
 }
 
 export function normalizeLogRecord(log, usersList = []) {
   const matchedUser = usersList.find((u) => u.id === log.idUtilizador)
   return {
-    id: log.idLog || log.id,
-    action: log.acao || log.action || 'ACAO_SISTEMA',
-    resource: log.recurso || log.resource || 'Sistema',
-    details: log.detalhes || log.details || null,
-    timestamp: log.dataHora || log.timestamp || new Date().toISOString(),
-    userId: log.idUtilizador || log.userId || null,
-    userName: log.utilizador?.nome || matchedUser?.name || log.userName || 'Sistema',
-    userRole: log.utilizador?.papel || matchedUser?.roleCode || log.userRole || '',
+    id: log.idLog,
+    action: log.acao || 'ACAO_SISTEMA',
+    resource: log.recurso || 'Sistema',
+    details: log.detalhes || null,
+    timestamp: log.dataHora || new Date().toISOString(),
+    userId: log.idUtilizador || null,
+    userName: log.utilizador?.nome || matchedUser?.name || 'Sistema',
+    userRole: log.utilizador?.papel || matchedUser?.roleCode || '',
   }
 }
 

@@ -9,21 +9,9 @@ import {
 } from '../../components/common'
 import { useData } from '../../context/DataContext.jsx'
 
-function useSafeData() {
-  try {
-    return useData() || {}
-  } catch {
-    return {}
-  }
-}
-
-/**
- * NotificationsPage Component
- * Baseado no Figma frame 336:1156 ("Histórico de Notificações", 1600x1200)
- */
 export function NotificationsPage() {
   const navigate = useNavigate()
-  const dataContext = useSafeData()
+  const dataContext = useData()
 
   // Estado local com sincronização para contexto se presente
   const items = useMemo(() => dataContext.notifications || [], [dataContext.notifications])

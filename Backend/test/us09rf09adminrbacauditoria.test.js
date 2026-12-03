@@ -27,9 +27,10 @@ test('US09 #1 — contas: e-mail único (409), validações, sem passwordHash ex
   const registo = await registar(base, dados);
   assert.equal(registo.status, 201);
   assert.equal(registo.body.user.papel, 'P04', 'o papel por omissão é P04');
-  assert.equal(typeof registo.body.token, 'string');
+  assert.equal(registo.body.token, undefined);
+  assert.ok(registo.cookies.some((c) => c.startsWith('giro_access_token=')), 'o registo deve definir o cookie httpOnly');
   assert.ok(!JSON.stringify(registo.body).includes('passwordHash'), 'o registo não pode expor passwordHash');
-  assert.ok(!JSON.stringify(registo.body).includes('argon2'), 'o registo não pode expor o hash da palavra-passe');
+  assert.ok(!JSON.stringify(registo.body).includes('SUPABASE_AUTH'), 'o registo não pode expor o hash da palavra-passe');
 
   assert.equal((await registar(base, dados)).status, 409, 'e-mail repetido');
   assert.equal((await registar(base, { ...dados, email: 'outra@giro.test', password: 'curta' })).status, 400, 'palavra-passe curta');
@@ -49,7 +50,7 @@ test('US09 #1 — contas: e-mail único (409), validações, sem passwordHash ex
   const utilizadores = await listAll(base, USERS, admin.token);
   assert.ok(utilizadores.length >= 2);
   for (const u of utilizadores) assert.ok(!('passwordHash' in u), `o utilizador ${u.email} não pode expor passwordHash`);
-  assert.ok(!JSON.stringify(utilizadores).includes('argon2'));
+  assert.ok(!JSON.stringify(utilizadores).includes('SUPABASE_AUTH'));
 
   // Desativar a conta: o login passa a ser 403 e a resposta não traz passwordHash.
   const idAna = registo.body.user.id;
@@ -80,7 +81,8 @@ test('US09 #2 (parcial) — admin altera o papel (P01–P05), fica no Log e vale
     const login = await entrar(base, alvo.email, alvo.password);
     assert.equal(login.status, 200);
     assert.equal(login.body.user.papel, papel);
-    const analytics = await apiJson(base, ANALYTICS, { token: login.body.token });
+    const loginToken = login.cookies.find((c) => c.startsWith('giro_access_token='))?.split(';')[0].slice('giro_access_token='.length);
+    const analytics = await apiJson(base, ANALYTICS, { token: loginToken });
     assert.equal(analytics.status, papel === 'P04' ? 403 : 200, `com o papel ${papel}, /analytics devia dar ${papel === 'P04' ? 403 : 200}`);
   }
 

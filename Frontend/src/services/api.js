@@ -1,9 +1,5 @@
 const API_BASE = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '')
 
-export function getToken() {
-  return Boolean(localStorage.getItem('giro_user'))
-}
-
 let refreshPromise = null
 
 async function tryRefreshSession() {

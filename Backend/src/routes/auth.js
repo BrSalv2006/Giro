@@ -8,8 +8,7 @@ const registerSchema = z.object({
   nome: z.string().min(1),
   email: z.string().email(),
   password: z.string().min(8),
-  papel: z.enum(['P01', 'P02', 'P03', 'P04', 'P05']).optional(),
-});
+}).strict();
 
 export function authRoutes(service, auth, env) {
   const router = Router();

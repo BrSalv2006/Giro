@@ -1,120 +1,107 @@
 @import "tailwindcss";
-
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Marca e Ação */
-  --color-brand-primary: #E6533D;
-  --color-brand-action: #B93826;
-  --color-brand-hover: #9A2C1E;
-  --color-brand-pressed: #7B2118;
-  --color-brand-selection: #FFE3DC;
-
-  /* Superfícies e Fundos */
-  --color-bg-page: #F1F2F4;
-  --color-bg-surface: #FFFFFF;
-  --color-bg-disabled: #0000000A;
-  --color-bg-disabled-emphasis: #E4E5EA;
-
-  /* Texto e Ícones */
-  --color-fg-primary: #292D35;
-  --color-fg-secondary: #626976;
-  --color-fg-on-accent: #FFFFFF;
-  --color-fg-disabled: #999999CC;
-  --color-fg-disabled-muted: #9BA2AD;
-  --color-fg-icon: #20252B;
-
-  /* Bordas e Contornos */
-  --color-border-subtle: #CDD1D8;
-  --color-border-control: #707987;
-  --color-border-control-hover: #465162;
-  --color-border-disabled: #BCC2CB;
-  --color-border-focus-ring: #005FCC;
-  --color-border-focusRing: #005FCC;
-
-  /* Feedback e Erro */
-  --color-feedback-error-border: #B42318;
-  --color-feedback-errorBorder: #B42318;
-  --color-feedback-error-fg: #B42318;
-  --color-feedback-errorFg: #B42318;
-  --color-feedback-error-bg: #FFE3DC;
-  --color-feedback-errorBg: #FFE3DC;
-
-  /* Estados / StatusBadges */
-  --color-status-pending-bg: #E4E5EA;
-  --color-status-pending-text: #292D35;
-  --color-status-analysis-bg: #FEF3C7;
-  --color-status-analysis-text: #7A4D00;
-  --color-status-development-bg: #EDE9FE;
-  --color-status-development-text: #5B21B6;
-  --color-status-complete-bg: #DCFCE7;
-  --color-status-complete-text: #166534;
-  --color-status-rejected-bg: #FEE2E2;
-  --color-status-rejected-text: #DC2626;
-
-  /* Presença */
-  --color-status-presence-online: #16A34A;
-  --color-status-presence-busy: #DC2626;
-
-  /* Tipografia & Dimensões Base */
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  --radius-default: 8px;
-  --radius-lg: 8px;
+	/* Marca e Ação */
+	--color-brand-primary: #E6533D;
+	--color-brand-action: #B93826;
+	--color-brand-hover: #9A2C1E;
+	--color-brand-pressed: #7B2118;
+	--color-brand-selection: #FFE3DC;
+	/* Superfícies e Fundos */
+	--color-bg-page: #F1F2F4;
+	--color-bg-surface: #FFFFFF;
+	--color-bg-disabled: #0000000A;
+	--color-bg-disabled-emphasis: #E4E5EA;
+	/* Texto e Ícones */
+	--color-fg-primary: #292D35;
+	--color-fg-secondary: #626976;
+	--color-fg-on-accent: #FFFFFF;
+	--color-fg-disabled: #999999CC;
+	--color-fg-disabled-muted: #9BA2AD;
+	--color-fg-icon: #20252B;
+	/* Bordas e Contornos */
+	--color-border-subtle: #CDD1D8;
+	--color-border-control: #707987;
+	--color-border-control-hover: #465162;
+	--color-border-disabled: #BCC2CB;
+	--color-border-focus-ring: #005FCC;
+	--color-border-focusRing: #005FCC;
+	/* Feedback e Erro */
+	--color-feedback-error-border: #B42318;
+	--color-feedback-errorBorder: #B42318;
+	--color-feedback-error-fg: #B42318;
+	--color-feedback-errorFg: #B42318;
+	--color-feedback-error-bg: #FFE3DC;
+	--color-feedback-errorBg: #FFE3DC;
+	/* Estados / StatusBadges */
+	--color-status-pending-bg: #E4E5EA;
+	--color-status-pending-text: #292D35;
+	--color-status-analysis-bg: #FEF3C7;
+	--color-status-analysis-text: #7A4D00;
+	--color-status-development-bg: #EDE9FE;
+	--color-status-development-text: #5B21B6;
+	--color-status-complete-bg: #DCFCE7;
+	--color-status-complete-text: #166534;
+	--color-status-rejected-bg: #FEE2E2;
+	--color-status-rejected-text: #DC2626;
+	/* Presença */
+	--color-status-presence-online: #16A34A;
+	--color-status-presence-busy: #DC2626;
+	/* Tipografia & Dimensões Base */
+	--font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+	--radius-default: 8px;
+	--radius-lg: 8px;
 }
 
 .dark {
-  --color-brand-primary: #F0644E;
-  --color-brand-action: #E04F3A;
-  --color-brand-hover: #C83E2B;
-  --color-brand-pressed: #A82E1E;
-  --color-brand-selection: #3A1D19;
-
-  --color-bg-page: #0F1117;
-  --color-bg-surface: #181B22;
-  --color-bg-disabled: #FFFFFF14;
-  --color-bg-disabled-emphasis: #272B36;
-
-  --color-fg-primary: #F3F4F6;
-  --color-fg-secondary: #9CA3AF;
-  --color-fg-disabled: #6B7280CC;
-  --color-fg-disabled-muted: #6B7280;
-  --color-fg-icon: #E5E7EB;
-
-  --color-border-subtle: #2D3240;
-  --color-border-control: #64748B;
-  --color-border-control-hover: #94A3B8;
-  --color-border-disabled: #374151;
-  --color-border-focus-ring: #60A5FA;
-  --color-border-focusRing: #60A5FA;
-
-  --color-feedback-error-border: #EF4444;
-  --color-feedback-errorBorder: #EF4444;
-  --color-feedback-error-fg: #FCA5A5;
-  --color-feedback-errorFg: #FCA5A5;
-  --color-feedback-error-bg: #3A1D19;
-  --color-feedback-errorBg: #3A1D19;
-
-  --color-status-pending-bg: #272B36;
-  --color-status-pending-text: #E5E7EB;
-  --color-status-analysis-bg: #453009;
-  --color-status-analysis-text: #FCD34D;
-  --color-status-development-bg: #2E1F4D;
-  --color-status-development-text: #C4B5FD;
-  --color-status-complete-bg: #123823;
-  --color-status-complete-text: #86EFAC;
-  --color-status-rejected-bg: #451B1B;
-  --color-status-rejected-text: #FCA5A5;
+	--color-brand-primary: #F0644E;
+	--color-brand-action: #E04F3A;
+	--color-brand-hover: #C83E2B;
+	--color-brand-pressed: #A82E1E;
+	--color-brand-selection: #3A1D19;
+	--color-bg-page: #0F1117;
+	--color-bg-surface: #181B22;
+	--color-bg-disabled: #FFFFFF14;
+	--color-bg-disabled-emphasis: #272B36;
+	--color-fg-primary: #F3F4F6;
+	--color-fg-secondary: #9CA3AF;
+	--color-fg-disabled: #6B7280CC;
+	--color-fg-disabled-muted: #6B7280;
+	--color-fg-icon: #E5E7EB;
+	--color-border-subtle: #2D3240;
+	--color-border-control: #64748B;
+	--color-border-control-hover: #94A3B8;
+	--color-border-disabled: #374151;
+	--color-border-focus-ring: #60A5FA;
+	--color-border-focusRing: #60A5FA;
+	--color-feedback-error-border: #EF4444;
+	--color-feedback-errorBorder: #EF4444;
+	--color-feedback-error-fg: #FCA5A5;
+	--color-feedback-errorFg: #FCA5A5;
+	--color-feedback-error-bg: #3A1D19;
+	--color-feedback-errorBg: #3A1D19;
+	--color-status-pending-bg: #272B36;
+	--color-status-pending-text: #E5E7EB;
+	--color-status-analysis-bg: #453009;
+	--color-status-analysis-text: #FCD34D;
+	--color-status-development-bg: #2E1F4D;
+	--color-status-development-text: #C4B5FD;
+	--color-status-complete-bg: #123823;
+	--color-status-complete-text: #86EFAC;
+	--color-status-rejected-bg: #451B1B;
+	--color-status-rejected-text: #FCA5A5;
 }
 
 /* Regras Globais */
 * {
-  box-sizing: border-box;
+	box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  font-family: var(--font-sans);
-  background-color: var(--color-bg-page);
-  color: var(--color-fg-primary);
-  min-height: 100vh;
+	margin: 0;
+	font-family: var(--font-sans);
+	background-color: var(--color-bg-page);
+	color: var(--color-fg-primary);
+	min-height: 100vh;
 }

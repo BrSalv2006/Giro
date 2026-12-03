@@ -8,21 +8,21 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute.jsx'
 
 // Importação das páginas da plataforma GIRO
 import {
-  OverviewPage,
-  PedidosPage,
-  PriorizacaoPage,
-  SprintKanbanPage,
-  ProductBacklogPage,
-  ProductRoadmapPage,
-  TeamWorkspacePage,
-  TraceabilityMatrixPage,
-  LoginPage,
-  RegisterPage,
-  ForgotPasswordPage,
-  ResetPasswordPage,
-  NotificationsPage,
-  AdvancedSearchPage,
-  TeamSettingsPage,
+	OverviewPage,
+	PedidosPage,
+	PriorizacaoPage,
+	SprintKanbanPage,
+	ProductBacklogPage,
+	ProductRoadmapPage,
+	TeamWorkspacePage,
+	TraceabilityMatrixPage,
+	LoginPage,
+	RegisterPage,
+	ForgotPasswordPage,
+	ResetPasswordPage,
+	NotificationsPage,
+	AdvancedSearchPage,
+	TeamSettingsPage,
 } from './pages'
 
 /**
@@ -30,64 +30,64 @@ import {
  * Configures global Context Providers and React Router DOM routes.
  */
 export default function App() {
-  return (
-    <ThemeProvider>
-      <BrowserRouter>
-        <AuthProvider>
-          <DataProvider>
-            <ModalProvider>
-              <Routes>
-                {/* Rotas Públicas de Autenticação */}
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-                <Route path="/reset-password" element={<ResetPasswordPage />} />
+	return (
+		<ThemeProvider>
+			<BrowserRouter>
+				<AuthProvider>
+					<DataProvider>
+						<ModalProvider>
+							<Routes>
+								{/* Rotas Públicas de Autenticação */}
+								<Route path="/login" element={<LoginPage />} />
+								<Route path="/register" element={<RegisterPage />} />
+								<Route path="/forgot-password" element={<ForgotPasswordPage />} />
+								<Route path="/reset-password" element={<ResetPasswordPage />} />
 
-                {/* Rotas Principais Protegidas por Autenticação e RBAC */}
-                <Route
-                  element={
-                    <ProtectedRoute>
-                      <AppLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  {/* 1. Visão Geral (Dashboard Analítico) */}
-                  <Route index element={<OverviewPage />} />
+								{/* Rotas Principais Protegidas por Autenticação e RBAC */}
+								<Route
+									element={
+										<ProtectedRoute>
+											<AppLayout />
+										</ProtectedRoute>
+									}
+								>
+									{/* 1. Visão Geral (Dashboard Analítico) */}
+									<Route index element={<OverviewPage />} />
 
-                  {/* 2. Pedidos de Funcionalidades */}
-                  <Route path="pedidos" element={<PedidosPage />} />
+									{/* 2. Pedidos de Funcionalidades */}
+									<Route path="pedidos" element={<PedidosPage />} />
 
-                  {/* 3. Painel de Priorização e Votação */}
-                  <Route path="priorizacao" element={<PriorizacaoPage />} />
+									{/* 3. Painel de Priorização e Votação */}
+									<Route path="priorizacao" element={<PriorizacaoPage />} />
 
-                  {/* 4. Product Backlog */}
-                  <Route path="backlog" element={<ProductBacklogPage />} />
+									{/* 4. Product Backlog */}
+									<Route path="backlog" element={<ProductBacklogPage />} />
 
-                  {/* 5. Quadro de Sprint e Backlog (Kanban) */}
-                  <Route path="sprint" element={<SprintKanbanPage />} />
+									{/* 5. Quadro de Sprint e Backlog (Kanban) */}
+									<Route path="sprint" element={<SprintKanbanPage />} />
 
-                  {/* 6. Roadmap do Produto (Gantt & Releases) */}
-                  <Route path="roadmap" element={<ProductRoadmapPage />} />
+									{/* 6. Roadmap do Produto (Gantt & Releases) */}
+									<Route path="roadmap" element={<ProductRoadmapPage />} />
 
-                  {/* 7. Team Workspace (Comunicação e Colaboração) */}
-                  <Route path="team" element={<TeamWorkspacePage />} />
+									{/* 7. Team Workspace (Comunicação e Colaboração) */}
+									<Route path="team" element={<TeamWorkspacePage />} />
 
-                  {/* 8. Matriz de Rastreabilidade de Requisitos */}
-                  <Route path="rastreabilidade" element={<TraceabilityMatrixPage />} />
+									{/* 8. Matriz de Rastreabilidade de Requisitos */}
+									<Route path="rastreabilidade" element={<TraceabilityMatrixPage />} />
 
-                  {/* Rotas Auxiliares e Utilitárias */}
-                  <Route path="notificacoes" element={<NotificationsPage />} />
-                  <Route path="pesquisa" element={<AdvancedSearchPage />} />
-                  <Route path="definicoes" element={<TeamSettingsPage />} />
-                </Route>
+									{/* Rotas Auxiliares e Utilitárias */}
+									<Route path="notificacoes" element={<NotificationsPage />} />
+									<Route path="pesquisa" element={<AdvancedSearchPage />} />
+									<Route path="definicoes" element={<TeamSettingsPage />} />
+								</Route>
 
-                {/* Rota Fallback / 404 -> Redirecionar para Início */}
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </ModalProvider>
-          </DataProvider>
-        </AuthProvider>
-      </BrowserRouter>
-    </ThemeProvider>
-  )
+								{/* Rota Fallback / 404 -> Redirecionar para Início */}
+								<Route path="*" element={<Navigate to="/" replace />} />
+							</Routes>
+						</ModalProvider>
+					</DataProvider>
+				</AuthProvider>
+			</BrowserRouter>
+		</ThemeProvider>
+	)
 }

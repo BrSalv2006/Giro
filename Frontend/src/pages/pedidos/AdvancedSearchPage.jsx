@@ -5,9 +5,9 @@ import {
   StatusBadge,
   SearchIcon,
   CloseIcon,
-} from '../components/common'
-import { getRoleLabel } from '../context/AuthContext.jsx'
-import { useData } from '../context/DataContext.jsx'
+} from '../../components/common'
+import { getRoleLabel } from '../../context/AuthContext.jsx'
+import { useData } from '../../context/DataContext.jsx'
 
 function useSafeData() {
   try {

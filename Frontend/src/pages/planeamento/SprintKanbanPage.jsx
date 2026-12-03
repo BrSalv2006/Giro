@@ -8,7 +8,7 @@ import {
   SprintTimelineStrip,
   PlusIcon,
   SearchIcon,
-} from '../components/common'
+} from '../../components/common'
 import {
   AlertTriangle,
   CheckCircle2,
@@ -18,9 +18,9 @@ import {
   Play,
   SlidersHorizontal,
 } from 'lucide-react'
-import { useAuth, getRoleLabel } from '../context/AuthContext.jsx'
-import { useData } from '../context/DataContext.jsx'
-import { useModal } from '../context/ModalContext.jsx'
+import { useAuth, getRoleLabel } from '../../context/AuthContext.jsx'
+import { useData } from '../../context/DataContext.jsx'
+import { useModal } from '../../context/ModalContext.jsx'
 
 function useSafeData() {
   try {

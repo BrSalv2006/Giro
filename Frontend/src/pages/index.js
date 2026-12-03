@@ -1,17 +1,14 @@
-export { OverviewPage } from './OverviewPage.jsx'
-export { PedidosPage } from './PedidosPage.jsx'
-export { PriorizacaoPage } from './PriorizacaoPage.jsx'
-export { SprintKanbanPage } from './SprintKanbanPage.jsx'
-export { ProductBacklogPage } from './ProductBacklogPage.jsx'
-export { ProductRoadmapPage } from './ProductRoadmapPage.jsx'
-export { TeamWorkspacePage } from './TeamWorkspacePage.jsx'
-export { TraceabilityMatrixPage } from './TraceabilityMatrixPage.jsx'
+export { OverviewPage } from './dashboard/OverviewPage.jsx'
+export { PedidosPage } from './pedidos/PedidosPage.jsx'
+export { PriorizacaoPage } from './pedidos/PriorizacaoPage.jsx'
+export { AdvancedSearchPage } from './pedidos/AdvancedSearchPage.jsx'
+export { ProductBacklogPage } from './planeamento/ProductBacklogPage.jsx'
+export { SprintKanbanPage } from './planeamento/SprintKanbanPage.jsx'
+export { ProductRoadmapPage } from './planeamento/ProductRoadmapPage.jsx'
+export { TeamWorkspacePage } from './gestao/TeamWorkspacePage.jsx'
+export { TraceabilityMatrixPage } from './gestao/TraceabilityMatrixPage.jsx'
+export { TeamSettingsPage } from './gestao/TeamSettingsPage.jsx'
+export { NotificationsPage } from './gestao/NotificationsPage.jsx'
 
-// Auth & Utility Pages
+// Auth Pages
 export { LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage } from './auth/index.js'
-export { NotificationsPage } from './NotificationsPage.jsx'
-export { AdvancedSearchPage } from './AdvancedSearchPage.jsx'
-export { TeamSettingsPage } from './TeamSettingsPage.jsx'
-export { ComponentShowcasePage } from './ComponentShowcasePage.jsx'
-
-

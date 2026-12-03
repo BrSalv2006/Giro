@@ -11,14 +11,14 @@ import {
   Activity,
   Clock,
 } from 'lucide-react'
-import { Avatar, Button, StatusBadge } from '../components/common'
+import { Avatar, Button, StatusBadge } from '../../components/common'
 import {
   useAuth,
   ROLES,
   getRoleLabel,
-} from '../context/AuthContext.jsx'
-import { useData } from '../context/DataContext.jsx'
-import { cn } from '../utils/cn.js'
+} from '../../context/AuthContext.jsx'
+import { useData } from '../../context/DataContext.jsx'
+import { cn } from '../../utils/cn.js'
 
 function formatShortDate(dateValue) {
   if (!dateValue) return '—'

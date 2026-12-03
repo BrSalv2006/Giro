@@ -6,8 +6,8 @@ import {
   Toggle,
   CheckIcon,
   BellIcon,
-} from '../components/common'
-import { useData } from '../context/DataContext.jsx'
+} from '../../components/common'
+import { useData } from '../../context/DataContext.jsx'
 
 function useSafeData() {
   try {

@@ -7,10 +7,10 @@ import {
   Avatar,
   ClockIcon,
   CheckIcon,
-} from '../components/common'
+} from '../../components/common'
 import { Download, AlertTriangle, TrendingUp, Layers, CheckCircle2 } from 'lucide-react'
-import { useData } from '../context/DataContext.jsx'
-import { useModal } from '../context/ModalContext.jsx'
+import { useData } from '../../context/DataContext.jsx'
+import { useModal } from '../../context/ModalContext.jsx'
 
 function useSafeData() {
   try {

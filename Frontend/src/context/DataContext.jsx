@@ -3,345 +3,39 @@ import { createContext, useContext, useState, useCallback, useMemo, useEffect } 
 import { useAuth } from './AuthContext.jsx'
 import { ROLES, ROLE_CODES, getRoleCode, getRoleLabel, normalizeRoleKey } from './authConstants.js'
 import { apiRequest, getToken } from '../services/api.js'
+import {
+  SESSION_MESSAGES_KEY,
+  WORKSPACE_CONFIG_KEY,
+  loadWorkspaceConfig,
+  BACKEND_PEDIDO_STATUS,
+  STORY_STATUS,
+  BACKEND_STORY_STATUS,
+  ROLE_SCOPE_MAP,
+  WORKSPACE_CHANNELS,
+  loadInitialMessages,
+  CATEGORY_CODE_REF,
+} from '../data/constants.js'
+import {
+  stripPii,
+  computeSimilarityScore,
+  computeLocalHeuristicPrioritization,
+} from '../data/heuristics.js'
+import {
+  normalizeSprintRecord,
+  normalizeUserRecord,
+  normalizeCommentRecord,
+  normalizePedidoRecord,
+  normalizeLogRecord,
+  deriveStoryPriority,
+  deriveStoryEpic,
+  mapNotificationCategoryAndType,
+  computeNotificationTimeGroup,
+  formatSprintDateRange,
+} from '../data/normalizers.js'
+
+export { stripPii }
 
 const DataContext = createContext(null)
-
-const SESSION_MESSAGES_KEY = 'giro_workspace_messages_v1'
-const WORKSPACE_CONFIG_KEY = 'giro_workspace_config_v1'
-
-const DEFAULT_WORKSPACE_CONFIG = {
-  projectName: 'Plataforma de Produto',
-  teamName: 'Equipa Principal',
-  visibility: 'Privada · Apenas membros',
-  timezone: 'Europa/Lisboa (GMT+0)',
-  description: 'Equipa responsável pela evolução contínua, priorização e entregas do produto.',
-}
-
-function loadWorkspaceConfig() {
-  try {
-    const raw = localStorage.getItem(WORKSPACE_CONFIG_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (parsed && typeof parsed === 'object') {
-        return { ...DEFAULT_WORKSPACE_CONFIG, ...parsed }
-      }
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return DEFAULT_WORKSPACE_CONFIG
-}
-
-const PEDIDO_STATUS = {
-  SUBMETIDO: 'pending',
-  EM_ANALISE: 'analysis',
-  APROVADO: 'approved',
-  PLANEADO: 'planned',
-  EM_DESENVOLVIMENTO: 'development',
-  CONCLUIDO: 'complete',
-  REJEITADO: 'rejected',
-}
-
-const BACKEND_PEDIDO_STATUS = {
-  pending: 'SUBMETIDO',
-  analysis: 'EM_ANALISE',
-  approved: 'APROVADO',
-  planned: 'PLANEADO',
-  development: 'EM_DESENVOLVIMENTO',
-  complete: 'CONCLUIDO',
-  rejected: 'REJEITADO',
-}
-
-const STORY_STATUS = {
-  BACKLOG: 'todo',
-  TODO: 'todo',
-  EM_PROGRESSO: 'in_progress',
-  EM_REVISAO: 'review',
-  CONCLUIDO: 'done',
-  BLOQUEADO: 'blocked',
-}
-
-const BACKEND_STORY_STATUS = {
-  todo: 'TODO',
-  in_progress: 'EM_PROGRESSO',
-  review: 'EM_REVISAO',
-  done: 'CONCLUIDO',
-  blocked: 'BLOQUEADO',
-}
-
-const ROLE_SCOPE_MAP = {
-  PRODUCT_OWNER: 'Gestão do Backlog, priorização e aprovação de pedidos',
-  SCRUM_MASTER: 'Facilitação ágil, remoção de impedimentos e roadmap',
-  DEVELOPER: 'Implementação técnica no Sprint, testes e estimativas',
-  CLIENT: 'Submissão de sugestões, votação única e comentários',
-  ADMIN: 'Gestão de contas RBAC, segurança e auditoria do sistema',
-}
-
-const WORKSPACE_CHANNELS = [
-  {
-    id: 'geral',
-    name: 'geral',
-    description: 'Alinhamento diário da equipa, avisos gerais e decisões de produto.',
-    unread: 0,
-  },
-  {
-    id: 'sprint-planning',
-    name: 'sprint-planning',
-    description: 'Planeamento de sprints, estimativas em Story Points e capacidade da equipa.',
-    unread: 0,
-  },
-  {
-    id: 'bloqueios',
-    name: 'bloqueios',
-    description: 'Registo rápido de impedimentos técnicos e acompanhamento pelo Scrum Master.',
-    unread: 0,
-  },
-]
-
-const EMPTY_MESSAGES = {
-  geral: [],
-  'sprint-planning': [],
-  bloqueios: [],
-}
-
-function loadInitialMessages() {
-  try {
-    const raw = sessionStorage.getItem(SESSION_MESSAGES_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (parsed && typeof parsed === 'object') return parsed
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return EMPTY_MESSAGES
-}
-
-function normalizeSprintRecord(sprint) {
-  return {
-    idSprint: sprint.idSprint || sprint.id,
-    numeroSprint: Number(sprint.numeroSprint),
-    dataInicio: sprint.dataInicio,
-    dataFim: sprint.dataFim,
-    capacidadeMaxima: sprint.capacidadeMaxima != null ? Number(sprint.capacidadeMaxima) : null,
-    estado: sprint.estado || 'PLANEADO',
-    userStories: Array.isArray(sprint.userStories) ? sprint.userStories : [],
-  }
-}
-
-export function stripPii(text) {
-  if (typeof text !== 'string') return ''
-  return text
-    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[EMAIL_REMOVIDO]')
-    .replace(/(?:\+?\d{1,3}[\s.-]?)?(?:\d[\s.-]?){9,12}/g, '[CONTACTO_REMOVIDO]')
-    .trim()
-}
-
-function buildTrigrams(str) {
-  const padded = `  ${String(str || '').toLowerCase().trim()}  `
-  const set = new Set()
-  for (let i = 0; i <= padded.length - 3; i += 1) {
-    set.add(padded.slice(i, i + 3))
-  }
-  return set
-}
-
-function computeSimilarityScore(query, target) {
-  const q = String(query || '').toLowerCase().trim()
-  const t = String(target || '').toLowerCase().trim()
-  if (!q || !t) return 0
-  if (t.includes(q)) return 0.95
-  const qWords = q.split(/\s+/).filter((w) => w.length >= 2)
-  const wordMatches = qWords.filter((word) => t.includes(word)).length
-  const wordScore = qWords.length ? wordMatches / qWords.length : 0
-
-  const a = buildTrigrams(q)
-  const b = buildTrigrams(t)
-  let intersection = 0
-  for (const trigram of a) {
-    if (b.has(trigram)) intersection += 1
-  }
-  const trigramScore = (2 * intersection) / (a.size + b.size || 1)
-  return Math.max(trigramScore, wordScore * 0.85)
-}
-
-function computeLocalHeuristicPrioritization(pedido) {
-  const sanitizedTitle = stripPii(pedido?.title || '')
-  const sanitizedDesc = stripPii(pedido?.description || '')
-  const text = `${sanitizedTitle} ${sanitizedDesc}`.toLowerCase()
-  const votes = Number(pedido?.voteCount || 0)
-
-  let impact = pedido?.impact ?? (votes >= 20 ? 9 : votes >= 10 ? 8 : 6)
-  let effort = pedido?.effort ?? (text.includes('integra') || text.includes('arquitet') ? 5 : 3)
-
-  if (pedido?.category === 'BUG') {
-    effort = Math.min(effort, 2)
-    impact = Math.max(impact, 7)
-  }
-
-  const quadrant =
-    impact >= 8 && effort <= 3
-      ? 'quick_wins'
-      : impact >= 8
-      ? 'strategic'
-      : impact <= 4
-      ? 'reconsider'
-      : 'fill_in'
-
-  const recommendationMap = {
-    quick_wins: 'Quick Win recomendado (Alto impacto / Baixo esforço)',
-    strategic: 'Aposta estratégica — decompor em épico no Roadmap',
-    fill_in: 'Melhoria incremental para folga de Sprint',
-    reconsider: 'Reavaliar relação custo-benefício com stakeholders',
-  }
-
-  return {
-    impact,
-    effort,
-    quadrant,
-    recommendation: recommendationMap[quadrant],
-    confidence: 'Heurística local (PII sanitizado)',
-    piiSanitized: true,
-    sanitizedPreview: sanitizedTitle,
-  }
-}
-
-function normalizeUserRecord(user) {
-  const roleKey = normalizeRoleKey(user.papel || user.role)
-  const roleCode = getRoleCode(user.papel || user.role)
-  return {
-    id: user.idUtilizador || user.id,
-    name: user.nome || user.name || 'Utilizador',
-    email: user.email || '',
-    role: roleKey,
-    roleCode,
-    active: user.ativo !== undefined ? Boolean(user.ativo) : user.active !== false,
-    scope: user.scope || ROLE_SCOPE_MAP[roleKey] || 'Membro da plataforma GIRO',
-  }
-}
-
-function normalizeCommentRecord(comment) {
-  const authorName = comment.utilizador?.nome || comment.authorName || 'Utilizador'
-  const authorRole = comment.utilizador?.papel || comment.authorRole || ''
-  return {
-    id: comment.idComentario || comment.id || `cmt-${Date.now()}`,
-    content: comment.conteudo || comment.content || '',
-    createdAt: comment.dataCriacao || comment.createdAt || new Date().toISOString(),
-    authorName,
-    authorRole,
-  }
-}
-
-function normalizePedidoRecord(pedido) {
-  const authorName = pedido.autor?.nome || pedido.author?.name || 'Utilizador'
-  const authorRole = pedido.autor?.papel || pedido.author?.role || ''
-  return {
-    id: pedido.idPedido || pedido.id,
-    title: pedido.titulo || pedido.title || '',
-    description: pedido.descricao || pedido.description || '',
-    category: pedido.categoria || pedido.category || 'NOVA_FUNCIONALIDADE',
-    status: PEDIDO_STATUS[pedido.estado] || pedido.status || 'pending',
-    backendStatus: pedido.estado || pedido.backendStatus || 'SUBMETIDO',
-    effort: pedido.esforcoEstimado ?? pedido.effort ?? null,
-    impact: pedido.impactoNegocio ?? pedido.impact ?? null,
-    voteCount: pedido.votos?.length ?? pedido.voteCount ?? 0,
-    votedBy: pedido.votos?.map((voto) => voto.idUtilizador) || pedido.votedBy || [],
-    tags: pedido.tags || [],
-    createdAt: pedido.dataCriacao || pedido.createdAt || new Date().toISOString(),
-    author: {
-      name: authorName,
-      role: authorRole,
-      avatar: pedido.author?.avatar || authorName.slice(0, 2).toUpperCase() || 'US',
-    },
-    linkedStoryId: pedido.userStories?.[0]?.codigoUs || pedido.linkedStoryId || null,
-    aiRecommendation: pedido.aiRecommendation || null,
-    aiConfidence: pedido.aiConfidence || null,
-    comments: Array.isArray(pedido.comentarios)
-      ? pedido.comentarios.map(normalizeCommentRecord)
-      : Array.isArray(pedido.comments)
-      ? pedido.comments.map(normalizeCommentRecord)
-      : [],
-    history: pedido.historico || pedido.history || [],
-  }
-}
-
-function normalizeLogRecord(log, usersList = []) {
-  const matchedUser = usersList.find((u) => u.id === log.idUtilizador)
-  return {
-    id: log.idLog || log.id,
-    action: log.acao || log.action || 'ACAO_SISTEMA',
-    resource: log.recurso || log.resource || 'Sistema',
-    details: log.detalhes || log.details || null,
-    timestamp: log.dataHora || log.timestamp || new Date().toISOString(),
-    userId: log.idUtilizador || log.userId || null,
-    userName: log.utilizador?.nome || matchedUser?.name || log.userName || 'Sistema',
-    userRole: log.utilizador?.papel || matchedUser?.roleCode || log.userRole || '',
-  }
-}
-
-function deriveStoryPriority(story) {
-  if (story.prioridade) return story.prioridade
-  const impact = Number(story.pedido?.impactoNegocio ?? 0)
-  const points = Number(story.storyPoints ?? 0)
-  if (impact >= 9 || points >= 8) return 'Alta'
-  if (story.pedido?.impactoNegocio != null && impact <= 4 && points <= 2) return 'Baixa'
-  return 'Média'
-}
-
-function deriveStoryEpic(story) {
-  if (story.epico) return story.epico
-  const categoria = story.pedido?.categoria
-  if (categoria === 'BUG') return 'Qualidade & Segurança'
-  if (categoria === 'MELHORIA') return 'Backlog & IA'
-  return 'Gestão de Pedidos'
-}
-
-function mapNotificationCategoryAndType(tipo) {
-  switch (tipo) {
-    case 'BLOQUEIO_TAREFA':
-      return { category: 'bloqueios', type: 'blocker' }
-    case 'NOVO_COMENTARIO':
-    case 'MENCAO':
-      return { category: 'mencoes', type: 'mention' }
-    case 'ALTERACAO_ESTADO':
-    default:
-      return { category: 'decisoes', type: 'status' }
-  }
-}
-
-function computeNotificationTimeGroup(dateValue) {
-  if (!dateValue) return 'HOJE'
-  const date = new Date(dateValue)
-  if (Number.isNaN(date.getTime())) return 'HOJE'
-  const now = new Date()
-  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-  const dateStart = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
-  const diffDays = Math.round((todayStart - dateStart) / 86400000)
-  if (diffDays <= 0) return 'HOJE'
-  if (diffDays === 1) return 'ONTEM'
-  return 'ESTA SEMANA'
-}
-
-function formatSprintDateRange(startValue, endValue) {
-  if (!startValue || !endValue) return 'Sem datas definidas'
-  const start = new Date(startValue)
-  const end = new Date(endValue)
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 'Sem datas definidas'
-  const sameMonth = start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()
-  if (sameMonth) {
-    const monthYear = end.toLocaleDateString('pt-PT', { month: 'short', year: 'numeric' })
-    return `${start.getDate()}–${end.getDate()} ${monthYear}`
-  }
-  const startStr = start.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' })
-  const endStr = end.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' })
-  return `${startStr} – ${endStr}`
-}
-
-const CATEGORY_CODE_REF = {
-  BUG: 'Frontend/src/components/common',
-  MELHORIA: 'Frontend/src/pages/PedidosPage.jsx',
-  NOVA_FUNCIONALIDADE: 'Frontend/src/pages/PriorizacaoPage.jsx',
-}
 
 export function DataProvider({ children }) {
   const { currentUser } = useAuth()
@@ -1223,7 +917,7 @@ export function DataProvider({ children }) {
         codeRefs: linkedStories.length
           ? [
               ...linkedStories.map(
-                (story) => `${CATEGORY_CODE_REF[pedido.category] || 'Frontend/src/pages/SprintKanbanPage.jsx'} (${story.id})`
+                (story) => `${CATEGORY_CODE_REF[pedido.category] || 'Frontend/src/pages/planeamento/SprintKanbanPage.jsx'} (${story.id})`
               ),
               ...(linkedStories.some((s) => s.status === 'done') ? ['Backend/src/services/domain.service.js'] : []),
             ]

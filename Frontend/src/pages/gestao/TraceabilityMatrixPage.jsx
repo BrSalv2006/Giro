@@ -4,7 +4,7 @@ import {
   Button,
   TextField,
   SearchIcon,
-} from '../components/common'
+} from '../../components/common'
 import {
   Download,
   CheckCircle2,
@@ -17,7 +17,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react'
-import { useData } from '../context/DataContext.jsx'
+import { useData } from '../../context/DataContext.jsx'
 
 function useSafeData() {
   try {

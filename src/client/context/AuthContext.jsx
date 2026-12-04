@@ -11,6 +11,7 @@ import {
 	normalizeRoleKey,
 } from './authConstants.js'
 import { apiRequest } from '../services/api.js'
+import { getPasskeyAssertion } from '../services/webauthn.js'
 
 export {
 	ROLES,
@@ -33,6 +34,8 @@ export function AuthProvider({ children }) {
 	const [currentUser, setCurrentUser] = useState(null)
 	const [isAuthenticated, setIsAuthenticated] = useState(false)
 	const [isAuthLoading, setIsAuthLoading] = useState(true)
+	const [aal, setAal] = useState('aal1')
+	const [mfaRequired, setMfaRequired] = useState(false)
 
 	// Estados de gestão de sessão e inatividade (RNF-SEG-01)
 	const [inactivityTimeoutMs, setInactivityTimeoutMs] = useState(DEFAULT_INACTIVITY_TIMEOUT_MS)
@@ -127,11 +130,15 @@ export function AuthProvider({ children }) {
 			.then((res) => {
 				if (!active || !res?.user) return
 				setCurrentUser(mapApiUser(res.user))
+				setAal(res.aal || 'aal1')
+				setMfaRequired(Boolean(res.mfaRequired))
 				setIsAuthenticated(true)
 			})
 			.catch(() => {
 				if (!active) return
 				setCurrentUser(null)
+				setAal('aal1')
+				setMfaRequired(false)
 				setIsAuthenticated(false)
 			})
 			.finally(() => {
@@ -148,6 +155,39 @@ export function AuthProvider({ children }) {
 		})
 		const user = mapApiUser(result.user)
 		setCurrentUser(user)
+		setIsAuthenticated(true)
+		setMfaRequired(Boolean(result.mfaRequired))
+		setAal(result.mfaRequired ? 'aal1' : 'aal1')
+		setIsLoggedOutDueToInactivity(false)
+		resetInactivity()
+		return { user, mfaRequired: Boolean(result.mfaRequired), factors: result.factors || [] }
+	}, [resetInactivity])
+
+	const verifyMfa = useCallback(async (factorId, code) => {
+		const result = await apiRequest('/auth/mfa/verify', {
+			method: 'POST',
+			body: JSON.stringify({ factorId, code }),
+		})
+		const user = mapApiUser(result.user)
+		setCurrentUser(user)
+		setAal(result.aal || 'aal2')
+		setMfaRequired(false)
+		setIsAuthenticated(true)
+		resetInactivity()
+		return user
+	}, [resetInactivity])
+
+	const loginWithPasskey = useCallback(async () => {
+		const { challengeId, options } = await apiRequest('/auth/passkeys/login/start', { method: 'POST' })
+		const credential = await getPasskeyAssertion(options)
+		const result = await apiRequest('/auth/passkeys/login/verify', {
+			method: 'POST',
+			body: JSON.stringify({ challengeId, credential }),
+		})
+		const user = mapApiUser(result.user)
+		setCurrentUser(user)
+		setAal('aal1')
+		setMfaRequired(false)
 		setIsAuthenticated(true)
 		setIsLoggedOutDueToInactivity(false)
 		resetInactivity()
@@ -207,6 +247,8 @@ export function AuthProvider({ children }) {
 		currentUser,
 		isAuthenticated,
 		isAuthLoading,
+		aal,
+		mfaRequired,
 		role,
 		roleCode: currentUser?.roleCode || ROLE_CODES[role] || ROLE_CODES.CLIENT,
 		roleLabel: getRoleLabel(role),
@@ -216,6 +258,8 @@ export function AuthProvider({ children }) {
 		remainingSeconds,
 		inactivityTimeoutMs,
 		login,
+		verifyMfa,
+		loginWithPasskey,
 		register,
 		updateProfile,
 		logout,

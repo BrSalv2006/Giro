@@ -173,10 +173,13 @@ function createFakeSupabaseAuth() {
 	const usersByEmail = new Map()
 	const usersById = new Map()
 	const refreshTokens = new Map()
+	const challenges = new Map()
+	const passkeyUsers = new Map()
 	let currentUserId = null
+	let currentAal = 'aal1'
 
-	const issueSession = (user) => {
-		const access_token = signTestToken({ sub: user.id, email: user.email })
+	const issueSession = (user, aal = 'aal1') => {
+		const access_token = signTestToken({ sub: user.id, email: user.email, aal })
 		const refresh_token = randomUUID()
 		refreshTokens.set(refresh_token, user)
 		return { access_token, refresh_token }
@@ -194,6 +197,8 @@ function createFakeSupabaseAuth() {
 					id: randomUUID(),
 					email,
 					password,
+					factors: [],
+					passkeys: [],
 					user_metadata: {
 						first_name: options?.data?.first_name ?? email.split('@')[0],
 						last_name: options?.data?.last_name ?? '',
@@ -232,6 +237,7 @@ function createFakeSupabaseAuth() {
 				try {
 					const claims = verifyTestToken(access_token)
 					currentUserId = claims.sub
+					currentAal = claims.aal || 'aal1'
 					return { data: { user: { id: claims.sub, email: claims.email } }, error: null }
 				} catch (err) {
 					return { data: { user: null }, error: { message: err.message } }
@@ -243,6 +249,110 @@ function createFakeSupabaseAuth() {
 					user.user_metadata = { ...user.user_metadata, ...data }
 				}
 				return { data: { user: {} }, error: null }
+			},
+			mfa: {
+				async listFactors() {
+					const user = usersById.get(currentUserId)
+					const factors = user?.factors || []
+					return { data: { totp: factors.filter((f) => f.factor_type === 'totp'), phone: [] }, error: null }
+				},
+				async getAuthenticatorAssuranceLevel() {
+					const user = usersById.get(currentUserId)
+					const hasVerified = (user?.factors || []).some((f) => f.status === 'verified')
+					return { data: { currentLevel: currentAal, nextLevel: hasVerified ? 'aal2' : 'aal1' }, error: null }
+				},
+				async enroll({ factorType, friendlyName }) {
+					const user = usersById.get(currentUserId)
+					if (!user) return { data: null, error: { message: 'Not authenticated' } }
+					const factor = {
+						id: randomUUID(),
+						factor_type: factorType,
+						friendly_name: friendlyName || 'GIRO Authenticator',
+						status: 'unverified',
+						created_at: new Date().toISOString(),
+					}
+					user.factors.push(factor)
+					return {
+						data: {
+							id: factor.id,
+							friendly_name: factor.friendly_name,
+							totp: {
+								qr_code: 'data:image/svg+xml;utf8,<svg></svg>',
+								secret: 'JBSWY3DPEHPK3PXP',
+								uri: 'otpauth://totp/GIRO',
+							},
+						},
+						error: null,
+					}
+				},
+				async challengeAndVerify({ factorId, code }) {
+					const user = usersById.get(currentUserId)
+					const factor = user?.factors.find((f) => f.id === factorId)
+					if (!factor || code !== '123456') {
+						return { data: null, error: { message: 'Invalid TOTP code' } }
+					}
+					factor.status = 'verified'
+					const session = issueSession(user, 'aal2')
+					return { data: { access_token: session.access_token, refresh_token: session.refresh_token }, error: null }
+				},
+				async unenroll({ factorId }) {
+					const user = usersById.get(currentUserId)
+					if (!user) return { data: null, error: { message: 'Not authenticated' } }
+					const idx = user.factors.findIndex((f) => f.id === factorId)
+					if (idx < 0) return { data: null, error: { message: 'Factor not found' } }
+					user.factors.splice(idx, 1)
+					return { data: { id: factorId }, error: null }
+				},
+			},
+			passkey: {
+				async startRegistration() {
+					const challenge_id = randomUUID()
+					challenges.set(challenge_id, { type: 'reg', userId: currentUserId })
+					return { data: { challenge_id, options: { challenge: 'dGVzdA', user: { id: 'dGVzdA' } }, expires_at: 9999999999 }, error: null }
+				},
+				async verifyRegistration({ challengeId, credential }) {
+					const ch = challenges.get(challengeId)
+					const user = ch ? usersById.get(ch.userId) : null
+					if (!user || !credential?.id) return { data: null, error: { message: 'Invalid passkey registration' } }
+					challenges.delete(challengeId)
+					const pk = { id: randomUUID(), credential_id: credential.id, friendly_name: '', created_at: new Date().toISOString() }
+					user.passkeys.push(pk)
+					passkeyUsers.set(credential.id, user.id)
+					return { data: pk, error: null }
+				},
+				async list() {
+					const user = usersById.get(currentUserId)
+					return { data: user?.passkeys || [], error: null }
+				},
+				async update({ passkeyId, friendlyName }) {
+					const user = usersById.get(currentUserId)
+					const pk = user?.passkeys.find((p) => p.id === passkeyId)
+					if (!pk) return { data: null, error: { message: 'Not found' } }
+					pk.friendly_name = friendlyName
+					return { data: pk, error: null }
+				},
+				async delete({ passkeyId }) {
+					const user = usersById.get(currentUserId)
+					if (!user) return { data: null, error: { message: 'Not authenticated' } }
+					const idx = user.passkeys.findIndex((p) => p.id === passkeyId)
+					if (idx < 0) return { data: null, error: { message: 'Not found' } }
+					const [removed] = user.passkeys.splice(idx, 1)
+					passkeyUsers.delete(removed.credential_id)
+					return { data: null, error: null }
+				},
+				async startAuthentication() {
+					const challenge_id = randomUUID()
+					challenges.set(challenge_id, { type: 'auth' })
+					return { data: { challenge_id, options: { challenge: 'dGVzdA' }, expires_at: 9999999999 }, error: null }
+				},
+				async verifyAuthentication({ challengeId, credential }) {
+					const ch = challenges.get(challengeId)
+					const userId = ch?.type === 'auth' ? passkeyUsers.get(credential?.id) : null
+					const user = userId ? usersById.get(userId) : null
+					if (!user) return { data: { user: null, session: null }, error: { message: 'Invalid passkey' } }
+					challenges.delete(challengeId)
+					return { data: { user, session: issueSession(user, 'aal1') }, error: null }
+				},
 			},
 		},
 	}

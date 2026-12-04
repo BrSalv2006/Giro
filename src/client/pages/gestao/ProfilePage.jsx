@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Mail, Shield, CheckCircle2, Settings, Lock } from 'lucide-react'
+import { Mail, Shield, CheckCircle2, Settings, Lock, KeyRound, Smartphone, Trash2, Plus } from 'lucide-react'
 import { Avatar, Button, TextField } from '../../components/common'
 import { useAuth } from '../../context/AuthContext.jsx'
+import { apiRequest } from '../../services/api.js'
+import { createPasskeyCredential, isWebAuthnSupported } from '../../services/webauthn.js'
 import { NAME_REGEX, NAME_ERROR } from '../auth/authValidation.js'
 
 function splitFullName(fullName = '') {
@@ -12,7 +14,7 @@ function splitFullName(fullName = '') {
 }
 
 export function ProfilePage() {
-	const { currentUser, roleLabel, roleCode, permissions, updateProfile } = useAuth()
+	const { currentUser, roleLabel, roleCode, permissions, updateProfile, verifyMfa } = useAuth()
 	const initial = currentUser?.firstName
 		? { firstName: currentUser.firstName, lastName: currentUser.lastName || '' }
 		: splitFullName(currentUser?.name)
@@ -22,6 +24,38 @@ export function ProfilePage() {
 	const [saving, setSaving] = useState(false)
 	const [error, setError] = useState('')
 	const [success, setSuccess] = useState('')
+
+	// MFA (TOTP) state
+	const [mfaFactors, setMfaFactors] = useState([])
+	const [mfaLoading, setMfaLoading] = useState(false)
+	const [enrollData, setEnrollData] = useState(null)
+	const [totpCode, setTotpCode] = useState('')
+	const [securityError, setSecurityError] = useState('')
+	const [securitySuccess, setSecuritySuccess] = useState('')
+
+	// Passkeys state
+	const [passkeys, setPasskeys] = useState([])
+	const [passkeyName, setPasskeyName] = useState('')
+	const [passkeyLoading, setPasskeyLoading] = useState(false)
+
+	const loadSecurity = useCallback(async () => {
+		try {
+			const [mfaRes, pkRes] = await Promise.allSettled([
+				apiRequest('/auth/mfa/factors'),
+				apiRequest('/auth/passkeys'),
+			])
+			if (mfaRes.status === 'fulfilled') setMfaFactors(mfaRes.value?.factors || [])
+			if (pkRes.status === 'fulfilled') setPasskeys(pkRes.value?.passkeys || [])
+		} catch {
+			// Ignore security fetch errors when features are disabled
+		}
+	}, [])
+
+	useEffect(() => {
+		queueMicrotask(() => {
+			loadSecurity()
+		})
+	}, [loadSecurity])
 
 	const handleSubmit = async (e) => {
 		e?.preventDefault()
@@ -52,12 +86,108 @@ export function ProfilePage() {
 		}
 	}
 
+	const handleStartEnrollMfa = async () => {
+		setSecurityError('')
+		setSecuritySuccess('')
+		setMfaLoading(true)
+		try {
+			const data = await apiRequest('/auth/mfa/enroll', {
+				method: 'POST',
+				body: JSON.stringify({ friendlyName: 'App Autenticadora' }),
+			})
+			setEnrollData(data)
+			setTotpCode('')
+		} catch (err) {
+			setSecurityError(err.message || 'Não foi possível iniciar a configuração de MFA.')
+		} finally {
+			setMfaLoading(false)
+		}
+	}
+
+	const handleConfirmEnrollMfa = async (e) => {
+		e?.preventDefault()
+		if (!enrollData?.factorId) return
+		if (!/^\d{6}$/.test(totpCode.trim())) {
+			setSecurityError('Introduza o código de 6 dígitos gerado pela app autenticadora.')
+			return
+		}
+		setSecurityError('')
+		setSecuritySuccess('')
+		setMfaLoading(true)
+		try {
+			await verifyMfa(enrollData.factorId, totpCode.trim())
+			setEnrollData(null)
+			setTotpCode('')
+			setSecuritySuccess('Autenticação Multifator (MFA) ativada com sucesso.')
+			await loadSecurity()
+		} catch (err) {
+			setSecurityError(err.message || 'Código inválido. Tente novamente.')
+		} finally {
+			setMfaLoading(false)
+		}
+	}
+
+	const handleRemoveMfaFactor = async (factorId) => {
+		setSecurityError('')
+		setSecuritySuccess('')
+		setMfaLoading(true)
+		try {
+			await apiRequest(`/auth/mfa/factors/${factorId}`, { method: 'DELETE' })
+			setSecuritySuccess('Fator MFA removido.')
+			await loadSecurity()
+		} catch (err) {
+			setSecurityError(err.message || 'Não foi possível remover o fator MFA.')
+		} finally {
+			setMfaLoading(false)
+		}
+	}
+
+	const handleAddPasskey = async () => {
+		setSecurityError('')
+		setSecuritySuccess('')
+		setPasskeyLoading(true)
+		try {
+			const { challengeId, options } = await apiRequest('/auth/passkeys/register/start', { method: 'POST' })
+			const credential = await createPasskeyCredential(options)
+			await apiRequest('/auth/passkeys/register/verify', {
+				method: 'POST',
+				body: JSON.stringify({
+					challengeId,
+					credential,
+					friendlyName: passkeyName.trim() || 'Este dispositivo',
+				}),
+			})
+			setPasskeyName('')
+			setSecuritySuccess('Passkey registada com sucesso.')
+			await loadSecurity()
+		} catch (err) {
+			setSecurityError(err.message || 'Não foi possível registar a Passkey.')
+		} finally {
+			setPasskeyLoading(false)
+		}
+	}
+
+	const handleDeletePasskey = async (passkeyId) => {
+		setSecurityError('')
+		setSecuritySuccess('')
+		setPasskeyLoading(true)
+		try {
+			await apiRequest(`/auth/passkeys/${passkeyId}`, { method: 'DELETE' })
+			setSecuritySuccess('Passkey removida.')
+			await loadSecurity()
+		} catch (err) {
+			setSecurityError(err.message || 'Não foi possível remover a Passkey.')
+		} finally {
+			setPasskeyLoading(false)
+		}
+	}
+
 	return (
 		<div className="max-w-4xl mx-auto space-y-6 pb-10">
 			<div>
 				<h1 className="text-2xl font-bold text-fg-primary tracking-tight">O Meu Perfil</h1>
 				<p className="text-sm text-fg-secondary mt-1">
-					Gerir os dados da sua conta pessoal e consultar as suas permissões no GIRO.
+					Gerir os dados da sua conta pessoal e a segurança de acesso no GIRO.
 				</p>
 			</div>
 
@@ -147,16 +277,166 @@ export function ProfilePage() {
 				</div>
 			</form>
 
-			{/* Segurança da Conta */}
-			<div className="bg-bg-surface rounded-2xl border border-border-subtle p-6 shadow-xs flex items-start gap-4">
-				<div className="w-10 h-10 rounded-xl bg-bg-page border border-border-subtle flex items-center justify-center shrink-0">
-					<Lock className="w-5 h-5 text-fg-secondary" aria-hidden="true" />
+			{/* Segurança da Conta: MFA (TOTP) & Passkeys */}
+			<div className="bg-bg-surface rounded-2xl border border-border-subtle p-6 shadow-xs space-y-6">
+				<div className="flex items-start gap-3">
+					<div className="w-10 h-10 rounded-xl bg-bg-page border border-border-subtle flex items-center justify-center shrink-0">
+						<Lock className="w-5 h-5 text-fg-secondary" aria-hidden="true" />
+					</div>
+					<div>
+						<h3 className="text-base font-bold text-fg-primary">Segurança da Conta</h3>
+						<p className="text-xs text-fg-secondary mt-0.5">
+							Proteja o acesso com Autenticação Multifator (TOTP) e Passkeys biométricas (WebAuthn).
+						</p>
+					</div>
 				</div>
-				<div>
-					<h3 className="text-base font-bold text-fg-primary">Segurança da Conta</h3>
-					<p className="text-xs text-fg-secondary mt-1">
-						Sessão protegida por cookies <code className="font-mono">httpOnly</code> via Supabase Auth. A configuração de Autenticação Multifator (MFA) e Passkeys ficará disponível aqui.
-					</p>
+
+				{securityError && (
+					<div role="alert" className="p-3 rounded-lg bg-feedback-errorBg text-feedback-errorFg text-xs font-medium border border-feedback-errorBorder">
+						{securityError}
+					</div>
+				)}
+				{securitySuccess && (
+					<div role="status" className="p-3 rounded-lg bg-[#DCFCE7] text-[#166534] dark:bg-[#123823] dark:text-[#86EFAC] text-xs font-medium border border-[#BBF7D0] dark:border-[#22C55E]/40">
+						{securitySuccess}
+					</div>
+				)}
+
+				{/* Secção MFA (TOTP) */}
+				<div className="border-t border-border-subtle pt-5 space-y-4">
+					<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+						<div className="flex items-center gap-2.5">
+							<Smartphone className="w-4 h-4 text-brand-action" aria-hidden="true" />
+							<div>
+								<h4 className="text-sm font-semibold text-fg-primary">Autenticação de Dois Fatores (TOTP)</h4>
+								<p className="text-xs text-fg-secondary">Use Google Authenticator, 1Password ou outra app compatível.</p>
+							</div>
+						</div>
+						{!enrollData && (
+							<Button type="button" variant="secondary" icon={Plus} isLoading={mfaLoading} onClick={handleStartEnrollMfa}>
+								Ativar MFA (TOTP)
+							</Button>
+						)}
+					</div>
+
+					{enrollData && (
+						<form onSubmit={handleConfirmEnrollMfa} className="p-4 rounded-xl bg-bg-page border border-border-subtle space-y-4">
+							<div className="flex flex-col sm:flex-row items-center gap-4">
+								{enrollData.qrCode && (
+									<img
+										src={enrollData.qrCode}
+										alt="QR Code para aplicação autenticadora"
+										className="w-36 h-36 rounded-lg bg-white p-2 border border-border-subtle shrink-0"
+									/>
+								)}
+								<div className="space-y-2 text-xs text-fg-secondary">
+									<p className="font-semibold text-fg-primary">1. Leia o QR Code na sua app autenticadora</p>
+									{enrollData.secret && (
+										<p>
+											Chave manual: <code className="px-1.5 py-0.5 rounded bg-bg-surface border border-border-subtle font-mono text-fg-primary">{enrollData.secret}</code>
+										</p>
+									)}
+									<p>2. Introduza abaixo o código de 6 dígitos para concluir a ativação.</p>
+								</div>
+							</div>
+							<div className="flex flex-col sm:flex-row gap-3 items-end">
+								<div className="flex-1 w-full">
+									<TextField
+										label="Código de verificação (6 dígitos)"
+										value={totpCode}
+										onChange={(e) => setTotpCode(e.target.value)}
+										placeholder="123456"
+										inputMode="numeric"
+										maxLength={6}
+										required
+									/>
+								</div>
+								<div className="flex gap-2">
+									<Button type="button" variant="secondary" onClick={() => { setEnrollData(null); setTotpCode('') }}>
+										Cancelar
+									</Button>
+									<Button type="submit" variant="primary" isLoading={mfaLoading}>
+										Confirmar e ativar
+									</Button>
+								</div>
+							</div>
+						</form>
+					)}
+
+					{mfaFactors.length > 0 && (
+						<div className="divide-y divide-border-subtle rounded-xl border border-border-subtle">
+							{mfaFactors.map((factor) => (
+								<div key={factor.id} className="px-4 py-3 flex items-center justify-between gap-3">
+									<div>
+										<p className="text-sm font-medium text-fg-primary">{factor.friendlyName}</p>
+										<p className="text-xs text-fg-secondary">
+											{factor.factorType?.toUpperCase()} · {factor.status === 'verified' ? 'Verificado' : 'Pendente'}
+										</p>
+									</div>
+									<button
+										type="button"
+										onClick={() => handleRemoveMfaFactor(factor.id)}
+										className="p-2 rounded-lg text-fg-secondary hover:text-[#DC2626] hover:bg-[#FEE2E2] dark:hover:bg-[#451B1B] transition-colors cursor-pointer"
+										aria-label={`Remover ${factor.friendlyName}`}
+									>
+										<Trash2 className="w-4 h-4" aria-hidden="true" />
+									</button>
+								</div>
+							))}
+						</div>
+					)}
+				</div>
+
+				{/* Secção Passkeys (WebAuthn) */}
+				<div className="border-t border-border-subtle pt-5 space-y-4">
+					<div className="flex items-center gap-2.5">
+						<KeyRound className="w-4 h-4 text-brand-action" aria-hidden="true" />
+						<div>
+							<h4 className="text-sm font-semibold text-fg-primary">Passkeys (WebAuthn)</h4>
+							<p className="text-xs text-fg-secondary">Inicie sessão sem palavra-passe com Windows Hello, Touch ID ou chave física.</p>
+						</div>
+					</div>
+
+					{isWebAuthnSupported() ? (
+						<div className="flex flex-col sm:flex-row gap-3 items-end">
+							<div className="flex-1 w-full">
+								<TextField
+									label="Nome do dispositivo (opcional)"
+									value={passkeyName}
+									onChange={(e) => setPasskeyName(e.target.value)}
+									placeholder="Ex: Portátil Trabalho"
+								/>
+							</div>
+							<Button type="button" variant="secondary" icon={Plus} isLoading={passkeyLoading} onClick={handleAddPasskey}>
+								Adicionar Passkey
+							</Button>
+						</div>
+					) : (
+						<p className="text-xs text-fg-secondary">Este navegador não suporta Passkeys (WebAuthn).</p>
+					)}
+
+					{passkeys.length > 0 && (
+						<div className="divide-y divide-border-subtle rounded-xl border border-border-subtle">
+							{passkeys.map((pk) => (
+								<div key={pk.id} className="px-4 py-3 flex items-center justify-between gap-3">
+									<div>
+										<p className="text-sm font-medium text-fg-primary">{pk.friendly_name || 'Passkey'}</p>
+										<p className="text-xs text-fg-secondary">
+											Criada em {pk.created_at ? new Date(pk.created_at).toLocaleDateString('pt-PT') : '—'}
+										</p>
+									</div>
+									<button
+										type="button"
+										onClick={() => handleDeletePasskey(pk.id)}
+										className="p-2 rounded-lg text-fg-secondary hover:text-[#DC2626] hover:bg-[#FEE2E2] dark:hover:bg-[#451B1B] transition-colors cursor-pointer"
+										aria-label={`Remover passkey ${pk.friendly_name || pk.id}`}
+									>
+										<Trash2 className="w-4 h-4" aria-hidden="true" />
+									</button>
+								</div>
+							))}
+						</div>
+					)}
 				</div>
 			</div>
 		</div>

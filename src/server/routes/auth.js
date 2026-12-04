@@ -100,7 +100,11 @@ export function authRoutes(service, auth, env) {
 
 	router.get('/me', auth, async (req, res, next) => {
 		try {
-			return res.json(await service.me(req.user.sub))
+			return res.json(await service.me(req.user.sub, {
+				accessToken: req.authToken,
+				refreshToken: req.refreshToken,
+				aal: req.aal,
+			}))
 		} catch (e) {
 			return next(e)
 		}
@@ -115,6 +119,126 @@ export function authRoutes(service, auth, env) {
 				userId: req.user.sub,
 				...input,
 			}))
+		} catch (e) {
+			return next(e)
+		}
+	})
+
+	router.get('/mfa/factors', auth, async (req, res, next) => {
+		try {
+			return res.json(await service.listMfaFactors({ accessToken: req.authToken, refreshToken: req.refreshToken }))
+		} catch (e) {
+			return next(e)
+		}
+	})
+
+	router.post('/mfa/enroll', auth, async (req, res, next) => {
+		try {
+			const input = z.object({ friendlyName: z.string().trim().min(1).max(60).optional() }).parse(sanitizeBody(req.body || {}))
+			return res.status(201).json(await service.enrollMfaTotp({
+				accessToken: req.authToken,
+				refreshToken: req.refreshToken,
+				friendlyName: input.friendlyName,
+			}))
+		} catch (e) {
+			return next(e)
+		}
+	})
+
+	router.post('/mfa/verify', auth, async (req, res, next) => {
+		try {
+			const input = z.object({
+				factorId: z.string().min(1),
+				code: z.string().trim().regex(/^\d{6}$/, 'O código MFA deve ter 6 dígitos'),
+			}).parse(req.body)
+			const result = await service.verifyMfaTotp({
+				accessToken: req.authToken,
+				refreshToken: req.refreshToken,
+				userId: req.user.sub,
+				...input,
+			})
+			return respondWithSession(res, 200, result)
+		} catch (e) {
+			return next(e)
+		}
+	})
+
+	router.delete('/mfa/factors/:factorId', auth, async (req, res, next) => {
+		try {
+			return res.json(await service.unenrollMfaFactor({
+				accessToken: req.authToken,
+				refreshToken: req.refreshToken,
+				factorId: req.params.factorId,
+			}))
+		} catch (e) {
+			return next(e)
+		}
+	})
+
+	router.get('/passkeys', auth, async (req, res, next) => {
+		try {
+			return res.json(await service.listPasskeys({ accessToken: req.authToken, refreshToken: req.refreshToken }))
+		} catch (e) {
+			return next(e)
+		}
+	})
+
+	router.post('/passkeys/register/start', auth, async (req, res, next) => {
+		try {
+			return res.json(await service.startPasskeyRegistration({
+				accessToken: req.authToken,
+				refreshToken: req.refreshToken,
+			}))
+		} catch (e) {
+			return next(e)
+		}
+	})
+
+	router.post('/passkeys/register/verify', auth, async (req, res, next) => {
+		try {
+			const input = z.object({
+				challengeId: z.string().min(1),
+				credential: z.record(z.string(), z.unknown()),
+				friendlyName: z.string().trim().min(1).max(120).optional(),
+			}).parse(req.body)
+			return res.status(201).json(await service.verifyPasskeyRegistration({
+				accessToken: req.authToken,
+				refreshToken: req.refreshToken,
+				...input,
+			}))
+		} catch (e) {
+			return next(e)
+		}
+	})
+
+	router.delete('/passkeys/:passkeyId', auth, async (req, res, next) => {
+		try {
+			return res.json(await service.deletePasskey({
+				accessToken: req.authToken,
+				refreshToken: req.refreshToken,
+				passkeyId: req.params.passkeyId,
+			}))
+		} catch (e) {
+			return next(e)
+		}
+	})
+
+	router.post('/passkeys/login/start', async (req, res, next) => {
+		try {
+			return res.json(await service.startPasskeyLogin())
+		} catch (e) {
+			return next(e)
+		}
+	})
+
+	router.post('/passkeys/login/verify', async (req, res, next) => {
+		try {
+			const input = z.object({
+				challengeId: z.string().min(1),
+				credential: z.record(z.string(), z.unknown()),
+			}).parse(req.body)
+			const result = await service.verifyPasskeyLogin(input)
+			return respondWithSession(res, 200, result)
 		} catch (e) {
 			return next(e)
 		}

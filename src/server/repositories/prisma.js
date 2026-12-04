@@ -23,7 +23,7 @@ export class PrismaRepository {
 		const uniqueIds = [...new Set(ids.filter(Boolean))]
 		if (!uniqueIds.length) return new Map()
 		const rows = await this.prisma.$queryRaw`
-			SELECT "idUtilizador", papel, ativo, "dataRegisto", email, nome
+			SELECT "idUtilizador", "firstName", "lastName", papel, ativo, "dataRegisto", email, nome
 			FROM public."UtilizadorPerfil"
 			WHERE "idUtilizador"::text = ANY(${uniqueIds})
 		`
@@ -33,7 +33,7 @@ export class PrismaRepository {
 		const { skip, take } = normalizePagination(options)
 		if (model === 'Utilizador') {
 			return this.prisma.$queryRaw`
-				SELECT "idUtilizador", papel, ativo, "dataRegisto", email, nome
+				SELECT "idUtilizador", "firstName", "lastName", papel, ativo, "dataRegisto", email, nome
 				FROM public."UtilizadorPerfil"
 				ORDER BY "dataRegisto" DESC
 				LIMIT ${take} OFFSET ${skip}
@@ -100,7 +100,7 @@ export class PrismaRepository {
 	async findById(model, id) {
 		if (model === 'Utilizador') {
 			const rows = await this.prisma.$queryRaw`
-				SELECT "idUtilizador", papel, ativo, "dataRegisto", email, nome
+				SELECT "idUtilizador", "firstName", "lastName", papel, ativo, "dataRegisto", email, nome
 				FROM public."UtilizadorPerfil"
 				WHERE "idUtilizador"::text = ${id}
 				LIMIT 1
@@ -114,7 +114,7 @@ export class PrismaRepository {
 	async findOne() { throw new Error('Use typed repository methods for Prisma queries') }
 	async findUserByEmail(email) {
 		const rows = await this.prisma.$queryRaw`
-			SELECT "idUtilizador", papel, ativo, "dataRegisto", email, nome
+			SELECT "idUtilizador", "firstName", "lastName", papel, ativo, "dataRegisto", email, nome
 			FROM public."UtilizadorPerfil"
 			WHERE email = ${email}
 			LIMIT 1

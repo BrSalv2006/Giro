@@ -23,6 +23,7 @@ import {
 	NotificationsPage,
 	AdvancedSearchPage,
 	TeamSettingsPage,
+	ProfilePage,
 } from './pages'
 
 /**
@@ -78,6 +79,7 @@ export default function App() {
 									{/* Rotas Auxiliares e Utilitárias */}
 									<Route path="notificacoes" element={<NotificationsPage />} />
 									<Route path="pesquisa" element={<AdvancedSearchPage />} />
+									<Route path="perfil" element={<ProfilePage />} />
 									<Route path="definicoes" element={<TeamSettingsPage />} />
 								</Route>
 

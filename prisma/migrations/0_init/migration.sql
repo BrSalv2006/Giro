@@ -25,6 +25,8 @@ CREATE TYPE "TipoDependencia" AS ENUM ('PRECEDE', 'BLOQUEIA', 'RELACIONADA');
 -- CreateTable
 CREATE TABLE "Utilizador" (
     "id_utilizador" UUID NOT NULL,
+    "first_name" TEXT NOT NULL DEFAULT '',
+    "last_name" TEXT NOT NULL DEFAULT '',
     "papel" "PapelUtilizador" NOT NULL,
     "ativo" BOOLEAN NOT NULL DEFAULT true,
     "data_registo" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -283,23 +285,22 @@ ALTER TABLE "Dependencia" ADD CONSTRAINT "Dependencia_id_tarefa_origem_fkey" FOR
 -- AddForeignKey
 ALTER TABLE "Dependencia" ADD CONSTRAINT "Dependencia_id_tarefa_destino_fkey" FOREIGN KEY ("id_tarefa_destino") REFERENCES "UserStory"("id_tarefa") ON DELETE CASCADE ON UPDATE CASCADE;
 
--- Read-only view joining domain user state with auth.users (single source of truth for nome/email)
-CREATE OR REPLACE VIEW public."UtilizadorPerfil" AS
+-- AddForeignKey
+ALTER TABLE "Utilizador" ADD CONSTRAINT "Utilizador_id_utilizador_fkey" FOREIGN KEY ("id_utilizador") REFERENCES auth.users("id") ON DELETE CASCADE;
+
+-- Read-only view joining domain user state with auth.users (single source of truth for email)
+DROP VIEW IF EXISTS public."UtilizadorPerfil";
+CREATE VIEW public."UtilizadorPerfil" AS
 SELECT
   u.id_utilizador AS "idUtilizador",
+  u.first_name AS "firstName",
+  u.last_name AS "lastName",
   u.papel,
   u.ativo,
   u.data_registo AS "dataRegisto",
   COALESCE(a.email::text, '') AS email,
   COALESCE(
-    NULLIF(
-      trim(concat_ws(
-        ' ',
-        NULLIF(trim(a.raw_user_meta_data->>'first_name'), ''),
-        NULLIF(trim(a.raw_user_meta_data->>'last_name'), '')
-      )),
-      ''
-    ),
+    NULLIF(trim(concat_ws(' ', NULLIF(trim(u.first_name), ''), NULLIF(trim(u.last_name), ''))), ''),
     NULLIF(split_part(COALESCE(a.email::text, ''), '@', 1), ''),
     'Utilizador'
   ) AS nome

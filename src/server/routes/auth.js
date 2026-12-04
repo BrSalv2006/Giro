@@ -27,6 +27,11 @@ const registerSchema = z.object({
 	password: strongPasswordSchema,
 }).strict()
 
+const profileSchema = z.object({
+	firstName: namePartSchema,
+	lastName: namePartSchema,
+}).strict()
+
 export function authRoutes(service, auth, env) {
 	const router = Router()
 
@@ -96,6 +101,20 @@ export function authRoutes(service, auth, env) {
 	router.get('/me', auth, async (req, res, next) => {
 		try {
 			return res.json(await service.me(req.user.sub))
+		} catch (e) {
+			return next(e)
+		}
+	})
+
+	router.patch('/profile', auth, async (req, res, next) => {
+		try {
+			const input = profileSchema.parse(sanitizeBody(req.body))
+			return res.json(await service.updateProfile({
+				accessToken: req.authToken,
+				refreshToken: req.refreshToken,
+				userId: req.user.sub,
+				...input,
+			}))
 		} catch (e) {
 			return next(e)
 		}

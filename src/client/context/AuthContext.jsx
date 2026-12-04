@@ -105,6 +105,8 @@ export function AuthProvider({ children }) {
 
 	const mapApiUser = (apiUser) => ({
 		id: apiUser.id,
+		firstName: apiUser.firstName ?? '',
+		lastName: apiUser.lastName ?? '',
 		name: apiUser.nome,
 		email: apiUser.email,
 		initials: String(apiUser.nome || 'US')
@@ -167,6 +169,16 @@ export function AuthProvider({ children }) {
 		return { requiresEmailConfirmation: false, user }
 	}, [resetInactivity])
 
+	const updateProfile = useCallback(async ({ firstName, lastName }) => {
+		const result = await apiRequest('/auth/profile', {
+			method: 'PATCH',
+			body: JSON.stringify({ firstName, lastName }),
+		})
+		const user = mapApiUser(result.user)
+		setCurrentUser(user)
+		return user
+	}, [])
+
 	// Logout manual
 	const logout = useCallback(() => {
 		apiRequest('/auth/logout', { method: 'POST' }).catch(() => { })
@@ -205,6 +217,7 @@ export function AuthProvider({ children }) {
 		inactivityTimeoutMs,
 		login,
 		register,
+		updateProfile,
 		logout,
 		resetInactivity,
 		testSimulateInactivity,

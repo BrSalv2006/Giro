@@ -57,6 +57,8 @@ enum TipoDependencia {
 
 model Utilizador {
   idUtilizador   String             @id @default(uuid()) @map("id_utilizador") @db.Uuid
+  firstName      String             @default("") @map("first_name")
+  lastName       String             @default("") @map("last_name")
   papel          PapelUtilizador
   ativo          Boolean            @default(true)
   dataRegisto    DateTime           @default(now()) @map("data_registo")

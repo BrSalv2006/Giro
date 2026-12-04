@@ -64,9 +64,11 @@ class FakeRepo {
 		if (!row) return null
 		const authUser = this.supabase?._usersById?.get(row.idUtilizador)
 		const meta = authUser?.user_metadata
-		const nome = [meta?.first_name, meta?.last_name].filter(Boolean).join(' ').trim()
+		const firstName = meta?.first_name ?? row.firstName ?? ''
+		const lastName = meta?.last_name ?? row.lastName ?? ''
+		const nome = [firstName, lastName].filter(Boolean).join(' ').trim()
 			|| (authUser?.email ? authUser.email.split('@')[0] : 'Utilizador')
-		return { ...row, email: authUser?.email ?? '', nome }
+		return { ...row, firstName, lastName, email: authUser?.email ?? '', nome }
 	}
 	async list(model, options = {}) {
 		const { skip, take } = normalizePagination(options)
@@ -171,6 +173,7 @@ function createFakeSupabaseAuth() {
 	const usersByEmail = new Map()
 	const usersById = new Map()
 	const refreshTokens = new Map()
+	let currentUserId = null
 
 	const issueSession = (user) => {
 		const access_token = signTestToken({ sub: user.id, email: user.email })
@@ -194,6 +197,7 @@ function createFakeSupabaseAuth() {
 					user_metadata: {
 						first_name: options?.data?.first_name ?? email.split('@')[0],
 						last_name: options?.data?.last_name ?? '',
+						display_name: options?.data?.display_name ?? '',
 					},
 				}
 				usersByEmail.set(email, user)
@@ -227,12 +231,17 @@ function createFakeSupabaseAuth() {
 			async setSession({ access_token }) {
 				try {
 					const claims = verifyTestToken(access_token)
+					currentUserId = claims.sub
 					return { data: { user: { id: claims.sub, email: claims.email } }, error: null }
 				} catch (err) {
 					return { data: { user: null }, error: { message: err.message } }
 				}
 			},
-			async updateUser() {
+			async updateUser({ data } = {}) {
+				if (currentUserId && data && usersById.has(currentUserId)) {
+					const user = usersById.get(currentUserId)
+					user.user_metadata = { ...user.user_metadata, ...data }
+				}
 				return { data: { user: {} }, error: null }
 			},
 		},

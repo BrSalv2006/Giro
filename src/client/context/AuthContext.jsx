@@ -105,6 +105,8 @@ export function AuthProvider({ children }) {
 
 	const mapApiUser = (apiUser) => ({
 		id: apiUser.id,
+		firstName: apiUser.firstName ?? '',
+		lastName: apiUser.lastName ?? '',
 		name: apiUser.nome,
 		email: apiUser.email,
 		initials: String(apiUser.nome || 'US')

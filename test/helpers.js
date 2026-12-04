@@ -64,9 +64,11 @@ class FakeRepo {
 		if (!row) return null
 		const authUser = this.supabase?._usersById?.get(row.idUtilizador)
 		const meta = authUser?.user_metadata
-		const nome = [meta?.first_name, meta?.last_name].filter(Boolean).join(' ').trim()
+		const firstName = meta?.first_name ?? row.firstName ?? ''
+		const lastName = meta?.last_name ?? row.lastName ?? ''
+		const nome = [firstName, lastName].filter(Boolean).join(' ').trim()
 			|| (authUser?.email ? authUser.email.split('@')[0] : 'Utilizador')
-		return { ...row, email: authUser?.email ?? '', nome }
+		return { ...row, firstName, lastName, email: authUser?.email ?? '', nome }
 	}
 	async list(model, options = {}) {
 		const { skip, take } = normalizePagination(options)

@@ -25,6 +25,8 @@ CREATE TYPE "TipoDependencia" AS ENUM ('PRECEDE', 'BLOQUEIA', 'RELACIONADA');
 -- CreateTable
 CREATE TABLE "Utilizador" (
     "id_utilizador" UUID NOT NULL,
+    "first_name" TEXT NOT NULL DEFAULT '',
+    "last_name" TEXT NOT NULL DEFAULT '',
     "papel" "PapelUtilizador" NOT NULL,
     "ativo" BOOLEAN NOT NULL DEFAULT true,
     "data_registo" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -283,23 +285,22 @@ ALTER TABLE "Dependencia" ADD CONSTRAINT "Dependencia_id_tarefa_origem_fkey" FOR
 -- AddForeignKey
 ALTER TABLE "Dependencia" ADD CONSTRAINT "Dependencia_id_tarefa_destino_fkey" FOREIGN KEY ("id_tarefa_destino") REFERENCES "UserStory"("id_tarefa") ON DELETE CASCADE ON UPDATE CASCADE;
 
--- Read-only view joining domain user state with auth.users (single source of truth for nome/email)
-CREATE OR REPLACE VIEW public."UtilizadorPerfil" AS
+-- AddForeignKey
+ALTER TABLE "Utilizador" ADD CONSTRAINT "Utilizador_id_utilizador_fkey" FOREIGN KEY ("id_utilizador") REFERENCES auth.users("id") ON DELETE CASCADE;
+
+-- Read-only view joining domain user state with auth.users (single source of truth for email)
+DROP VIEW IF EXISTS public."UtilizadorPerfil";
+CREATE VIEW public."UtilizadorPerfil" AS
 SELECT
   u.id_utilizador AS "idUtilizador",
+  u.first_name AS "firstName",
+  u.last_name AS "lastName",
   u.papel,
   u.ativo,
   u.data_registo AS "dataRegisto",
   COALESCE(a.email::text, '') AS email,
   COALESCE(
-    NULLIF(
-      trim(concat_ws(
-        ' ',
-        NULLIF(trim(a.raw_user_meta_data->>'first_name'), ''),
-        NULLIF(trim(a.raw_user_meta_data->>'last_name'), '')
-      )),
-      ''
-    ),
+    NULLIF(trim(concat_ws(' ', NULLIF(trim(u.first_name), ''), NULLIF(trim(u.last_name), ''))), ''),
     NULLIF(split_part(COALESCE(a.email::text, ''), '@', 1), ''),
     'Utilizador'
   ) AS nome
@@ -314,9 +315,17 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  INSERT INTO public."Utilizador" (id_utilizador, papel, ativo)
-  VALUES (NEW.id, 'P04', true)
-  ON CONFLICT (id_utilizador) DO NOTHING;
+  INSERT INTO public."Utilizador" (id_utilizador, first_name, last_name, papel, ativo)
+  VALUES (
+    NEW.id,
+    COALESCE(NULLIF(trim(NEW.raw_user_meta_data->>'first_name'), ''), split_part(NEW.email, '@', 1)),
+    COALESCE(NULLIF(trim(NEW.raw_user_meta_data->>'last_name'), ''), ''),
+    'P04',
+    true
+  )
+  ON CONFLICT (id_utilizador) DO UPDATE
+    SET first_name = EXCLUDED.first_name,
+        last_name  = EXCLUDED.last_name;
   RETURN NEW;
 END;
 $$;
@@ -326,4 +335,9 @@ REVOKE ALL ON FUNCTION public.handle_new_auth_user() FROM PUBLIC, anon, authenti
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_auth_user();
+
+DROP TRIGGER IF EXISTS on_auth_user_updated ON auth.users;
+CREATE TRIGGER on_auth_user_updated
+  AFTER UPDATE OF raw_user_meta_data ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_auth_user();

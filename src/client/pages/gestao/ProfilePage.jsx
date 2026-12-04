@@ -13,7 +13,9 @@ function splitFullName(fullName = '') {
 
 export function ProfilePage() {
 	const { currentUser, roleLabel, roleCode, permissions, updateProfile } = useAuth()
-	const initial = splitFullName(currentUser?.name)
+	const initial = currentUser?.firstName
+		? { firstName: currentUser.firstName, lastName: currentUser.lastName || '' }
+		: splitFullName(currentUser?.name)
 
 	const [firstName, setFirstName] = useState(initial.firstName)
 	const [lastName, setLastName] = useState(initial.lastName)

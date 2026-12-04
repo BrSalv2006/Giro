@@ -108,7 +108,7 @@ export function LoginPage() {
 				</p>
 			</div>
 
-			<form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+			<form key={mfaStep ? 'mfa-verify' : 'password-login'} onSubmit={handleSubmit} className="space-y-3.5" noValidate>
 				{error && (
 					<div
 						role="alert"
@@ -121,12 +121,16 @@ export function LoginPage() {
 				{mfaStep ? (
 					<>
 						<TextField
+							key="mfa-totp-input"
+							id="mfa-totp-code"
 							label="Código MFA (6 dígitos)"
 							name="totp"
+							type="text"
 							value={mfaCode}
 							onChange={(e) => setMfaCode(e.target.value)}
 							placeholder="123456"
 							inputMode="numeric"
+							pattern="[0-9]*"
 							autoComplete="one-time-code"
 							maxLength={6}
 							required

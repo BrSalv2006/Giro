@@ -62,6 +62,18 @@ test('US09 #1 — contas: e-mail único (409), validações, sem passwordHash ex
 	})
 	assert.equal(weakReset.status, 400, 'reset-password deve rejeitar palavra-passe sem símbolo')
 
+	// PATCH /auth/profile atualiza firstName/lastName e display_name
+	const anaCookie = registo.cookies.find((c) => c.startsWith('giro_access_token='))?.split(';')[0].slice('giro_access_token='.length)
+	assert.equal((await apiJson(base, `${AUTH}/profile`, { method: 'PATCH', body: { firstName: 'A', lastName: 'B' } })).status, 401)
+	assert.equal((await apiJson(base, `${AUTH}/profile`, { method: 'PATCH', token: anaCookie, body: { firstName: 'Ana123', lastName: 'Silva' } })).status, 400)
+	const profileRes = await apiJson(base, `${AUTH}/profile`, {
+		method: 'PATCH',
+		token: anaCookie,
+		body: { firstName: 'Ana-Maria', lastName: 'Conceição' },
+	})
+	assert.equal(profileRes.status, 200)
+	assert.equal(profileRes.body.user.nome, 'Ana-Maria Conceição')
+
 	const login = await entrar(base, dados.email, dados.password)
 	assert.equal(login.status, 200)
 	assert.equal(login.body.user.email, dados.email)

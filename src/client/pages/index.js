@@ -8,6 +8,7 @@ export { ProductRoadmapPage } from './planeamento/ProductRoadmapPage.jsx'
 export { TeamWorkspacePage } from './gestao/TeamWorkspacePage.jsx'
 export { TraceabilityMatrixPage } from './gestao/TraceabilityMatrixPage.jsx'
 export { TeamSettingsPage } from './gestao/TeamSettingsPage.jsx'
+export { ProfilePage } from './gestao/ProfilePage.jsx'
 export { NotificationsPage } from './gestao/NotificationsPage.jsx'
 
 // Auth Pages

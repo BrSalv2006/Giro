@@ -287,22 +287,3 @@ ALTER TABLE "Dependencia" ADD CONSTRAINT "Dependencia_id_tarefa_destino_fkey" FO
 
 -- AddForeignKey
 ALTER TABLE "Utilizador" ADD CONSTRAINT "Utilizador_id_utilizador_fkey" FOREIGN KEY ("id_utilizador") REFERENCES auth.users("id") ON DELETE CASCADE;
-
--- Read-only view joining domain user state with auth.users (single source of truth for email)
-DROP VIEW IF EXISTS public."UtilizadorPerfil";
-CREATE VIEW public."UtilizadorPerfil" AS
-SELECT
-  u.id_utilizador AS "idUtilizador",
-  u.first_name AS "firstName",
-  u.last_name AS "lastName",
-  u.papel,
-  u.ativo,
-  u.data_registo AS "dataRegisto",
-  COALESCE(a.email::text, '') AS email,
-  COALESCE(
-    NULLIF(trim(concat_ws(' ', NULLIF(trim(u.first_name), ''), NULLIF(trim(u.last_name), ''))), ''),
-    NULLIF(split_part(COALESCE(a.email::text, ''), '@', 1), ''),
-    'Utilizador'
-  ) AS nome
-FROM public."Utilizador" u
-LEFT JOIN auth.users a ON a.id = u.id_utilizador;

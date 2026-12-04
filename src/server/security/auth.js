@@ -57,7 +57,8 @@ export function authenticate({ supabase, repo }) {
 		if (!user || user.ativo === false) {
 			return res.status(403).json({ error: 'Conta desativada' })
 		}
-		req.user = { sub: user.idUtilizador, papel: user.papel, email: user.email }
+		req.user = { sub: user.idUtilizador, papel: user.papel, email: claims.email ?? user.email ?? '' }
+		req.aal = claims.aal || 'aal1'
 		req.authToken = token
 		req.refreshToken = parseCookies(req.get('cookie'))[REFRESH_COOKIE] || null
 		return next()

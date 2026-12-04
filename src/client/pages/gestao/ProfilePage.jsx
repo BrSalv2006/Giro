@@ -343,10 +343,12 @@ export function ProfilePage() {
 								<div className="flex-1 w-full">
 									<TextField
 										label="Código de verificação (6 dígitos)"
+										name="totp"
 										value={totpCode}
 										onChange={(e) => setTotpCode(e.target.value)}
 										placeholder="123456"
 										inputMode="numeric"
+										autoComplete="one-time-code"
 										maxLength={6}
 										required
 									/>

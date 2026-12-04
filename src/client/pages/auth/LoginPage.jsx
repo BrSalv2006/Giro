@@ -122,10 +122,12 @@ export function LoginPage() {
 					<>
 						<TextField
 							label="Código MFA (6 dígitos)"
+							name="totp"
 							value={mfaCode}
 							onChange={(e) => setMfaCode(e.target.value)}
 							placeholder="123456"
 							inputMode="numeric"
+							autoComplete="one-time-code"
 							maxLength={6}
 							required
 							autoFocus

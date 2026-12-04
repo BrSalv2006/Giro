@@ -62,7 +62,7 @@ export function authService(repo, env, supabase) {
 
 			const user = await ensureLocalUser({ id: data.user.id, firstName, lastName, nome, email })
 			return {
-				user: toSafeUser(user),
+				user: toSafeUser({ ...user, email: user.email || data.user.email || email }),
 				session: data.session
 					? { accessToken: data.session.access_token, refreshToken: data.session.refresh_token }
 					: null,
@@ -83,7 +83,7 @@ export function authService(repo, env, supabase) {
 			if (user.ativo === false) throw Object.assign(new Error('Conta desativada'), { status: 403 })
 			const verifiedFactors = (data.user.factors || []).filter((f) => f.status === 'verified')
 			return {
-				user: toSafeUser(user),
+				user: toSafeUser({ ...user, email: user.email || data.user.email || email }),
 				mfaRequired: verifiedFactors.length > 0,
 				factors: verifiedFactors.map((f) => ({ id: f.id, friendlyName: f.friendly_name || 'Autenticador', factorType: f.factor_type })),
 				session: { accessToken: data.session.access_token, refreshToken: data.session.refresh_token },
@@ -103,7 +103,7 @@ export function authService(repo, env, supabase) {
 			if (user.ativo === false) throw Object.assign(new Error('Conta desativada'), { status: 403 })
 			const verifiedFactors = (data.user.factors || []).filter((f) => f.status === 'verified')
 			return {
-				user: toSafeUser(user),
+				user: toSafeUser({ ...user, email: user.email || data.user.email }),
 				mfaRequired: verifiedFactors.length > 0,
 				factors: verifiedFactors.map((f) => ({ id: f.id, friendlyName: f.friendly_name || 'Autenticador', factorType: f.factor_type })),
 				session: { accessToken: data.session.access_token, refreshToken: data.session.refresh_token },
@@ -129,7 +129,7 @@ export function authService(repo, env, supabase) {
 			return { ok: true }
 		},
 
-		async me(userId, { accessToken, refreshToken, aal = 'aal1' } = {}) {
+		async me(userId, { accessToken, refreshToken, aal = 'aal1', email = '' } = {}) {
 			const user = await repo.findById('Utilizador', userId)
 			if (!user || user.ativo === false) throw Object.assign(new Error('Conta desativada'), { status: 403 })
 			let mfaRequired = false
@@ -144,10 +144,10 @@ export function authService(repo, env, supabase) {
 					mfaRequired = false
 				}
 			}
-			return { user: toSafeUser(user), aal, mfaRequired }
+			return { user: toSafeUser({ ...user, email: user.email || email }), aal, mfaRequired }
 		},
 
-		async updateProfile({ accessToken, refreshToken, userId, firstName, lastName }) {
+		async updateProfile({ accessToken, refreshToken, userId, email = '', firstName, lastName }) {
 			const nome = `${firstName} ${lastName}`.trim()
 			const client = await createUserClient(accessToken, refreshToken)
 
@@ -158,7 +158,7 @@ export function authService(repo, env, supabase) {
 
 			const user = await repo.findById('Utilizador', userId)
 			if (!user) throw Object.assign(new Error('Utilizador não encontrado'), { status: 404 })
-			return { user: toSafeUser(user) }
+			return { user: toSafeUser({ ...user, firstName, lastName, nome, email: user.email || email }) }
 		},
 
 		async listMfaFactors({ accessToken, refreshToken }) {

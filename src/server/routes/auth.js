@@ -104,6 +104,7 @@ export function authRoutes(service, auth, env) {
 				accessToken: req.authToken,
 				refreshToken: req.refreshToken,
 				aal: req.aal,
+				email: req.user.email,
 			}))
 		} catch (e) {
 			return next(e)
@@ -117,6 +118,7 @@ export function authRoutes(service, auth, env) {
 				accessToken: req.authToken,
 				refreshToken: req.refreshToken,
 				userId: req.user.sub,
+				email: req.user.email,
 				...input,
 			}))
 		} catch (e) {

@@ -51,7 +51,8 @@ function verifyTestToken(token, secret = TEST_JWT_SECRET) {
 }
 
 class FakeRepo {
-	constructor() {
+	constructor(supabase) {
+		this.supabase = supabase
 		this.store = new Map(Object.keys(PRIMARY_KEYS).map((m) => [m, []]))
 	}
 	_rows(model) {
@@ -59,12 +60,22 @@ class FakeRepo {
 		if (!rows) throw new Error(`Unknown model: ${model}`)
 		return rows
 	}
+	_hydrateUser(row) {
+		if (!row) return null
+		const authUser = this.supabase?._usersById?.get(row.idUtilizador)
+		const meta = authUser?.user_metadata
+		const nome = [meta?.first_name, meta?.last_name].filter(Boolean).join(' ').trim()
+			|| (authUser?.email ? authUser.email.split('@')[0] : 'Utilizador')
+		return { ...row, email: authUser?.email ?? '', nome }
+	}
 	async list(model, options = {}) {
 		const { skip, take } = normalizePagination(options)
 		const rows = this._rows(model)
 		let result
-		if (model === 'Pedido') {
-			const users = this._rows('Utilizador')
+		if (model === 'Utilizador') {
+			result = rows.map((u) => this._hydrateUser(u))
+		} else if (model === 'Pedido') {
+			const users = this._rows('Utilizador').map((u) => this._hydrateUser(u))
 			const votos = this._rows('Voto')
 			const comentarios = this._rows('Comentario')
 			const historico = this._rows('HistoricoPedido')
@@ -82,7 +93,7 @@ class FakeRepo {
 		} else if (model === 'UserStory') {
 			const pedidos = this._rows('Pedido')
 			const sprints = this._rows('Sprint')
-			const users = this._rows('Utilizador')
+			const users = this._rows('Utilizador').map((u) => this._hydrateUser(u))
 			const releases = this._rows('RoadmapRelease')
 			const deps = this._rows('Dependencia')
 			result = rows.map((s) => ({
@@ -106,10 +117,14 @@ class FakeRepo {
 	}
 	async findById(model, id) {
 		const pk = PRIMARY_KEYS[model]
-		return this._rows(model).find((r) => r[pk] === id) ?? null
+		const row = this._rows(model).find((r) => r[pk] === id) ?? null
+		return model === 'Utilizador' ? this._hydrateUser(row) : row
 	}
 	async findUserByEmail(email) {
-		return this._rows('Utilizador').find((u) => u.email === email) ?? null
+		const authUser = this.supabase?._usersByEmail?.get(email)
+		if (!authUser) return null
+		const row = this._rows('Utilizador').find((u) => u.idUtilizador === authUser.id) ?? null
+		return this._hydrateUser(row)
 	}
 	async findVote(pedidoId, userId) {
 		return this._rows('Voto').find((v) => v.idPedido === pedidoId && v.idUtilizador === userId) ?? null
@@ -140,7 +155,7 @@ class FakeRepo {
 		const idx = rows.findIndex((r) => r[pk] === id)
 		if (idx < 0) return null
 		rows[idx] = { ...rows[idx], ...input }
-		return { ...rows[idx] }
+		return model === 'Utilizador' ? this._hydrateUser(rows[idx]) : { ...rows[idx] }
 	}
 	async delete(model, id) {
 		const pk = PRIMARY_KEYS[model]
@@ -154,6 +169,7 @@ class FakeRepo {
 
 function createFakeSupabaseAuth() {
 	const usersByEmail = new Map()
+	const usersById = new Map()
 	const refreshTokens = new Map()
 
 	const issueSession = (user) => {
@@ -164,6 +180,8 @@ function createFakeSupabaseAuth() {
 	}
 
 	return {
+		_usersByEmail: usersByEmail,
+		_usersById: usersById,
 		auth: {
 			async signUp({ email, password, options }) {
 				if (usersByEmail.has(email)) {
@@ -173,9 +191,13 @@ function createFakeSupabaseAuth() {
 					id: randomUUID(),
 					email,
 					password,
-					user_metadata: { nome: options?.data?.nome ?? email.split('@')[0] },
+					user_metadata: {
+						first_name: options?.data?.first_name ?? email.split('@')[0],
+						last_name: options?.data?.last_name ?? '',
+					},
 				}
 				usersByEmail.set(email, user)
+				usersById.set(user.id, user)
 				return { data: { user, session: issueSession(user) }, error: null }
 			},
 			async signInWithPassword({ email, password }) {
@@ -220,8 +242,8 @@ function createFakeSupabaseAuth() {
 const reposByBase = new Map()
 
 export async function startApp(t) {
-	const repo = new FakeRepo()
 	const supabase = createFakeSupabaseAuth()
+	const repo = new FakeRepo(supabase)
 	const app = await createApp({ repo, supabase })
 	const server = app.listen(0)
 	const base = `http://127.0.0.1:${server.address().port}`
@@ -266,7 +288,12 @@ export async function createUser(base, papel = 'P04', overrides = {}) {
 	const password = overrides.password ?? 'Password123!'
 	const res = await apiJson(base, '/api/v1/auth/register', {
 		method: 'POST',
-		body: { nome: overrides.nome ?? `Utilizador ${papel} ${counter}`, email, password },
+		body: {
+			firstName: overrides.firstName ?? 'Utilizador',
+			lastName: overrides.lastName ?? 'Teste',
+			email,
+			password,
+		},
 	})
 	if (res.status !== 201) {
 		throw new Error(`Falha a registar ${papel}: ${res.status} ${JSON.stringify(res.body)}`)

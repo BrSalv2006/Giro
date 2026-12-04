@@ -25,9 +25,6 @@ CREATE TYPE "TipoDependencia" AS ENUM ('PRECEDE', 'BLOQUEIA', 'RELACIONADA');
 -- CreateTable
 CREATE TABLE "Utilizador" (
     "id_utilizador" UUID NOT NULL,
-    "nome" TEXT NOT NULL,
-    "email" TEXT NOT NULL,
-    "password_hash" TEXT NOT NULL,
     "papel" "PapelUtilizador" NOT NULL,
     "ativo" BOOLEAN NOT NULL DEFAULT true,
     "data_registo" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -164,9 +161,6 @@ CREATE TABLE "Dependencia" (
 );
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Utilizador_email_key" ON "Utilizador"("email");
-
--- CreateIndex
 CREATE INDEX "Pedido_id_autor_idx" ON "Pedido"("id_autor");
 
 -- CreateIndex
@@ -289,6 +283,29 @@ ALTER TABLE "Dependencia" ADD CONSTRAINT "Dependencia_id_tarefa_origem_fkey" FOR
 -- AddForeignKey
 ALTER TABLE "Dependencia" ADD CONSTRAINT "Dependencia_id_tarefa_destino_fkey" FOREIGN KEY ("id_tarefa_destino") REFERENCES "UserStory"("id_tarefa") ON DELETE CASCADE ON UPDATE CASCADE;
 
+-- Read-only view joining domain user state with auth.users (single source of truth for nome/email)
+CREATE OR REPLACE VIEW public."UtilizadorPerfil" AS
+SELECT
+  u.id_utilizador AS "idUtilizador",
+  u.papel,
+  u.ativo,
+  u.data_registo AS "dataRegisto",
+  COALESCE(a.email::text, '') AS email,
+  COALESCE(
+    NULLIF(
+      trim(concat_ws(
+        ' ',
+        NULLIF(trim(a.raw_user_meta_data->>'first_name'), ''),
+        NULLIF(trim(a.raw_user_meta_data->>'last_name'), '')
+      )),
+      ''
+    ),
+    NULLIF(split_part(COALESCE(a.email::text, ''), '@', 1), ''),
+    'Utilizador'
+  ) AS nome
+FROM public."Utilizador" u
+LEFT JOIN auth.users a ON a.id = u.id_utilizador;
+
 -- Supabase Auth -> public."Utilizador" sync (always defaults papel to P04)
 CREATE OR REPLACE FUNCTION public.handle_new_auth_user()
 RETURNS trigger
@@ -297,15 +314,8 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  INSERT INTO public."Utilizador" (id_utilizador, nome, email, password_hash, papel, ativo)
-  VALUES (
-    NEW.id,
-    COALESCE(NULLIF(trim(NEW.raw_user_meta_data->>'nome'), ''), split_part(NEW.email, '@', 1)),
-    NEW.email,
-    'SUPABASE_AUTH',
-    'P04',
-    true
-  )
+  INSERT INTO public."Utilizador" (id_utilizador, papel, ativo)
+  VALUES (NEW.id, 'P04', true)
   ON CONFLICT (id_utilizador) DO NOTHING;
   RETURN NEW;
 END;

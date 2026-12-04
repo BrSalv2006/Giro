@@ -6,29 +6,30 @@ const toSafeUser = (user) => ({
 	ativo: user.ativo,
 })
 
+const composeFullName = (metadata) =>
+	[metadata?.first_name, metadata?.last_name].filter(Boolean).join(' ').trim()
+
 export function authService(repo, env, supabase) {
 	const ensureLocalUser = async ({ id, nome, email }) => {
 		let user = id ? await repo.findById('Utilizador', id) : null
 		if (!user && email) user = await repo.findUserByEmail(email)
 		if (!user) {
-			user = await repo.create('Utilizador', {
+			const created = await repo.create('Utilizador', {
 				idUtilizador: id,
-				nome: nome || email.split('@')[0],
-				email,
 				papel: 'P04',
 				ativo: true,
-				passwordHash: 'SUPABASE_AUTH',
 			})
+			user = { ...created, nome: nome || email.split('@')[0], email }
 		}
 		return user
 	}
 
 	return {
-		async register({ nome, email, password }) {
+		async register({ firstName, lastName, email, password }) {
 			const { data, error } = await supabase.auth.signUp({
 				email,
 				password,
-				options: { data: { nome } },
+				options: { data: { first_name: firstName, last_name: lastName } },
 			})
 			if (error) {
 				const isDuplicate = /already registered|already exists/i.test(error.message)
@@ -36,6 +37,7 @@ export function authService(repo, env, supabase) {
 			}
 			if (!data.user) throw Object.assign(new Error('Falha ao registar utilizador'), { status: 400 })
 
+			const nome = `${firstName} ${lastName}`.trim()
 			const user = await ensureLocalUser({ id: data.user.id, nome, email })
 			return {
 				user: toSafeUser(user),
@@ -53,7 +55,7 @@ export function authService(repo, env, supabase) {
 			}
 			const user = await ensureLocalUser({
 				id: data.user.id,
-				nome: data.user.user_metadata?.nome,
+				nome: composeFullName(data.user.user_metadata),
 				email: data.user.email ?? email,
 			})
 			if (user.ativo === false) throw Object.assign(new Error('Conta desativada'), { status: 403 })
@@ -70,7 +72,7 @@ export function authService(repo, env, supabase) {
 
 			const user = await ensureLocalUser({
 				id: data.user.id,
-				nome: data.user.user_metadata?.nome,
+				nome: composeFullName(data.user.user_metadata),
 				email: data.user.email,
 			})
 			if (user.ativo === false) throw Object.assign(new Error('Conta desativada'), { status: 403 })

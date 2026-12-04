@@ -49,8 +49,7 @@ export function planningService(repo) {
 				detalhes,
 			})
 
-			const { passwordHash: _passwordHash, ...safeUser } = updated
-			return safeUser
+			return updated
 		},
 	}
 }

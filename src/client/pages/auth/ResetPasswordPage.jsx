@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Button, TextField, ShieldCheckIcon, CheckIcon } from '../../components/common'
 import { apiRequest } from '../../services/api.js'
 import { AuthShell } from './AuthShell.jsx'
-
-const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/
+import { PASSWORD_RULE, PASSWORD_HINT, PASSWORD_ERROR } from './authValidation.js'
 
 export function ResetPasswordPage() {
 	const navigate = useNavigate()
@@ -30,7 +29,7 @@ export function ResetPasswordPage() {
 			return
 		}
 		if (!PASSWORD_RULE.test(password)) {
-			setError('A palavra-passe deve ter pelo menos 8 caracteres, com letras e números.')
+			setError(PASSWORD_ERROR)
 			return
 		}
 		if (password !== confirmPassword) {
@@ -92,7 +91,7 @@ export function ResetPasswordPage() {
 						<h1 id="reset-title" className="text-2xl sm:text-3xl font-bold text-fg-primary tracking-tight">
 							Redefinir palavra-passe
 						</h1>
-						<p className="text-sm text-fg-secondary">Escolha uma palavra-passe forte com letras e números.</p>
+						<p className="text-sm text-fg-secondary">{PASSWORD_HINT}</p>
 					</div>
 
 					<form onSubmit={handleSubmit} className="space-y-3.5" noValidate>

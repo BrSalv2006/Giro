@@ -3,11 +3,28 @@ import { z } from 'zod'
 import { sanitizeBody } from '../security/sanitize.js'
 import { REFRESH_COOKIE, clearAuthCookies, parseCookies, setAuthCookies } from '../security/auth.js'
 
-const credentials = z.object({ email: z.string().email(), password: z.string().min(8) })
+const NAME_REGEX = /^[\p{L}\p{M}]+(?:[\s-][\p{L}\p{M}]+)*$/u
+const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{8,128}$/
+
+const namePartSchema = z
+	.string()
+	.trim()
+	.min(1, 'O nome é obrigatório')
+	.max(50, 'O nome não pode exceder 50 caracteres')
+	.regex(NAME_REGEX, 'O nome só pode conter letras, espaços e hífen')
+
+const strongPasswordSchema = z
+	.string()
+	.min(8, 'A palavra-passe deve ter pelo menos 8 caracteres')
+	.max(128, 'A palavra-passe não pode exceder 128 caracteres')
+	.regex(PASSWORD_REGEX, 'A palavra-passe deve incluir maiúscula, minúscula, número e símbolo')
+
+const credentials = z.object({ email: z.string().email(), password: z.string().min(1) })
 const registerSchema = z.object({
-	nome: z.string().min(1),
+	firstName: namePartSchema,
+	lastName: namePartSchema,
 	email: z.string().email(),
-	password: z.string().min(8),
+	password: strongPasswordSchema,
 }).strict()
 
 export function authRoutes(service, auth, env) {
@@ -68,7 +85,7 @@ export function authRoutes(service, auth, env) {
 			const input = z.object({
 				accessToken: z.string().min(1),
 				refreshToken: z.string().min(1),
-				password: z.string().min(8),
+				password: strongPasswordSchema,
 			}).parse(req.body)
 			return res.json(await service.resetPassword(input))
 		} catch (e) {

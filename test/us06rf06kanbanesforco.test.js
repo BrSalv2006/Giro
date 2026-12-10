@@ -96,7 +96,6 @@ test('US06 #2 — concluir com tempoRegistado <= 0, negativo ou em falta devolve
 
 // bug conhecido, alteração pendente
 test('US06 #2 (extra) — concluir com tempoRegistado: null não pode apagar o esforço já registado',
-	{ todo: 'bug conhecido: tempoRegistado null passa a validação e é gravado' },
 	async (t) => {
 		const { base } = await startApp(t)
 		const cliente = await createUser(base, 'P04')

@@ -69,7 +69,7 @@ export function storiesService(repo) {
 			}
 
 			if (input.estadoTecnico === 'CONCLUIDO') {
-				const effectiveEffort = input.tempoRegistado ?? story.tempoRegistado ?? 0
+				const effectiveEffort = (input.tempoRegistado !== undefined ? input.tempoRegistado : story.tempoRegistado) ?? 0
 				if (!(effectiveEffort > 0)) {
 					throw httpError(400, 'É obrigatório registar esforço positivo antes de concluir a User Story')
 				}

@@ -49,7 +49,7 @@ export const storyUpdateSchema = z.object({
 	criteriosAceitacao: text.optional(),
 	estadoTecnico: estadoTecnicoEnum.optional(),
 	storyPoints: z.number().int().positive().max(100).nullable().optional(),
-	tempoRegistado: z.number().int().min(0).nullable().optional(),
+	tempoRegistado: z.number().int().min(0).optional(),
 	idSprint: z.string().uuid().nullable().optional(),
 	idResponsavel: z.string().uuid().nullable().optional(),
 	idRelease: z.string().uuid().nullable().optional(),

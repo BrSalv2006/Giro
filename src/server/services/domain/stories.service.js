@@ -68,12 +68,15 @@ export function storiesService(repo) {
 				throw httpError(404, 'Sprint não encontrado')
 			}
 
-			if (input.estadoTecnico === 'CONCLUIDO') {
+			const targetState = input.estadoTecnico ?? story.estadoTecnico
+			if (targetState === 'CONCLUIDO') {
 				const effectiveEffort = input.tempoRegistado ?? story.tempoRegistado ?? 0
 				if (!(effectiveEffort > 0)) {
 					throw httpError(400, 'É obrigatório registar esforço positivo antes de concluir a User Story')
 				}
+			}
 
+			if (input.estadoTecnico === 'CONCLUIDO') {
 				const dependencias = await listAll(repo, 'Dependencia')
 				const blockingDeps = dependencias.filter(
 					(dep) => dep.idTarefaDestino === storyId && ['PRECEDE', 'BLOQUEIA'].includes(dep.tipoDependencia)

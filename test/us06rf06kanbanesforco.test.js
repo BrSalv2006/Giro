@@ -96,7 +96,6 @@ test('US06 #2 — concluir com tempoRegistado <= 0, negativo ou em falta devolve
 
 // bug conhecido, alteração pendente
 test('US06 #2 (extra) — concluir com tempoRegistado: null não pode apagar o esforço já registado',
-	{ todo: 'bug conhecido: tempoRegistado null passa a validação e é gravado' },
 	async (t) => {
 		const { base } = await startApp(t)
 		const cliente = await createUser(base, 'P04')
@@ -111,6 +110,10 @@ test('US06 #2 (extra) — concluir com tempoRegistado: null não pode apagar o e
 		const guardada = await buscarStory(base, dev.token, story.idTarefa)
 		assert.equal(guardada.tempoRegistado, 5, 'o esforço registado não pode ser apagado')
 		assert.notEqual(guardada.estadoTecnico, 'CONCLUIDO')
+
+		assert.equal((await atualizar(base, dev.token, story, { estadoTecnico: 'CONCLUIDO' })).status, 200)
+		assert.equal((await atualizar(base, dev.token, story, { tempoRegistado: 0 })).status, 400, 'story já concluída não pode zerar o esforço')
+		assert.equal((await buscarStory(base, dev.token, story.idTarefa)).tempoRegistado, 5)
 	})
 
 test('US06 #3 (parcial) — dependência aberta bloqueia a conclusão com 409 (a mensagem do 409 não traz idPedido nem critérios: pendente)', async (t) => {

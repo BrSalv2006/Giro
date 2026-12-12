@@ -100,7 +100,7 @@ test('US09 #1 — contas: e-mail único (409), validações, sem passwordHash ex
 	assert.equal((await entrar(base, dados.email, dados.password)).status, 200, 'conta reativada volta a entrar')
 })
 
-test('US09 #2 (parcial) — admin altera o papel (P01–P05), fica no Log e vale no login seguinte (o efeito imediato fica pendente)', async (t) => {
+test('US09 #2 — admin altera o papel (P01–P05), fica no Log e vale no login seguinte (o efeito imediato fica pendente)', async (t) => {
 	const { base } = await startApp(t)
 	const admin = await createUser(base, 'P05')
 	const gestor = await createUser(base, 'P01')
@@ -138,9 +138,7 @@ test('US09 #2 (parcial) — admin altera o papel (P01–P05), fica no Log e vale
 	assert.equal(atuais.find((u) => u.idUtilizador === alvo.id || u.id === alvo.id).papel, 'P04')
 })
 
-// lacuna, por acertar
 test('US09 #2 (extra) — a alteração de papel tem efeito imediato, mesmo com o token antigo',
-	{ todo: 'lacuna conhecida: o papel vem no JWT e só muda no próximo login' },
 	async (t) => {
 		const { base } = await startApp(t)
 		const admin = await createUser(base, 'P05')
@@ -152,9 +150,7 @@ test('US09 #2 (extra) — a alteração de papel tem efeito imediato, mesmo com 
 		assert.equal(comTokenAntigo.status, 200, 'com o novo papel (P01), o token antigo devia já dar acesso')
 	})
 
-// lacuna, por acertar
 test('US09 #2 (extra) — desativar uma conta bloqueia também os tokens já emitidos',
-	{ todo: 'lacuna conhecida: um token válido continua a funcionar depois de a conta ser desativada' },
 	async (t) => {
 		const { base } = await startApp(t)
 		const admin = await createUser(base, 'P05')

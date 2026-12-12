@@ -110,6 +110,10 @@ test('US06 #2 (extra) — concluir com tempoRegistado: null não pode apagar o e
 		const guardada = await buscarStory(base, dev.token, story.idTarefa)
 		assert.equal(guardada.tempoRegistado, 5, 'o esforço registado não pode ser apagado')
 		assert.notEqual(guardada.estadoTecnico, 'CONCLUIDO')
+
+		assert.equal((await atualizar(base, dev.token, story, { estadoTecnico: 'CONCLUIDO' })).status, 200)
+		assert.equal((await atualizar(base, dev.token, story, { tempoRegistado: 0 })).status, 400, 'story já concluída não pode zerar o esforço')
+		assert.equal((await buscarStory(base, dev.token, story.idTarefa)).tempoRegistado, 5)
 	})
 
 test('US06 #3 (parcial) — dependência aberta bloqueia a conclusão com 409 (a mensagem do 409 não traz idPedido nem critérios: pendente)', async (t) => {

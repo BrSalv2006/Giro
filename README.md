@@ -4,7 +4,7 @@ GIRO é uma plataforma web para gestão colaborativa de pedidos de funcionalidad
 
 ## Funcionalidades
 
-- Autenticação nativa via **Supabase Auth** com cookies `httpOnly`, `SameSite=Lax` e `Secure` (em produção), além de recuperação de palavra-passe.
+- Autenticação nativa via **Supabase Auth** com cookies `httpOnly`, `SameSite=Lax` e `Secure` (em produção), além de recuperação de palavra-passe, **MFA (TOTP)**, **Passkeys (WebAuthn)** e gestão de perfil (`/perfil`).
 - Gestão de pedidos de funcionalidades e pesquisa de duplicados por trigramas.
 - Votação única, comentários e notificações.
 - Priorização assistida por IA (`AIAdapter` + sanitização PII).
@@ -17,8 +17,8 @@ GIRO é uma plataforma web para gestão colaborativa de pedidos de funcionalidad
 
 ## Tecnologias
 
-- **Frontend:** React 19, React Router, Vite, Tailwind CSS, ESLint.
-- **Backend:** Node.js, Express 5, `@supabase/supabase-js`, Prisma, Zod, Helmet, CORS.
+- **Frontend:** React 19, React Router, Vite, Tailwind CSS, Oxlint, Oxfmt, Vitest.
+- **Backend:** Node.js, Express 5, `@supabase/supabase-js`, Prisma (`@prisma/adapter-pg`), Zod, Helmet, CORS.
 - **Base de dados:** PostgreSQL (Supabase) / Prisma ORM (`npm test` usa _fakes_ isolados em `test/helpers.js`).
 
 ---
@@ -29,7 +29,7 @@ GIRO é uma plataforma web para gestão colaborativa de pedidos de funcionalidad
 Giro/
 ├── .github/
 │   ├── dependabot.yml                   # Atualizações semanais npm (minor/patch agrupados) e Actions
-│   └── workflows/ci.yml                 # CI (prisma validate/generate, test, lint, build)
+│   └── workflows/ci.yml                 # CI (prisma validate/generate, test, lint, fmt:check, build)
 ├── Database/
 │   └── init.sql                         # DDL PostgreSQL + trigger auth.users -> public."Utilizador"
 ├── prisma/
@@ -51,10 +51,10 @@ Giro/
 │   │   │   ├── dashboard/               # OverviewPage (Visão Geral)
 │   │   │   ├── pedidos/                 # PedidosPage, PriorizacaoPage, AdvancedSearchPage
 │   │   │   ├── planeamento/             # ProductBacklogPage, SprintKanbanPage, ProductRoadmapPage
-│   │   │   ├── gestao/                  # TeamWorkspacePage, TraceabilityMatrixPage,
+│   │   │   ├── gestao/                  # TeamWorkspacePage, TraceabilityMatrixPage, ProfilePage,
 │   │   │   │                            # TeamSettingsPage, NotificationsPage
 │   │   │   └── index.js                 # Re-exportação central das páginas
-│   │   ├── services/api.js              # Fetch com credentials: 'include' e auto-refresh
+│   │   ├── services/                    # api.js (cookies + auto-refresh), webauthn.js (Passkeys)
 │   │   ├── theme/tokens.js              # Tokens de design
 │   │   └── utils/cn.js
 │   └── server/                          # Backend Node.js + Express 5 + Prisma + Supabase
@@ -70,11 +70,13 @@ Giro/
 │           ├── domain.service.js        # Fachada pública DomainService + schemas
 │           └── domain/                  # schemas.js, pedidos.service.js, stories.service.js,
 │                                        # sprints.service.js, planning.service.js
-├── test/                                # Testes automatizados (node --test) por US/RNF
+├── test/                                # Testes automatizados (Vitest) por US/RNF
 ├── .env.example
-├── eslint.config.js
+├── .oxfmtrc.json
+├── .oxlintrc.json
 ├── index.html
 ├── package.json                         # Projeto único unificado (server + client)
+├── prisma.config.js                     # Configuração Prisma 7 (schema e datasource)
 ├── README.md
 └── vite.config.js
 ```
@@ -155,8 +157,13 @@ npm run dev:client        # Apenas Vite dev server
 npm start                 # Servidor API em produção
 npm run build             # Build de produção do cliente (Vite)
 npm run preview           # Pré-visualizar build de produção
-npm test                  # Testes Node (node --test)
-npm run lint              # ESLint (cliente, servidor, testes) + node --check
+npm test                  # Testes automatizados (vitest run)
+npm run test:watch        # Testes em watch mode (vitest)
+npm run test:ui           # Interface visual de testes (@vitest/ui)
+npm run lint              # Oxlint (cliente, servidor, testes)
+npm run lint:fix          # Correções automáticas com Oxlint
+npm run fmt               # Formatação standard com Oxfmt
+npm run fmt:check         # Verificar formatação com Oxfmt
 npm run prisma:validate   # Validar prisma/schema.prisma
 npm run prisma:generate   # Gerar cliente Prisma
 npm run prisma:migrate    # Criar/aplicar migração em desenvolvimento
@@ -165,15 +172,15 @@ npm run prisma:deploy     # Aplicar migrações em produção
 
 ## CI & Dependabot
 
-- **GitHub Actions (`.github/workflows/ci.yml`):** executa `npm ci`, `prisma:validate`, `prisma:generate`, `npm test`, `npm run lint` e `npm run build` em _pushes_ e _pull requests_ para `main`.
-- **Dependabot (`.github/dependabot.yml`):** agrupa atualizações semanais `minor`/`patch` de `npm` (mantendo `prisma` e `@prisma/client` fixos na v6) e atualizações semanais de `github-actions`.
+- **GitHub Actions (`.github/workflows/ci.yml`):** executa `npm ci`, `prisma:validate`, `prisma:generate`, `npm test`, `npm run lint`, `npm run fmt:check` e `npm run build` em _pushes_ e _pull requests_ para `main`.
+- **Dependabot (`.github/dependabot.yml`):** agrupa atualizações semanais `minor`/`patch` de `npm` e atualizações semanais de `github-actions`.
 
 ## API
 
 O ponto de entrada da API é `/api/v1`:
 
 - `GET /api/v1/health` — estado do serviço.
-- `/api/v1/auth` — `register`, `login`, `refresh`, `logout`, `me`, `forgot-password`, `reset-password`.
+- `/api/v1/auth` — `register`, `login`, `refresh`, `logout`, `me`, `profile`, `forgot-password`, `reset-password`, `mfa/*` e `passkeys/*`.
 - `/api/v1/pedidos` — pedidos de funcionalidades, pesquisa de semelhantes, votos, comentários e IA.
 - `/api/v1/user-stories` — user stories e execução Kanban.
 - `/api/v1/sprints` — sprints e _roll-over_.

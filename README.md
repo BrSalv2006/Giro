@@ -9,7 +9,7 @@ GIRO é uma plataforma web para gestão colaborativa de pedidos de funcionalidad
 - Votação única, comentários e notificações.
 - Priorização assistida por IA (`AIAdapter` + sanitização PII).
 - Product Backlog e user stories.
-- Planeamento e acompanhamento de sprints em formato Kanban com *roll-over*.
+- Planeamento e acompanhamento de sprints em formato Kanban com _roll-over_.
 - Roadmap de produto, releases e dependências acíclicas.
 - Matriz de rastreabilidade e auditoria cronológica (`Log` / `HistoricoPedido`).
 - Controlo de acesso baseado em cinco perfis: `P01` a `P05`.
@@ -19,7 +19,7 @@ GIRO é uma plataforma web para gestão colaborativa de pedidos de funcionalidad
 
 - **Frontend:** React 19, React Router, Vite, Tailwind CSS, ESLint.
 - **Backend:** Node.js, Express 5, `@supabase/supabase-js`, Prisma, Zod, Helmet, CORS.
-- **Base de dados:** PostgreSQL (Supabase) / Prisma ORM (`npm test` usa *fakes* isolados em `test/helpers.js`).
+- **Base de dados:** PostgreSQL (Supabase) / Prisma ORM (`npm test` usa _fakes_ isolados em `test/helpers.js`).
 
 ---
 
@@ -81,13 +81,13 @@ Giro/
 
 ### Mapa rápido por funcionalidade
 
-| Funcionalidade | Frontend (`src/client/`) | Backend (`src/server/`) | Base de Dados |
-|---|---|---|---|
-| **Auth, Sessão & Recuperação** | `pages/auth/*`, `context/AuthContext.jsx`, `services/api.js` | `routes/auth.js`, `services/auth.service.js`, `security/auth.js` | `auth.users`, `Utilizador` |
-| **Pedidos, Votos, Pesquisa & IA** | `pages/pedidos/*`, `modals/NewFeatureModal.jsx` | `services/domain/pedidos.service.js`, `ai/adapter.js` | `Pedido`, `Voto`, `Comentario`, `HistoricoPedido` |
-| **Backlog & Sprint Kanban** | `pages/planeamento/ProductBacklogPage.jsx`, `SprintKanbanPage.jsx` | `services/domain/stories.service.js`, `sprints.service.js` | `UserStory`, `Sprint` |
-| **Roadmap & Dependências** | `pages/planeamento/ProductRoadmapPage.jsx` | `services/domain/planning.service.js` | `RoadmapRelease`, `Dependencia` |
-| **Equipa, RBAC & Auditoria** | `pages/gestao/*`, `pages/dashboard/OverviewPage.jsx` | `services/domain/planning.service.js`, `routes/factory.js` | `Utilizador`, `Notificacao`, `Log` |
+| Funcionalidade                    | Frontend (`src/client/`)                                           | Backend (`src/server/`)                                          | Base de Dados                                     |
+| --------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------- |
+| **Auth, Sessão & Recuperação**    | `pages/auth/*`, `context/AuthContext.jsx`, `services/api.js`       | `routes/auth.js`, `services/auth.service.js`, `security/auth.js` | `auth.users`, `Utilizador`                        |
+| **Pedidos, Votos, Pesquisa & IA** | `pages/pedidos/*`, `modals/NewFeatureModal.jsx`                    | `services/domain/pedidos.service.js`, `ai/adapter.js`            | `Pedido`, `Voto`, `Comentario`, `HistoricoPedido` |
+| **Backlog & Sprint Kanban**       | `pages/planeamento/ProductBacklogPage.jsx`, `SprintKanbanPage.jsx` | `services/domain/stories.service.js`, `sprints.service.js`       | `UserStory`, `Sprint`                             |
+| **Roadmap & Dependências**        | `pages/planeamento/ProductRoadmapPage.jsx`                         | `services/domain/planning.service.js`                            | `RoadmapRelease`, `Dependencia`                   |
+| **Equipa, RBAC & Auditoria**      | `pages/gestao/*`, `pages/dashboard/OverviewPage.jsx`               | `services/domain/planning.service.js`, `routes/factory.js`       | `Utilizador`, `Notificacao`, `Log`                |
 
 ---
 
@@ -109,7 +109,7 @@ npm run dev
 ```
 
 - `npm run dev` arranca simultaneamente a API (`http://localhost:3001`) e o Vite (`http://localhost:5173`) via `concurrently`.
-- O proxy do Vite (`vite.config.js`) encaminha `/api` para `http://localhost:3001` mantendo os cookies `httpOnly` em *same-origin*.
+- O proxy do Vite (`vite.config.js`) encaminha `/api` para `http://localhost:3001` mantendo os cookies `httpOnly` em _same-origin_.
 
 ## Usar Supabase (PostgreSQL + Auth Nativo)
 
@@ -137,14 +137,14 @@ npm run dev
 
 ## Variáveis de ambiente
 
-| Variável | Obrigatória | Valor padrão | Descrição |
-|---|---:|---|---|
-| `NODE_ENV` | Não | `development` | `development`, `test` ou `production` |
-| `PORT` | Não | `3001` | Porta de execução da API |
-| `DATABASE_URL` | Sim | — | URL PostgreSQL (recomendada porta `6543` com `pgbouncer=true&sslmode=require`) |
-| `SUPABASE_URL` | Sim | — | URL do projeto Supabase |
-| `SUPABASE_PUBLISHABLE_KEY` | Sim | — | Chave pública (*publishable*) do projeto Supabase |
-| `FRONTEND_ORIGIN` | Não | `http://localhost:5173` | Origem autorizada pelo CORS (`credentials: true`) |
+| Variável                   | Obrigatória | Valor padrão            | Descrição                                                                      |
+| -------------------------- | ----------: | ----------------------- | ------------------------------------------------------------------------------ |
+| `NODE_ENV`                 |         Não | `development`           | `development`, `test` ou `production`                                          |
+| `PORT`                     |         Não | `3001`                  | Porta de execução da API                                                       |
+| `DATABASE_URL`             |         Sim | —                       | URL PostgreSQL (recomendada porta `6543` com `pgbouncer=true&sslmode=require`) |
+| `SUPABASE_URL`             |         Sim | —                       | URL do projeto Supabase                                                        |
+| `SUPABASE_PUBLISHABLE_KEY` |         Sim | —                       | Chave pública (_publishable_) do projeto Supabase                              |
+| `FRONTEND_ORIGIN`          |         Não | `http://localhost:5173` | Origem autorizada pelo CORS (`credentials: true`)                              |
 
 ## Comandos
 
@@ -165,7 +165,7 @@ npm run prisma:deploy     # Aplicar migrações em produção
 
 ## CI & Dependabot
 
-- **GitHub Actions (`.github/workflows/ci.yml`):** executa `npm ci`, `prisma:validate`, `prisma:generate`, `npm test`, `npm run lint` e `npm run build` em *pushes* e *pull requests* para `main`.
+- **GitHub Actions (`.github/workflows/ci.yml`):** executa `npm ci`, `prisma:validate`, `prisma:generate`, `npm test`, `npm run lint` e `npm run build` em _pushes_ e _pull requests_ para `main`.
 - **Dependabot (`.github/dependabot.yml`):** agrupa atualizações semanais `minor`/`patch` de `npm` (mantendo `prisma` e `@prisma/client` fixos na v6) e atualizações semanais de `github-actions`.
 
 ## API
@@ -176,7 +176,7 @@ O ponto de entrada da API é `/api/v1`:
 - `/api/v1/auth` — `register`, `login`, `refresh`, `logout`, `me`, `forgot-password`, `reset-password`.
 - `/api/v1/pedidos` — pedidos de funcionalidades, pesquisa de semelhantes, votos, comentários e IA.
 - `/api/v1/user-stories` — user stories e execução Kanban.
-- `/api/v1/sprints` — sprints e *roll-over*.
+- `/api/v1/sprints` — sprints e _roll-over_.
 - `/api/v1/roadmap` e `/api/v1/dependencias` — releases e dependências acíclicas.
 - `/api/v1/notifications` — notificações.
 - `/api/v1/analytics` — registos de auditoria (`Log`).
@@ -184,10 +184,10 @@ O ponto de entrada da API é `/api/v1`:
 
 ## Perfis e permissões
 
-| Código | Perfil | Responsabilidade geral |
-|---|---|---|
-| P01 | Product Owner | Gestão do backlog, prioridade e roadmap |
-| P02 | Scrum Master | Facilitação de sprints e gestão de planeamento |
-| P03 | Programador | Trabalho em tarefas e acompanhamento técnico |
-| P04 | Cliente Final | Submissão de pedidos e participação em votação |
-| P05 | Administrador | Administração do sistema e utilizadores |
+| Código | Perfil        | Responsabilidade geral                         |
+| ------ | ------------- | ---------------------------------------------- |
+| P01    | Product Owner | Gestão do backlog, prioridade e roadmap        |
+| P02    | Scrum Master  | Facilitação de sprints e gestão de planeamento |
+| P03    | Programador   | Trabalho em tarefas e acompanhamento técnico   |
+| P04    | Cliente Final | Submissão de pedidos e participação em votação |
+| P05    | Administrador | Administração do sistema e utilizadores        |

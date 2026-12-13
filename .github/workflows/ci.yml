@@ -26,12 +26,17 @@ jobs:
 
       - name: Generate Prisma client
         run: npm run prisma:generate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/giro
 
       - name: Run tests
         run: npm test
 
       - name: Run lint
         run: npm run lint
+
+      - name: Check formatting
+        run: npm run fmt:check
 
       - name: Build client
         run: npm run build

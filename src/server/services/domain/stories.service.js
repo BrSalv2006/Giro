@@ -17,9 +17,7 @@ async function syncParentPedidoAfterStoryUpdate(repo, { story, input, updatedSto
   const effectiveActorId = resolveActorId(actorId, pedido.idAutor);
 
   if (updatedStory.estadoTecnico === "CONCLUIDO") {
-    const pedidoStories = (await listAll(repo, "UserStory")).filter(
-      (s) => s.idPedido === story.idPedido,
-    );
+    const pedidoStories = await listAll(repo, "UserStory", { idPedido: story.idPedido });
     if (pedidoStories.length > 0 && pedidoStories.every((s) => s.estadoTecnico === "CONCLUIDO")) {
       await transitionPedidoState(repo, {
         pedido,
@@ -61,11 +59,9 @@ export function storiesService(repo) {
       if (input.idSprint) {
         const sprint = await repo.findById("Sprint", input.idSprint);
         if (!sprint) throw httpError(404, "Sprint não encontrado");
-        const stories = await listAll(repo, "UserStory");
+        const stories = await listAll(repo, "UserStory", { idSprint: input.idSprint });
         const points =
-          stories
-            .filter((s) => s.idSprint === input.idSprint)
-            .reduce((sum, s) => sum + (s.storyPoints ?? 0), 0) + (input.storyPoints ?? 0);
+          stories.reduce((sum, s) => sum + (s.storyPoints ?? 0), 0) + (input.storyPoints ?? 0);
         if (sprint.capacidadeMaxima && points > sprint.capacidadeMaxima)
           warnings.push("A capacidade máxima da sprint será excedida");
       }
@@ -101,11 +97,9 @@ export function storiesService(repo) {
       }
 
       if (input.estadoTecnico === "CONCLUIDO") {
-        const dependencias = await listAll(repo, "Dependencia");
-        const blockingDeps = dependencias.filter(
-          (dep) =>
-            dep.idTarefaDestino === storyId &&
-            ["PRECEDE", "BLOQUEIA"].includes(dep.tipoDependencia),
+        const dependencias = await listAll(repo, "Dependencia", { idTarefaDestino: storyId });
+        const blockingDeps = dependencias.filter((dep) =>
+          ["PRECEDE", "BLOQUEIA"].includes(dep.tipoDependencia),
         );
         const origins = await Promise.all(
           blockingDeps.map((dep) => repo.findById("UserStory", dep.idTarefaOrigem)),

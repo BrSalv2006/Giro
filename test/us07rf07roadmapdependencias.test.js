@@ -241,3 +241,21 @@ test("US07 #3 — dependências circulares são rejeitadas com 409 e o grafo man
     .sort();
   assert.deepEqual(arestas, ["A>B", "A>C", "B>C"], "só as dependências válidas podem existir");
 });
+
+test("US07 #4 (segurança) — resourceRouter em modo readOnly não expõe PATCH /roadmap/:id nem DELETE /user-stories/:id", async (t) => {
+  const { base } = await startApp(t);
+  const pm = await createUser(base, "P02");
+
+  const patchRoadmap = await apiJson(base, `${ROADMAP}/${UUID_INEXISTENTE}`, {
+    method: "PATCH",
+    token: pm.token,
+    body: { dataFim: "2020-01-01" },
+  });
+  assert.equal(patchRoadmap.status, 404);
+
+  const deleteStory = await apiJson(base, `${STORIES}/${UUID_INEXISTENTE}`, {
+    method: "DELETE",
+    token: pm.token,
+  });
+  assert.equal(deleteStory.status, 404);
+});

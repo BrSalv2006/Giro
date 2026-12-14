@@ -131,13 +131,13 @@ export function authService(repo, env, supabase) {
     },
 
     async resetPassword({ accessToken, refreshToken, password }) {
-      const { error: sessionError } = await supabase.auth.setSession({
-        access_token: accessToken,
-        refresh_token: refreshToken,
-      });
-      if (sessionError)
+      let client;
+      try {
+        client = await createUserClient(accessToken, refreshToken);
+      } catch {
         throw Object.assign(new Error("Link de recuperação inválido ou expirado"), { status: 401 });
-      const { error } = await supabase.auth.updateUser({ password });
+      }
+      const { error } = await client.auth.updateUser({ password });
       if (error) throw Object.assign(new Error(error.message), { status: 400 });
       return { ok: true };
     },

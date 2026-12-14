@@ -67,7 +67,7 @@ function buildTimelineBuckets(minMs, maxMs, scale) {
   return buckets;
 }
 
-function computeBarPlacement(startValue, endValue, minMs, spanMs) {
+function computeBarPlacement({ startValue, endValue, minMs, spanMs }) {
   const startMs = startValue ? new Date(startValue).getTime() : NaN;
   const endMs = endValue ? new Date(endValue).getTime() : NaN;
   if (Number.isNaN(startMs) || Number.isNaN(endMs) || spanMs <= 0) {
@@ -359,12 +359,12 @@ export function ProductRoadmapPage() {
             </div>
           ) : (
             sprints.map((sp) => {
-              const { leftPct, widthPct } = computeBarPlacement(
-                sp.dataInicio,
-                sp.dataFim,
+              const { leftPct, widthPct } = computeBarPlacement({
+                startValue: sp.dataInicio,
+                endValue: sp.dataFim,
                 minMs,
                 spanMs,
-              );
+              });
               const startLabel = sp.dataInicio
                 ? new Date(sp.dataInicio).toLocaleDateString("pt-PT", {
                     day: "2-digit",
@@ -446,12 +446,12 @@ export function ProductRoadmapPage() {
             </div>
           ) : (
             filteredEpics.map((epic) => {
-              const { leftPct, widthPct } = computeBarPlacement(
-                epic.dataInicio,
-                epic.dataFim,
+              const { leftPct, widthPct } = computeBarPlacement({
+                startValue: epic.dataInicio,
+                endValue: epic.dataFim,
                 minMs,
                 spanMs,
-              );
+              });
               return (
                 <div
                   key={epic.id}

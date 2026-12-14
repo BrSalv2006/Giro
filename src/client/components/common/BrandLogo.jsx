@@ -4,9 +4,7 @@ import logoBackground from "../../assets/brand/LogoBackground.svg";
 
 const WORDMARK_ASPECT_RATIO = 387.577 / 206.608;
 
-/**
- * GIRO Brand Mark (Icon / Emblem)
- */
+// Emblema SVG da marca GIRO
 function GiroMark({ size = 32, className, withBackground = false, ...props }) {
   return (
     <img
@@ -21,11 +19,7 @@ function GiroMark({ size = 32, className, withBackground = false, ...props }) {
   );
 }
 
-/**
- * GIRO Inline SVG Wordmark
- * Renders with currentColor so it adapts seamlessly between Light and Dark themes
- * and keeps exact viewBox dimensions so header siblings never overlap.
- */
+// Logótipo SVG inline adaptável a tema claro/escuro
 function GiroWordmark({ height }) {
   const width = Math.round(height * WORDMARK_ASPECT_RATIO);
   return (

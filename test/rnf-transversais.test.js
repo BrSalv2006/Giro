@@ -9,7 +9,7 @@ const USERS = "/api/v1/users";
 const agora = () => Math.floor(Date.now() / 1000);
 const base64url = (objeto) => Buffer.from(JSON.stringify(objeto)).toString("base64url");
 
-/** Assina um token com o segredo de teste, no formato que o backend espera. */
+// Assina um token com o segredo de teste, no formato que o backend espera.
 const assinar = (utilizador, extra = {}, segredo) =>
   signTestToken(
     { sub: utilizador.id, papel: utilizador.papel, email: utilizador.email, ...extra },

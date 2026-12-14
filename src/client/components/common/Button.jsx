@@ -2,9 +2,7 @@ import React from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "../../utils/cn.js";
 
-/**
- * Variantes de estilo para o botão baseados nos design tokens do Figma GIRO.
- */
+// Variantes de estilo baseadas nos tokens do Figma GIRO
 const variantStyles = {
   primary:
     "bg-brand-action hover:bg-brand-hover active:bg-brand-pressed text-white shadow-xs focus-visible:ring-border-focusRing",
@@ -14,17 +12,7 @@ const variantStyles = {
     "bg-transparent text-fg-primary hover:bg-bg-disabled active:bg-bg-disabled-emphasis focus-visible:ring-border-focusRing",
 };
 
-/**
- * Componente de Botão reutilizável do GIRO.
- *
- * @param {'primary' | 'secondary' | 'tertiary'} [variant='primary'] - Estilo visual do botão
- * @param {boolean} [loading=false] - Indica estado de carregamento com spinner
- * @param {boolean} [disabled=false] - Desativa o botão
- * @param {React.ReactNode} [icon] - Ícone (Lucide icon ou elemento JSX)
- * @param {'left' | 'right'} [iconPosition='left'] - Posição do ícone
- * @param {React.ReactNode} [children] - Conteúdo textual do botão
- * @param {string} [className] - Classes Tailwind adicionais
- */
+// Botão reutilizável com variantes primary, secondary e tertiary
 export const Button = React.forwardRef(function Button(
   {
     variant = "primary",

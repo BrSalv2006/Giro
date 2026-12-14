@@ -31,9 +31,6 @@ const ROLE_OPTIONS = [
   { code: ROLE_CODES.ADMIN, label: "Administrador do Sistema" },
 ];
 
-/**
- * TeamSettingsPage Component
- */
 export function TeamSettingsPage() {
   const navigate = useNavigate();
   const { currentUser, role, roleLabel } = useAuth();
@@ -159,7 +156,6 @@ export function TeamSettingsPage() {
 
   return (
     <div className="w-full space-y-6 select-none">
-      {/* 1. Cabeçalho Estrutural */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
           <div className="flex items-center gap-2 text-xs text-fg-secondary mb-1">
@@ -203,7 +199,6 @@ export function TeamSettingsPage() {
         </div>
       )}
 
-      {/* 2. Banner de Resumo de Acesso */}
       <div className="p-5 rounded-2xl bg-bg-surface border border-border-subtle shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-4">
           <Avatar
@@ -238,7 +233,6 @@ export function TeamSettingsPage() {
         </div>
       </div>
 
-      {/* 3. Disposição Principal */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Barra Lateral do Menu de Definições */}
         <aside className="lg:col-span-4 xl:col-span-3 space-y-5">
@@ -322,7 +316,7 @@ export function TeamSettingsPage() {
 
         {/* Painel Central das Definições */}
         <main className="lg:col-span-8 xl:col-span-9 space-y-6">
-          {/* TAB 1: GERAL */}
+          {/* SEPARADOR 1: GERAL */}
           {activeTab === "geral" && (
             <div className="space-y-6">
               <section className="p-6 rounded-2xl bg-bg-surface border border-border-subtle shadow-xs space-y-5">
@@ -662,7 +656,7 @@ export function TeamSettingsPage() {
             </section>
           )}
 
-          {/* TAB 4: LOGS DE AUDITORIA */}
+          {/* SEPARADOR 4: LOGS DE AUDITORIA */}
           {activeTab === "auditoria" && (
             <section className="p-6 rounded-2xl bg-bg-surface border border-border-subtle shadow-xs space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-4">

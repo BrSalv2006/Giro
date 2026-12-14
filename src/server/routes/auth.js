@@ -41,6 +41,11 @@ const profileSchema = z
   })
   .strict();
 
+const passkeyVerifyBase = {
+  challengeId: z.string().min(1),
+  credential: z.record(z.string(), z.unknown()),
+};
+
 export function authRoutes(service, auth, env) {
   const router = Router();
 
@@ -235,8 +240,7 @@ export function authRoutes(service, auth, env) {
     try {
       const input = z
         .object({
-          challengeId: z.string().min(1),
-          credential: z.record(z.string(), z.unknown()),
+          ...passkeyVerifyBase,
           friendlyName: z.string().trim().min(1).max(120).optional(),
         })
         .parse(req.body);
@@ -276,12 +280,7 @@ export function authRoutes(service, auth, env) {
 
   router.post("/passkeys/login/verify", async (req, res, next) => {
     try {
-      const input = z
-        .object({
-          challengeId: z.string().min(1),
-          credential: z.record(z.string(), z.unknown()),
-        })
-        .parse(req.body);
+      const input = z.object(passkeyVerifyBase).parse(req.body);
       const result = await service.verifyPasskeyLogin(input);
       return respondWithSession(res, 200, result);
     } catch (e) {

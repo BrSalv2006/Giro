@@ -1,30 +1,14 @@
 import { useState, useRef, useEffect, useId } from "react";
-import { ChevronDown, Check, X, Search, AlertCircle } from "lucide-react";
+import { ChevronDown, Check, X, Search } from "lucide-react";
+import { FieldFeedback } from "./TextField.jsx";
 import { cn } from "../../utils/cn.js";
 
-/**
- * Componente Select reutilizável do GIRO com suporte a seleção única,
- * pesquisa e múltipla seleção com tags removíveis.
- *
- * @param {React.ReactNode} [label] - Etiqueta do campo
- * @param {Array<{value: string|number, label: string, disabled?: boolean}>|Array<string>} options - Lista de opções
- * @param {any} [value] - Valor selecionado (único ou array no modo multiple)
- * @param {any} [defaultValue] - Valor padrão não controlado
- * @param {(value: any) => void} [onChange] - Callback disparado na mudança
- * @param {string} [placeholder='Selecione...'] - Texto do placeholder
- * @param {string} [searchPlaceholder='Pesquisar...'] - Placeholder da barra de busca
- * @param {boolean} [searchable=false] - Habilita campo de busca no dropdown
- * @param {boolean} [multiple=false] - Habilita seleção múltipla com tags
- * @param {string | boolean} [error] - Mensagem de erro ou booleano indicando erro
- * @param {React.ReactNode} [helperText] - Texto auxiliar abaixo do campo
- * @param {boolean} [disabled=false] - Desativa o select
- * @param {boolean} [required=false] - Indica campo obrigatório
- * @param {string} [className] - Classes Tailwind para o container do gatilho
- * @param {string} [containerClassName] - Classes Tailwind para o container exterior
- */
+// Select reutilizável com pesquisa e seleção múltipla
+const EMPTY_OPTIONS = [];
+
 export function Select({
   label,
-  options = [],
+  options = EMPTY_OPTIONS,
   value: valueProp,
   defaultValue,
   onChange,
@@ -320,21 +304,12 @@ export function Select({
         </div>
       )}
 
-      {/* Mensagem de Erro ou Texto Auxiliar */}
-      {errorMessage ? (
-        <div
-          id={errorId}
-          role="alert"
-          className="flex items-center gap-1.5 mt-1.5 text-xs text-feedback-errorFg font-normal"
-        >
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <span>{errorMessage}</span>
-        </div>
-      ) : helperText ? (
-        <div id={helperId} className="mt-1.5 text-xs text-fg-secondary font-normal">
-          {helperText}
-        </div>
-      ) : null}
+      <FieldFeedback
+        errorMessage={errorMessage}
+        errorId={errorId}
+        helperText={helperText}
+        helperId={helperId}
+      />
     </div>
   );
 }

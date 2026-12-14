@@ -2,19 +2,30 @@ import React, { useId, useState } from "react";
 import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { cn } from "../../utils/cn.js";
 
-/**
- * Campo de texto reutilizável do GIRO com suporte a estados de erro, foco, ícones e desativado.
- *
- * @param {React.ReactNode} [label] - Etiqueta do campo
- * @param {string | boolean} [error] - Mensagem de erro ou booleano indicando erro
- * @param {React.ReactNode} [helperText] - Texto auxiliar exibido quando não há erro
- * @param {React.ReactNode} [icon] - Ícone (Lucide icon ou componente)
- * @param {'left' | 'right'} [iconPosition='left'] - Posição do ícone
- * @param {boolean} [disabled=false] - Desativa o campo
- * @param {boolean} [required=false] - Indica campo obrigatório
- * @param {string} [className] - Classes Tailwind para o input
- * @param {string} [containerClassName] - Classes Tailwind para o container exterior
- */
+// Campo de texto reutilizável com suporte a erro, ícones e password
+export function FieldFeedback({ errorMessage, errorId, helperText, helperId }) {
+  if (errorMessage) {
+    return (
+      <div
+        id={errorId}
+        role="alert"
+        className="flex items-center gap-1.5 mt-1.5 text-xs text-feedback-errorFg font-normal"
+      >
+        <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span>{errorMessage}</span>
+      </div>
+    );
+  }
+  if (helperText) {
+    return (
+      <div id={helperId} className="mt-1.5 text-xs text-fg-secondary font-normal">
+        {helperText}
+      </div>
+    );
+  }
+  return null;
+}
+
 export const TextField = React.forwardRef(function TextField(
   {
     label,
@@ -137,21 +148,12 @@ export const TextField = React.forwardRef(function TextField(
         {iconPosition === "right" && renderIcon()}
       </div>
 
-      {/* Mensagem de Erro ou Texto Auxiliar */}
-      {errorMessage ? (
-        <div
-          id={errorId}
-          role="alert"
-          className="flex items-center gap-1.5 mt-1.5 text-xs text-feedback-errorFg font-normal"
-        >
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <span>{errorMessage}</span>
-        </div>
-      ) : helperText ? (
-        <div id={helperId} className="mt-1.5 text-xs text-fg-secondary font-normal">
-          {helperText}
-        </div>
-      ) : null}
+      <FieldFeedback
+        errorMessage={errorMessage}
+        errorId={errorId}
+        helperText={helperText}
+        helperId={helperId}
+      />
     </div>
   );
 });

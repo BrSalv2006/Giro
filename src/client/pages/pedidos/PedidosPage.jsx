@@ -7,22 +7,14 @@ import {
   StatusBadge,
   Avatar,
   VoteCounter,
-  PlusIcon,
   SearchIcon,
   SparklesIcon,
 } from "../../components/common";
 import { Layers, Tag, ExternalLink, MessageSquare, Send, Trash2 } from "lucide-react";
 import { useAuth, getRoleLabel } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
-import { useModal } from "../../context/ModalContext.jsx";
-
-function useSafeModal() {
-  try {
-    return useModal() || {};
-  } catch {
-    return {};
-  }
-}
+import { useOptionalModal } from "../../context/ModalContext.jsx";
+import { NewPedidoHeader } from "../../components/layout/PagePrimitives.jsx";
 
 const CATEGORY_MAP = {
   BUG: { label: "Bug", badgeClass: "bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]" },
@@ -43,15 +35,12 @@ const STATUS_SELECT_OPTIONS = [
   { value: "rejected", label: "Rejeitado" },
 ];
 
-/**
- * PedidosPage Component
- * Conforme Figma frame 325:1443 ("Pedidos de funcionalidades", 1600x1200)
- */
+// Página de pedidos de funcionalidades (Figma frame 325:1443)
 export function PedidosPage() {
   const [searchParams] = useSearchParams();
   const authContext = useAuth();
   const dataContext = useData();
-  const modalContext = useSafeModal();
+  const modalContext = useOptionalModal();
 
   const currentUser = authContext.currentUser;
   const permissions = authContext.permissions || {};
@@ -159,7 +148,7 @@ export function PedidosPage() {
         }
         return true;
       })
-      .sort((a, b) => {
+      .toSorted((a, b) => {
         if (sortBy === "votes") {
           return (b.voteCount || 0) - (a.voteCount || 0);
         }
@@ -184,27 +173,11 @@ export function PedidosPage() {
 
   return (
     <div className="min-h-full bg-bg-page p-6 lg:p-8 space-y-6">
-      {/* 1. Cabeçalho / Introdução da Página (Figma 325:1443) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
-        <div>
-          <h1 className="text-2xl lg:text-3xl font-bold text-fg-primary tracking-tight">Pedidos</h1>
-          <p className="text-sm text-fg-secondary mt-1 max-w-2xl">
-            Explore pedidos, consulte o histórico e descubra ideias antes de criar um novo pedido.
-          </p>
-        </div>
-
-        <Button
-          variant="primary"
-          icon={<PlusIcon size={16} />}
-          onClick={() => {
-            if (modalContext.openNewFeatureModal) {
-              modalContext.openNewFeatureModal();
-            }
-          }}
-        >
-          Novo pedido
-        </Button>
-      </div>
+      <NewPedidoHeader
+        title="Pedidos"
+        description="Explore pedidos, consulte o histórico e descubra ideias antes de criar um novo pedido."
+        onNewPedido={() => modalContext.openNewFeatureModal?.()}
+      />
 
       {/* Alertas de Feedback */}
       {voteFeedback && (
@@ -239,7 +212,6 @@ export function PedidosPage() {
         </div>
       )}
 
-      {/* 2. Barra de Filtros e Categorias (Figma 325:1443) */}
       <div className="space-y-4">
         {/* Pills de Categoria */}
         <div className="flex flex-wrap items-center gap-2">
@@ -325,7 +297,6 @@ export function PedidosPage() {
         </div>
       </div>
 
-      {/* 3. Lista de Pedidos de Funcionalidades */}
       <div className="space-y-3">
         <div className="flex items-center justify-between text-xs text-fg-secondary px-1">
           <span>
@@ -376,7 +347,7 @@ export function PedidosPage() {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   {/* Lado Esquerdo: VoteCounter + Informação Principal */}
                   <div className="flex items-start gap-4 flex-1">
-                    {/* VoteCounter RNF-SEG-03 */}
+                    {/* Contador de votos RNF-SEG-03 */}
                     <div className="shrink-0 pt-0.5">
                       <VoteCounter
                         votes={pedido.voteCount || 0}
@@ -397,7 +368,7 @@ export function PedidosPage() {
                         >
                           {catInfo.label}
                         </span>
-                        {/* Lifecycle StatusBadge */}
+                        {/* Distintivo de estado do ciclo de vida */}
                         <StatusBadge status={pedido.status} />
 
                         {/* User Story ligada se existir */}

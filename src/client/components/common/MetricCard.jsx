@@ -1,9 +1,7 @@
 import { cn } from "../../utils/cn.js";
 import { Icon } from "./Icons.jsx";
 
-/**
- * Trend styling configuration
- */
+// Estilos para indicadores de tendência
 const TREND_CONFIGS = {
   positive: {
     container: "bg-[#DCFCE7] text-[#166534] border-[#BBF7D0]",
@@ -49,18 +47,7 @@ const TREND_CONFIGS = {
   },
 };
 
-/**
- * MetricCard Component
- *
- * @param {string} title - Label of the metric
- * @param {string|number} value - Primary numeric / formatted value
- * @param {string} [change] - Trend percentage or diff (e.g. "+12.5%", "-3%")
- * @param {'positive'|'neutral'|'negative'} [trend] - Direction of trend
- * @param {'standard'|'compact'} [size='standard'] - Display density
- * @param {React.ReactNode|string} [icon] - Leading icon element or icon name
- * @param {string} [subtitle] - Secondary helper caption
- * @param {string} [className] - Additional CSS classes
- */
+// Cartão de métrica com tendência e estado opcional
 export function MetricCard({
   title,
   value,
@@ -72,7 +59,7 @@ export function MetricCard({
   className,
   ...props
 }) {
-  // Infer trend from change string if not explicitly supplied
+  // Infere a tendência a partir da variação se não for indicada
   const resolvedTrend =
     trend ||
     (change?.toString().startsWith("+")
@@ -111,7 +98,7 @@ export function MetricCard({
       )}
       {...props}
     >
-      {/* Header: Title and optional Icon */}
+      {/* Cabeçalho: título e ícone opcional */}
       <div className="flex items-center justify-between gap-3">
         <span
           className={cn(
@@ -125,7 +112,7 @@ export function MetricCard({
         {renderIcon()}
       </div>
 
-      {/* Main Metric Value and Change Pill */}
+      {/* Valor principal da métrica e indicador de variação */}
       <div className="flex items-baseline justify-between gap-3 flex-wrap">
         <span
           className={cn(
@@ -151,7 +138,7 @@ export function MetricCard({
         )}
       </div>
 
-      {/* Optional Subtitle */}
+      {/* Subtítulo opcional */}
       {subtitle && (
         <p
           className={cn(

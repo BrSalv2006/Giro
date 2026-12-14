@@ -43,11 +43,13 @@ function countWeekdays(startStr, endStr) {
   }
   const totalDays = Math.round((end.getTime() - start.getTime()) / 86400000);
   let workDays = 0;
-  const cur = new Date(start);
-  while (cur < end) {
+  for (
+    let cur = new Date(start);
+    cur < end;
+    cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 1)
+  ) {
     const day = cur.getDay();
     if (day !== 0 && day !== 6) workDays += 1;
-    cur.setDate(cur.getDate() + 1);
   }
   return { totalDays, workDays };
 }
@@ -65,7 +67,7 @@ function SprintModalInner({ editingSprint, onClose }) {
   const defaultStart = useMemo(() => {
     if (editingSprint?.dataInicio) return toDateInputValue(editingSprint.dataInicio);
     if (sprints.length > 0) {
-      const sorted = [...sprints].sort((a, b) => new Date(b.dataFim) - new Date(a.dataFim));
+      const sorted = sprints.toSorted((a, b) => new Date(b.dataFim) - new Date(a.dataFim));
       const latestEnd = sorted[0]?.dataFim;
       if (latestEnd) return addDaysToInput(toDateInputValue(latestEnd), 1);
     }
@@ -197,7 +199,7 @@ function SprintModalInner({ editingSprint, onClose }) {
         className="w-full max-w-[580px] bg-bg-surface rounded-2xl border border-border-subtle shadow-xl overflow-hidden flex flex-col max-h-[92vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Cabeçalho */}
         <div className="px-6 py-5 border-b border-border-subtle flex items-center justify-between bg-bg-surface select-none">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-brand-selection text-brand-action flex items-center justify-center">
@@ -226,7 +228,7 @@ function SprintModalInner({ editingSprint, onClose }) {
           </button>
         </div>
 
-        {/* Form Body */}
+        {/* Corpo do formulário */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
           {error && (
             <div
@@ -413,7 +415,7 @@ function SprintModalInner({ editingSprint, onClose }) {
           )}
         </form>
 
-        {/* Footer */}
+        {/* Rodapé */}
         <div className="px-6 py-4 border-t border-border-subtle bg-bg-page flex items-center justify-end gap-3 select-none">
           <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
             Cancelar

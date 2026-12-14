@@ -3,24 +3,16 @@ import { ShieldAlert, LogIn, ArrowLeft } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { Button } from "../common/Button.jsx";
 
-/**
- * ProtectedRoute Component
- * Validates active session and role-based permissions (RBAC).
- * Handles:
- * 1. Unauthenticated sessions / Inactivity expiration (RNF-SEG-01)
- * 2. Unauthorized role access (403 Forbidden with Giro design system)
- *
- * @param {Array<string>} [allowedRoles] - List of authorized roles (e.g. ['ADMIN', 'PRODUCT_OWNER'])
- * @param {React.ReactNode} [children] - Optional child elements (or renders <Outlet />)
- */
-export function ProtectedRoute({ allowedRoles = [], children }) {
+const EMPTY_ROLES = [];
+
+// Guarda de rota com validação de sessão e RBAC (RNF-SEG-01)
+export function ProtectedRoute({ allowedRoles = EMPTY_ROLES, children }) {
   const { isAuthenticated, isAuthLoading, role, roleLabel, isLoggedOutDueToInactivity, logout } =
     useAuth();
   const navigate = useNavigate();
 
   if (isAuthLoading) return null;
 
-  // 1. Caso de Sessão Expirada por Inatividade (RNF-SEG-01) ou Não Autenticado
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-bg-page flex items-center justify-center p-6 select-none">
@@ -57,7 +49,6 @@ export function ProtectedRoute({ allowedRoles = [], children }) {
     );
   }
 
-  // 2. Verificação de Papel / RBAC (403 Forbidden)
   const hasRequiredRole = allowedRoles.length === 0 || allowedRoles.includes(role);
 
   if (!hasRequiredRole) {
@@ -119,7 +110,6 @@ export function ProtectedRoute({ allowedRoles = [], children }) {
     );
   }
 
-  // 3. Autorizado: Renders children or Router Outlet
   return children ? children : <Outlet />;
 }
 

@@ -93,12 +93,11 @@ export function pedidosService(repo, aiAdapter) {
           return { pedido, similarity, isSubstring };
         })
         .filter(({ similarity, isSubstring }) => similarity > 0.15 || isSubstring)
-        .sort((a, b) => b.similarity - a.similarity)
+        .toSorted((a, b) => b.similarity - a.similarity)
         .slice(0, 10)
-        .map(({ pedido, similarity }) => ({
-          ...pedido,
-          similarity: Number(similarity.toFixed(3)),
-        }));
+        .map(({ pedido, similarity }) =>
+          Object.assign({}, pedido, { similarity: Number(similarity.toFixed(3)) }),
+        );
 
       return { matches, query };
     },

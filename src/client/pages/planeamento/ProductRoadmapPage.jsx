@@ -1,17 +1,10 @@
 import { useState, useMemo } from "react";
 import { Button, Select, StatusBadge, Avatar, PlusIcon } from "../../components/common";
-import { Download, CheckCircle2, Milestone, Calendar } from "lucide-react";
+import { Download, CheckCircle2, Milestone } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { useModal } from "../../context/ModalContext.jsx";
+import { useOptionalModal } from "../../context/ModalContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
-
-function useSafeModal() {
-  try {
-    return useModal() || {};
-  } catch {
-    return {};
-  }
-}
+import { CreateSprintAction, NoticeBanner } from "../../components/layout/PagePrimitives.jsx";
 
 const ROADMAP_STATUS_MAP = {
   BACKLOG: "pending",
@@ -28,26 +21,29 @@ function buildTimelineBuckets(minMs, maxMs, scale) {
   const end = new Date(maxMs);
 
   if (scale === "Semanas") {
-    const cur = new Date(start);
-    cur.setHours(0, 0, 0, 0);
     let weekIndex = 1;
-    while (cur <= end && buckets.length < 12) {
+    for (
+      let cur = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+      cur <= end && buckets.length < 12;
+      cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 7)
+    ) {
       const label = cur.toLocaleDateString("pt-PT", { day: "2-digit", month: "short" });
       buckets.push({ key: `w-${weekIndex}`, label: `Sem ${weekIndex} · ${label}` });
-      cur.setDate(cur.getDate() + 7);
       weekIndex += 1;
     }
     return buckets;
   }
 
   if (scale === "Meses") {
-    const cur = new Date(start.getFullYear(), start.getMonth(), 1);
-    while (cur <= end && buckets.length < 12) {
+    for (
+      let cur = new Date(start.getFullYear(), start.getMonth(), 1);
+      cur <= end && buckets.length < 12;
+      cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1)
+    ) {
       buckets.push({
         key: `${cur.getFullYear()}-${cur.getMonth()}`,
         label: cur.toLocaleDateString("pt-PT", { month: "short", year: "numeric" }),
       });
-      cur.setMonth(cur.getMonth() + 1);
     }
     return buckets;
   }
@@ -83,12 +79,9 @@ function computeBarPlacement(startValue, endValue, minMs, spanMs) {
   return { leftPct, widthPct };
 }
 
-/**
- * ProductRoadmapPage Component
- */
 export function ProductRoadmapPage() {
   const { permissions } = useAuth();
-  const modalContext = useSafeModal();
+  const modalContext = useOptionalModal();
   const dataContext = useData();
 
   const canManageLifecycle = Boolean(permissions?.canManageSprintLifecycle);
@@ -214,7 +207,6 @@ export function ProductRoadmapPage() {
 
   return (
     <div className="min-h-full bg-bg-page p-6 lg:p-8 space-y-6">
-      {/* 1. Cabeçalho */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
           <h1 className="text-2xl lg:text-3xl font-bold text-fg-primary tracking-tight">Roadmap</h1>
@@ -233,15 +225,10 @@ export function ProductRoadmapPage() {
             Exportar PDF
           </Button>
 
-          {canManageLifecycle && (
-            <Button
-              variant="secondary"
-              icon={<Calendar className="w-4 h-4" />}
-              onClick={() => modalContext.openSprintModal?.(null)}
-            >
-              Criar sprint
-            </Button>
-          )}
+          <CreateSprintAction
+            canManage={canManageLifecycle}
+            onOpen={() => modalContext.openSprintModal?.(null)}
+          />
 
           <Button
             variant="primary"
@@ -253,19 +240,8 @@ export function ProductRoadmapPage() {
         </div>
       </div>
 
-      {notice && (
-        <div className="p-3 bg-[#DCFCE7] dark:bg-[#123823] border border-[#22C55E]/50 text-[#166534] dark:text-[#86EFAC] rounded-lg text-xs font-semibold flex items-center justify-between">
-          <span>{notice}</span>
-          <button
-            onClick={() => setNotice("")}
-            className="underline hover:font-bold cursor-pointer"
-          >
-            Dispensar
-          </button>
-        </div>
-      )}
+      <NoticeBanner message={notice} onDismiss={() => setNotice("")} />
 
-      {/* 2. Controlos */}
       <div className="bg-bg-surface border border-border-subtle rounded-xl p-4 shadow-xs">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
@@ -310,7 +286,6 @@ export function ProductRoadmapPage() {
         </div>
       </div>
 
-      {/* 3. Marcos Críticos */}
       {milestones.length > 0 && (
         <div className="bg-bg-surface border border-border-subtle rounded-xl p-4 shadow-xs">
           <div className="flex items-center gap-2 mb-3">
@@ -350,7 +325,6 @@ export function ProductRoadmapPage() {
         </div>
       )}
 
-      {/* 4. Visualização Gantt Dinâmica: Sprints + Épicos */}
       <div className="bg-bg-surface border border-border-subtle rounded-xl shadow-xs overflow-hidden">
         <div className="grid grid-cols-12 bg-bg-page/80 border-b border-border-subtle text-xs font-semibold text-fg-secondary">
           <div className="col-span-4 p-3 text-fg-primary border-r border-border-subtle">

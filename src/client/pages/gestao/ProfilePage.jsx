@@ -35,7 +35,7 @@ export function ProfilePage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // MFA (TOTP) state
+  // Estado MFA (TOTP)
   const [mfaFactors, setMfaFactors] = useState([]);
   const [mfaLoading, setMfaLoading] = useState(false);
   const [enrollData, setEnrollData] = useState(null);
@@ -43,7 +43,7 @@ export function ProfilePage() {
   const [securityError, setSecurityError] = useState("");
   const [securitySuccess, setSecuritySuccess] = useState("");
 
-  // Passkeys state
+  // Estado das passkeys
   const [passkeys, setPasskeys] = useState([]);
   const [passkeyName, setPasskeyName] = useState("");
   const [passkeyLoading, setPasskeyLoading] = useState(false);
@@ -57,7 +57,7 @@ export function ProfilePage() {
       if (mfaRes.status === "fulfilled") setMfaFactors(mfaRes.value?.factors || []);
       if (pkRes.status === "fulfilled") setPasskeys(pkRes.value?.passkeys || []);
     } catch {
-      // Ignore security fetch errors when features are disabled
+      // Ignora erros de segurança quando MFA/Passkeys estão desativados
     }
   }, []);
 

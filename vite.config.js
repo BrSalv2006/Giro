@@ -16,6 +16,16 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       devtools: {},
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "react-vendor",
+              test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)/,
+            },
+          ],
+        },
+      },
     },
   },
 });

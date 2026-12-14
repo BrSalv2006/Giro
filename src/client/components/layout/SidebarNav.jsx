@@ -15,9 +15,7 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
 import { cn } from "../../utils/cn.js";
 
-/**
- * Estrutura de Navegação do GIRO com títulos exatos do Figma frame 325:1118
- */
+// Estrutura de navegação lateral conforme Figma (frame 325:1118)
 const NAV_SECTIONS = [
   {
     title: "INÍCIO",
@@ -47,12 +45,7 @@ const NAV_SECTIONS = [
   },
 ];
 
-/**
- * SidebarNav Component
- * Width 224px, matching Figma frame 325:1118.
- * Provides hierarchical navigation, active link highlights with Giro Brand selection tokens,
- * and a team summary footer.
- */
+// Barra lateral fixa de 224px com navegação hierárquica
 export function SidebarNav({ className }) {
   const { permissions } = useAuth();
   const { users = [], activeSprintLabel = "Sem sprint ativo", workspaceConfig } = useData();
@@ -69,7 +62,6 @@ export function SidebarNav({ className }) {
       )}
       aria-label="Navegação Principal"
     >
-      {/* 1. Lista de Secções e Ligações de Navegação */}
       <div className="flex-1 overflow-y-auto py-5 px-3 space-y-6">
         {NAV_SECTIONS.map((section) => (
           <div key={section.title} className="space-y-1">
@@ -140,7 +132,6 @@ export function SidebarNav({ className }) {
         ))}
       </div>
 
-      {/* 2. Team Summary Footer (Figma Frame 325:1118) */}
       <div className="p-3 border-t border-border-subtle bg-bg-surface">
         <div className="p-2.5 rounded-xl bg-bg-page border border-border-subtle/60 flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">

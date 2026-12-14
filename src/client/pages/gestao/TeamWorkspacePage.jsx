@@ -12,16 +12,10 @@ import {
   Clock,
 } from "lucide-react";
 import { Avatar, Button, StatusBadge } from "../../components/common";
+import { formatShortDate } from "../../components/common/SprintTimelineStrip.jsx";
 import { useAuth, ROLES, getRoleLabel } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
 import { cn } from "../../utils/cn.js";
-
-function formatShortDate(dateValue) {
-  if (!dateValue) return "—";
-  const date = new Date(dateValue);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("pt-PT", { day: "2-digit", month: "short" });
-}
 
 function formatMessageTime(dateValue) {
   if (!dateValue) return "Agora";
@@ -111,12 +105,11 @@ export function TeamWorkspacePage() {
     return baseList.map((member) => {
       const assignedStories = stories.filter((s) => s.assignee?.name === member.name);
       const assignedPoints = assignedStories.reduce((sum, s) => sum + (s.points || 0), 0);
-      return {
-        ...member,
+      return Object.assign({}, member, {
         label: getRoleLabel(member.role),
         assignedStories,
         assignedPoints,
-      };
+      });
     });
   }, [users, stories, currentUser]);
 
@@ -187,7 +180,6 @@ export function TeamWorkspacePage() {
 
   return (
     <div className="w-full space-y-6">
-      {/* 1. Cabeçalho Superior */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
           <div className="flex items-center gap-2 text-xs text-fg-secondary mb-1">
@@ -230,7 +222,6 @@ export function TeamWorkspacePage() {
         </div>
       </div>
 
-      {/* 2. Resumo do Sprint Ativo & Próximo Ritual Scrum */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Card: Contexto do Sprint */}
         <section className="lg:col-span-7 bg-bg-surface border border-border-subtle rounded-2xl p-5 shadow-xs space-y-4">
@@ -341,7 +332,6 @@ export function TeamWorkspacePage() {
         </section>
       </div>
 
-      {/* 3. Área Principal */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 space-y-6">
           <section className="bg-bg-surface border border-border-subtle rounded-2xl shadow-xs overflow-hidden">

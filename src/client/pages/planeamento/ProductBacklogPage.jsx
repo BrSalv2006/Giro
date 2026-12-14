@@ -5,29 +5,23 @@ import {
   Select,
   Avatar,
   SprintTimelineStrip,
-  PlusIcon,
   SearchIcon,
 } from "../../components/common";
-import { MoveUp, MoveDown, Calendar } from "lucide-react";
+import { MoveUp, MoveDown } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
-import { useModal } from "../../context/ModalContext.jsx";
+import { useOptionalModal } from "../../context/ModalContext.jsx";
+import {
+  CreateSprintAction,
+  CreateStoryAction,
+  NoticeBanner,
+  DataTableShell,
+} from "../../components/layout/PagePrimitives.jsx";
 
-function useSafeModal() {
-  try {
-    return useModal() || {};
-  } catch {
-    return {};
-  }
-}
-
-/**
- * ProductBacklogPage Component
- */
 export function ProductBacklogPage() {
   const { permissions } = useAuth();
   const dataContext = useData();
-  const modalContext = useSafeModal();
+  const modalContext = useOptionalModal();
 
   const canManageLifecycle = Boolean(permissions?.canManageSprintLifecycle);
   const activeSprint = dataContext.activeSprint || null;
@@ -39,23 +33,24 @@ export function ProductBacklogPage() {
   const [sortByEffort, setSortByEffort] = useState(false);
 
   const stories = useMemo(() => {
-    const base = (dataContext.stories || []).map((s) => ({
-      ...s,
-      code: s.id,
-      targetSprint:
-        s.target && s.target !== "Backlog do produto"
-          ? s.target
-          : activeSprintCode && s.sprint === activeSprintCode
-            ? activeSprintLabel
-            : "Backlog do produto",
-      epic: s.epic || "Backlog & Priorização",
-    }));
+    const base = (dataContext.stories || []).map((s) =>
+      Object.assign({}, s, {
+        code: s.id,
+        targetSprint:
+          s.target && s.target !== "Backlog do produto"
+            ? s.target
+            : activeSprintCode && s.sprint === activeSprintCode
+              ? activeSprintLabel
+              : "Backlog do produto",
+        epic: s.epic || "Backlog & Priorização",
+      }),
+    );
     if (sortByEffort) {
-      return [...base].sort((a, b) => (b.points || 0) - (a.points || 0));
+      return base.toSorted((a, b) => (b.points || 0) - (a.points || 0));
     }
     if (customOrderIds.length > 0) {
       const rank = new Map(customOrderIds.map((id, idx) => [id, idx]));
-      return [...base].sort((a, b) => {
+      return base.toSorted((a, b) => {
         const ra = rank.has(a.id) ? rank.get(a.id) : Number.MAX_SAFE_INTEGER;
         const rb = rank.has(b.id) ? rank.get(b.id) : Number.MAX_SAFE_INTEGER;
         return ra - rb;
@@ -156,7 +151,6 @@ export function ProductBacklogPage() {
 
   return (
     <div className="min-h-full bg-bg-page p-6 lg:p-8 space-y-6">
-      {/* 1. Cabeçalho */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
           <h1 className="text-2xl lg:text-3xl font-bold text-fg-primary tracking-tight">
@@ -169,38 +163,17 @@ export function ProductBacklogPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {canManageLifecycle && (
-            <Button
-              variant="secondary"
-              icon={<Calendar className="w-4 h-4" />}
-              onClick={() => modalContext.openSprintModal?.(null)}
-            >
-              Criar sprint
-            </Button>
-          )}
+          <CreateSprintAction
+            canManage={canManageLifecycle}
+            onOpen={() => modalContext.openSprintModal?.(null)}
+          />
 
-          <Button
-            variant="primary"
-            icon={<PlusIcon size={16} />}
-            onClick={() => modalContext.openCreateStoryModal?.()}
-          >
-            Criar user story
-          </Button>
+          <CreateStoryAction onOpen={() => modalContext.openCreateStoryModal?.()} />
         </div>
       </div>
 
       {/* Alerta de Feedback */}
-      {notice && (
-        <div className="p-3 bg-[#DCFCE7] dark:bg-[#123823] border border-[#22C55E]/50 text-[#166534] dark:text-[#86EFAC] rounded-lg text-xs font-semibold flex items-center justify-between">
-          <span>{notice}</span>
-          <button
-            onClick={() => setNotice("")}
-            className="underline hover:font-bold cursor-pointer"
-          >
-            Dispensar
-          </button>
-        </div>
-      )}
+      <NoticeBanner message={notice} onDismiss={() => setNotice("")} />
 
       {/* Timeline Compacta de Sprints */}
       <SprintTimelineStrip
@@ -221,7 +194,6 @@ export function ProductBacklogPage() {
         canManage={canManageLifecycle}
       />
 
-      {/* 2. Barra de Resumo e Filtros */}
       <div className="bg-bg-surface border border-border-subtle rounded-xl p-4 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-fg-primary">
@@ -286,144 +258,134 @@ export function ProductBacklogPage() {
         </div>
       </div>
 
-      {/* 3. Tabela de Product Backlog */}
-      <div className="bg-bg-surface border border-border-subtle rounded-xl shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="bg-bg-page/70 border-b border-border-subtle text-fg-secondary uppercase tracking-wider font-semibold">
-                <th className="py-3 px-3 w-12 text-center">Ordem</th>
-                <th className="py-3 px-3">User Story</th>
-                <th className="py-3 px-3">Área</th>
-                <th className="py-3 px-3">Prioridade</th>
-                <th className="py-3 px-3 text-center">Esforço (SP)</th>
-                <th className="py-3 px-3">Responsável</th>
-                <th className="py-3 px-3">Sprint Destino</th>
-                <th className="py-3 px-3 text-right">Atribuir Sprint</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border-subtle/60">
-              {filteredStories.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="py-8 text-center text-fg-secondary">
-                    Nenhuma User Story encontrada com os filtros aplicados.
+      <DataTableShell
+        columns={[
+          { label: "Ordem", className: "py-3 px-3 w-12 text-center" },
+          { label: "User Story" },
+          { label: "Área" },
+          { label: "Prioridade" },
+          { label: "Esforço (SP)", className: "py-3 px-3 text-center" },
+          { label: "Responsável" },
+          { label: "Sprint Destino" },
+          { label: "Atribuir Sprint", className: "py-3 px-3 text-right" },
+        ]}
+      >
+        <tbody className="divide-y divide-border-subtle/60">
+          {filteredStories.length === 0 ? (
+            <tr>
+              <td colSpan={8} className="py-8 text-center text-fg-secondary">
+                Nenhuma User Story encontrada com os filtros aplicados.
+              </td>
+            </tr>
+          ) : (
+            filteredStories.map((story, index) => {
+              const isActiveSprint = story.targetSprint === activeSprintLabel && activeSprint;
+              const currentSprintObj = sprints.find(
+                (sp) =>
+                  sp.idSprint === story.sprintId ||
+                  `Sprint ${sp.numeroSprint}` === story.targetSprint,
+              );
+
+              return (
+                <tr key={story.id} className="hover:bg-bg-page/50 transition-colors group">
+                  <td className="py-3 px-3 text-center">
+                    <div className="flex flex-col items-center justify-center gap-0.5 opacity-60 group-hover:opacity-100">
+                      <button
+                        type="button"
+                        disabled={index === 0}
+                        onClick={() => moveItem(index, "up")}
+                        className="p-0.5 hover:bg-border-subtle/50 rounded disabled:opacity-20 cursor-pointer"
+                        title="Subir prioridade"
+                      >
+                        <MoveUp className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={index === filteredStories.length - 1}
+                        onClick={() => moveItem(index, "down")}
+                        className="p-0.5 hover:bg-border-subtle/50 rounded disabled:opacity-20 cursor-pointer"
+                        title="Descer prioridade"
+                      >
+                        <MoveDown className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+
+                  <td className="py-3 px-3">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-bold text-brand-action bg-brand-selection px-1.5 py-0.5 rounded text-[11px]">
+                        {story.code}
+                      </span>
+                      <span className="font-semibold text-fg-primary max-w-md">{story.title}</span>
+                    </div>
+                  </td>
+
+                  <td className="py-3 px-3">
+                    <span className="text-[11px] text-fg-secondary font-medium">{story.epic}</span>
+                  </td>
+
+                  <td className="py-3 px-3">
+                    <span
+                      className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
+                        story.priority === "Alta"
+                          ? "bg-brand-selection text-brand-action border border-brand-primary/30"
+                          : story.priority === "Média"
+                            ? "bg-[#FEF3C7] dark:bg-[#453009] text-[#7A4D00] dark:text-[#FCD34D] border border-[#FDE68A] dark:border-[#F59E0B]/40"
+                            : "bg-[#EDE9FE] dark:bg-[#2E1F4D] text-[#5B21B6] dark:text-[#C4B5FD] border border-[#DDD6FE] dark:border-[#8B5CF6]/40"
+                      }`}
+                    >
+                      {story.priority}
+                    </span>
+                  </td>
+
+                  <td className="py-3 px-3 text-center">
+                    <span className="font-bold text-fg-primary bg-bg-page border border-border-subtle px-2 py-0.5 rounded text-xs">
+                      {story.points || 0} SP
+                    </span>
+                  </td>
+
+                  <td className="py-3 px-3">
+                    <div className="flex items-center gap-1.5">
+                      <Avatar
+                        name={story.assignee?.name || "Por atribuir"}
+                        initials={story.assignee?.initials}
+                        size={24}
+                      />
+                      <span className="font-medium text-fg-primary">
+                        {story.assignee?.name || "Por atribuir"}
+                      </span>
+                    </div>
+                  </td>
+
+                  <td className="py-3 px-3">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                        isActiveSprint
+                          ? "bg-brand-action text-white"
+                          : story.targetSprint !== "Backlog do produto"
+                            ? "bg-[#EDE9FE] dark:bg-[#2E1F4D] text-[#5B21B6] dark:text-[#C4B5FD]"
+                            : "bg-bg-page text-fg-secondary border border-border-subtle"
+                      }`}
+                    >
+                      {story.targetSprint}
+                    </span>
+                  </td>
+
+                  <td className="py-3 px-3 text-right">
+                    <div className="inline-block w-44 text-left">
+                      <Select
+                        options={assignTargetOptions}
+                        value={currentSprintObj?.idSprint || "BACKLOG"}
+                        onChange={(val) => handleAssignSprint(story.id, val)}
+                      />
+                    </div>
                   </td>
                 </tr>
-              ) : (
-                filteredStories.map((story, index) => {
-                  const isActiveSprint = story.targetSprint === activeSprintLabel && activeSprint;
-                  const currentSprintObj = sprints.find(
-                    (sp) =>
-                      sp.idSprint === story.sprintId ||
-                      `Sprint ${sp.numeroSprint}` === story.targetSprint,
-                  );
-
-                  return (
-                    <tr key={story.id} className="hover:bg-bg-page/50 transition-colors group">
-                      <td className="py-3 px-3 text-center">
-                        <div className="flex flex-col items-center justify-center gap-0.5 opacity-60 group-hover:opacity-100">
-                          <button
-                            type="button"
-                            disabled={index === 0}
-                            onClick={() => moveItem(index, "up")}
-                            className="p-0.5 hover:bg-border-subtle/50 rounded disabled:opacity-20 cursor-pointer"
-                            title="Subir prioridade"
-                          >
-                            <MoveUp className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={index === filteredStories.length - 1}
-                            onClick={() => moveItem(index, "down")}
-                            className="p-0.5 hover:bg-border-subtle/50 rounded disabled:opacity-20 cursor-pointer"
-                            title="Descer prioridade"
-                          >
-                            <MoveDown className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </td>
-
-                      <td className="py-3 px-3">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-brand-action bg-brand-selection px-1.5 py-0.5 rounded text-[11px]">
-                            {story.code}
-                          </span>
-                          <span className="font-semibold text-fg-primary max-w-md">
-                            {story.title}
-                          </span>
-                        </div>
-                      </td>
-
-                      <td className="py-3 px-3">
-                        <span className="text-[11px] text-fg-secondary font-medium">
-                          {story.epic}
-                        </span>
-                      </td>
-
-                      <td className="py-3 px-3">
-                        <span
-                          className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
-                            story.priority === "Alta"
-                              ? "bg-brand-selection text-brand-action border border-brand-primary/30"
-                              : story.priority === "Média"
-                                ? "bg-[#FEF3C7] dark:bg-[#453009] text-[#7A4D00] dark:text-[#FCD34D] border border-[#FDE68A] dark:border-[#F59E0B]/40"
-                                : "bg-[#EDE9FE] dark:bg-[#2E1F4D] text-[#5B21B6] dark:text-[#C4B5FD] border border-[#DDD6FE] dark:border-[#8B5CF6]/40"
-                          }`}
-                        >
-                          {story.priority}
-                        </span>
-                      </td>
-
-                      <td className="py-3 px-3 text-center">
-                        <span className="font-bold text-fg-primary bg-bg-page border border-border-subtle px-2 py-0.5 rounded text-xs">
-                          {story.points || 0} SP
-                        </span>
-                      </td>
-
-                      <td className="py-3 px-3">
-                        <div className="flex items-center gap-1.5">
-                          <Avatar
-                            name={story.assignee?.name || "Por atribuir"}
-                            initials={story.assignee?.initials}
-                            size={24}
-                          />
-                          <span className="font-medium text-fg-primary">
-                            {story.assignee?.name || "Por atribuir"}
-                          </span>
-                        </div>
-                      </td>
-
-                      <td className="py-3 px-3">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                            isActiveSprint
-                              ? "bg-brand-action text-white"
-                              : story.targetSprint !== "Backlog do produto"
-                                ? "bg-[#EDE9FE] dark:bg-[#2E1F4D] text-[#5B21B6] dark:text-[#C4B5FD]"
-                                : "bg-bg-page text-fg-secondary border border-border-subtle"
-                          }`}
-                        >
-                          {story.targetSprint}
-                        </span>
-                      </td>
-
-                      <td className="py-3 px-3 text-right">
-                        <div className="inline-block w-44 text-left">
-                          <Select
-                            options={assignTargetOptions}
-                            value={currentSprintObj?.idSprint || "BACKLOG"}
-                            onChange={(val) => handleAssignSprint(story.id, val)}
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+              );
+            })
+          )}
+        </tbody>
+      </DataTableShell>
     </div>
   );
 }

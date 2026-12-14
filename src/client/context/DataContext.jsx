@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useCallback, useMemo, useEffect } from "react";
 import { useAuth } from "./AuthContext.jsx";
 import { ROLES, getRoleCode, getRoleLabel } from "./authConstants.js";
@@ -52,7 +51,7 @@ export function DataProvider({ children }) {
       try {
         localStorage.setItem(WORKSPACE_CONFIG_KEY, JSON.stringify(next));
       } catch {
-        // ignore storage errors
+        // Ignora erros de armazenamento local
       }
       return next;
     });
@@ -100,7 +99,7 @@ export function DataProvider({ children }) {
       const normalizedUsers = apiUsers.map(normalizeUserRecord);
       const normalizedSprints = apiSprints
         .map(normalizeSprintRecord)
-        .sort((a, b) => a.numeroSprint - b.numeroSprint);
+        .toSorted((a, b) => a.numeroSprint - b.numeroSprint);
 
       setPedidos(apiPedidos.map(normalizePedidoRecord));
       setStories(
@@ -187,17 +186,16 @@ export function DataProvider({ children }) {
 
   useEffect(() => {
     queueMicrotask(() => reload());
-  }, [currentUser, isAuthenticated, reload]);
+  }, [reload]);
 
   const findSimilarPedidos = useCallback(async (query) => {
     const q = String(query || "").trim();
     if (q.length < 3) return [];
     const res = await apiRequest(`/pedidos/semelhantes?q=${encodeURIComponent(q)}`);
     const list = Array.isArray(res?.matches) ? res.matches : [];
-    return list.map((item) => ({
-      ...normalizePedidoRecord(item),
-      similarity: item.similarity ?? null,
-    }));
+    return list.map((item) =>
+      Object.assign({}, normalizePedidoRecord(item), { similarity: item.similarity ?? null }),
+    );
   }, []);
 
   const toggleVote = useCallback(
@@ -542,7 +540,7 @@ export function DataProvider({ children }) {
         try {
           sessionStorage.setItem(SESSION_MESSAGES_KEY, JSON.stringify(next));
         } catch {
-          // ignore storage errors
+          // Ignora erros de armazenamento local
         }
         return next;
       });
@@ -646,50 +644,113 @@ export function DataProvider({ children }) {
 
   const effectiveTraceability = traceability.length ? traceability : derivedTraceability;
 
-  const value = {
-    pedidos,
-    stories,
-    sprints,
-    activeSprint,
-    activeSprintLabel,
-    activeSprintCode,
-    activeSprintDateRange,
-    roadmap,
-    users,
-    logs: visibleLogs,
-    traceability: effectiveTraceability,
-    workspaceConfig,
-    updateWorkspaceConfig,
-    channels,
-    messages,
-    notifications,
-    loading,
-    error,
-    reload,
-    sprintStories,
-    backlogStories,
-    unreadNotificationsCount,
-    findSimilarPedidos,
-    toggleVote,
-    addPedido,
-    updatePedidoStatus,
-    deletePedido,
-    addComment,
-    requestAiPrioritization,
-    updateUserRoleOrStatus,
-    createSprint,
-    updateSprint,
-    activateSprint,
-    completeSprint,
-    deleteSprint,
-    addStory,
-    moveStory,
-    updateStory,
-    addMessage,
-    markNotificationAsRead,
-    markAllNotificationsAsRead,
-    setTraceability,
-  };
+  const sprintActions = useMemo(
+    () => ({
+      createSprint,
+      updateSprint,
+      activateSprint,
+      completeSprint,
+      deleteSprint,
+      addStory,
+      moveStory,
+      updateStory,
+    }),
+    [
+      createSprint,
+      updateSprint,
+      activateSprint,
+      completeSprint,
+      deleteSprint,
+      addStory,
+      moveStory,
+      updateStory,
+    ],
+  );
+
+  const pedidoAndNotificationActions = useMemo(
+    () => ({
+      reload,
+      findSimilarPedidos,
+      toggleVote,
+      addPedido,
+      updatePedidoStatus,
+      deletePedido,
+      addComment,
+      requestAiPrioritization,
+      updateUserRoleOrStatus,
+      addMessage,
+      markNotificationAsRead,
+      markAllNotificationsAsRead,
+      updateWorkspaceConfig,
+      setTraceability,
+    }),
+    [
+      reload,
+      findSimilarPedidos,
+      toggleVote,
+      addPedido,
+      updatePedidoStatus,
+      deletePedido,
+      addComment,
+      requestAiPrioritization,
+      updateUserRoleOrStatus,
+      addMessage,
+      markNotificationAsRead,
+      markAllNotificationsAsRead,
+      updateWorkspaceConfig,
+    ],
+  );
+
+  const value = useMemo(
+    () => ({
+      pedidos,
+      stories,
+      sprints,
+      activeSprint,
+      activeSprintLabel,
+      activeSprintCode,
+      activeSprintDateRange,
+      roadmap,
+      users,
+      logs: visibleLogs,
+      traceability: effectiveTraceability,
+      workspaceConfig,
+      channels,
+      messages,
+      notifications,
+      loading,
+      error,
+      sprintStories,
+      backlogStories,
+      unreadNotificationsCount,
+      ...sprintActions,
+      ...pedidoAndNotificationActions,
+    }),
+    [
+      pedidos,
+      stories,
+      sprints,
+      activeSprint,
+      activeSprintLabel,
+      activeSprintCode,
+      activeSprintDateRange,
+      roadmap,
+      users,
+      visibleLogs,
+      effectiveTraceability,
+      workspaceConfig,
+      channels,
+      messages,
+      notifications,
+      loading,
+      error,
+      sprintStories,
+      backlogStories,
+      unreadNotificationsCount,
+      sprintActions,
+      pedidoAndNotificationActions,
+    ],
+  );
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

@@ -8,24 +8,14 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { Button } from "../common/Button.jsx";
 import { Clock } from "lucide-react";
 
-/**
- * AppLayout Component
- * Main application shell assembling:
- * - GlobalHeader (76px height)
- * - SidebarNav (224px width)
- * - Scrollable Main viewport
- * - Global Modals (NewFeatureModal, CreateStoryModal)
- * - Inactivity Warning Modal (RNF-SEG-01)
- */
+// Estrutura principal da app (cabeçalho, barra lateral e área de conteúdo)
 export function AppLayout({ children }) {
   const { isWarningActive, remainingSeconds, resetInactivity, logout } = useAuth();
 
   return (
     <div className="h-dvh w-full bg-bg-page flex flex-col overflow-hidden font-sans text-fg-primary antialiased">
-      {/* 1. Cabeçalho Global (76px) */}
       <GlobalHeader />
 
-      {/* 2. Área Central: Barra Lateral (224px) + Conteúdo Principal */}
       <div className="flex flex-1 overflow-hidden min-h-0">
         <SidebarNav />
 
@@ -39,12 +29,10 @@ export function AppLayout({ children }) {
         </main>
       </div>
 
-      {/* 3. Janelas Modais Globais */}
       <NewFeatureModal />
       <CreateStoryModal />
       <SprintModal />
 
-      {/* 4. Alerta de Inatividade Iminente */}
       {isWarningActive && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"

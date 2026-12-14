@@ -17,11 +17,12 @@ const composeFullName = (metadata) =>
 
 export function authService(repo, env, supabase) {
   const createUserClient = async (accessToken, refreshToken) => {
-    const client = supabase._usersById
-      ? supabase
-      : createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
-          auth: { persistSession: false, autoRefreshToken: false },
-        });
+    const client =
+      supabase && Object.hasOwn(supabase, "_usersById")
+        ? supabase
+        : createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
+            auth: { persistSession: false, autoRefreshToken: false },
+          });
     const { error } = await client.auth.setSession({
       access_token: accessToken,
       refresh_token: refreshToken || accessToken,
@@ -52,6 +53,29 @@ export function authService(repo, env, supabase) {
       };
     }
     return user;
+  };
+
+  const buildSessionPayload = async (data, fallbackEmail) => {
+    const user = await ensureLocalUser({
+      id: data.user.id,
+      nome: composeFullName(data.user.user_metadata),
+      email: data.user.email ?? fallbackEmail,
+    });
+    if (user.ativo === false) throw Object.assign(new Error("Conta desativada"), { status: 403 });
+    const verifiedFactors = (data.user.factors || []).filter((f) => f.status === "verified");
+    return {
+      user: toSafeUser({ ...user, email: user.email || data.user.email || fallbackEmail }),
+      mfaRequired: verifiedFactors.length > 0,
+      factors: verifiedFactors.map((f) => ({
+        id: f.id,
+        friendlyName: f.friendly_name || "Autenticador",
+        factorType: f.factor_type,
+      })),
+      session: {
+        accessToken: data.session.access_token,
+        refreshToken: data.session.refresh_token,
+      },
+    };
   };
 
   return {
@@ -86,26 +110,7 @@ export function authService(repo, env, supabase) {
       if (error || !data.user || !data.session) {
         throw Object.assign(new Error("Credenciais inválidas"), { status: 401 });
       }
-      const user = await ensureLocalUser({
-        id: data.user.id,
-        nome: composeFullName(data.user.user_metadata),
-        email: data.user.email ?? email,
-      });
-      if (user.ativo === false) throw Object.assign(new Error("Conta desativada"), { status: 403 });
-      const verifiedFactors = (data.user.factors || []).filter((f) => f.status === "verified");
-      return {
-        user: toSafeUser({ ...user, email: user.email || data.user.email || email }),
-        mfaRequired: verifiedFactors.length > 0,
-        factors: verifiedFactors.map((f) => ({
-          id: f.id,
-          friendlyName: f.friendly_name || "Autenticador",
-          factorType: f.factor_type,
-        })),
-        session: {
-          accessToken: data.session.access_token,
-          refreshToken: data.session.refresh_token,
-        },
-      };
+      return buildSessionPayload(data, email);
     },
 
     async refresh(refreshToken) {
@@ -114,26 +119,7 @@ export function authService(repo, env, supabase) {
       if (error || !data.session || !data.user)
         throw Object.assign(new Error("Sessão expirada"), { status: 401 });
 
-      const user = await ensureLocalUser({
-        id: data.user.id,
-        nome: composeFullName(data.user.user_metadata),
-        email: data.user.email,
-      });
-      if (user.ativo === false) throw Object.assign(new Error("Conta desativada"), { status: 403 });
-      const verifiedFactors = (data.user.factors || []).filter((f) => f.status === "verified");
-      return {
-        user: toSafeUser({ ...user, email: user.email || data.user.email }),
-        mfaRequired: verifiedFactors.length > 0,
-        factors: verifiedFactors.map((f) => ({
-          id: f.id,
-          friendlyName: f.friendly_name || "Autenticador",
-          factorType: f.factor_type,
-        })),
-        session: {
-          accessToken: data.session.access_token,
-          refreshToken: data.session.refresh_token,
-        },
-      };
+      return buildSessionPayload(data);
     },
 
     async forgotPassword(email) {
@@ -322,19 +308,7 @@ export function authService(repo, env, supabase) {
           status: 401,
         });
       }
-      const user = await ensureLocalUser({
-        id: data.user.id,
-        nome: composeFullName(data.user.user_metadata),
-        email: data.user.email,
-      });
-      if (user.ativo === false) throw Object.assign(new Error("Conta desativada"), { status: 403 });
-      return {
-        user: toSafeUser(user),
-        session: {
-          accessToken: data.session.access_token,
-          refreshToken: data.session.refresh_token,
-        },
-      };
+      return buildSessionPayload(data);
     },
   };
 }

@@ -1,7 +1,4 @@
-/**
- * Sistema de Design Tokens do GIRO extraído do Figma
- * Plataforma de Pedidos de Funcionalidades (264 variáveis)
- */
+// Tokens de design do GIRO extraídos do Figma
 
 export const colors = {
   brand: {

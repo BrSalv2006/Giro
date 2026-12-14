@@ -20,15 +20,8 @@ import {
 } from "lucide-react";
 import { useAuth, getRoleLabel } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
-import { useModal } from "../../context/ModalContext.jsx";
-
-function useSafeModal() {
-  try {
-    return useModal() || {};
-  } catch {
-    return {};
-  }
-}
+import { useOptionalModal } from "../../context/ModalContext.jsx";
+import { NoticeBanner, CreateStoryAction } from "../../components/layout/PagePrimitives.jsx";
 
 const COLUMNS = [
   {
@@ -90,13 +83,10 @@ function formatDateRange(startValue, endValue) {
   return `${startStr} – ${endStr}`;
 }
 
-/**
- * SprintKanbanPage Component
- */
 export function SprintKanbanPage() {
   const { permissions } = useAuth();
   const dataContext = useData();
-  const modalContext = useSafeModal();
+  const modalContext = useOptionalModal();
 
   const canManageLifecycle = Boolean(permissions?.canManageSprintLifecycle);
   const sprints = useMemo(() => dataContext.sprints || [], [dataContext.sprints]);
@@ -293,7 +283,6 @@ export function SprintKanbanPage() {
 
   return (
     <div className="min-h-full bg-bg-page p-6 lg:p-8 space-y-6">
-      {/* 1. Cabeçalho e Controlos de Sprint */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
           <h1 className="text-2xl lg:text-3xl font-bold text-fg-primary tracking-tight">Sprint</h1>
@@ -368,28 +357,12 @@ export function SprintKanbanPage() {
             </>
           )}
 
-          <Button
-            variant="primary"
-            icon={<PlusIcon size={16} />}
-            onClick={() => modalContext.openCreateStoryModal?.()}
-          >
-            Criar user story
-          </Button>
+          <CreateStoryAction onOpen={() => modalContext.openCreateStoryModal?.()} />
         </div>
       </div>
 
       {/* Alertas */}
-      {alertNotice && (
-        <div className="p-3 bg-[#DCFCE7] dark:bg-[#123823] border border-[#22C55E]/50 text-[#166534] dark:text-[#86EFAC] rounded-lg text-xs font-semibold flex items-center justify-between">
-          <span>{alertNotice}</span>
-          <button
-            onClick={() => setAlertNotice("")}
-            className="underline hover:font-bold cursor-pointer"
-          >
-            Dispensar
-          </button>
-        </div>
-      )}
+      <NoticeBanner message={alertNotice} onDismiss={() => setAlertNotice("")} />
 
       {errorNotice && (
         <div
@@ -406,7 +379,6 @@ export function SprintKanbanPage() {
         </div>
       )}
 
-      {/* 2. Timeline dos Sprints */}
       {showTimeline && (
         <SprintTimelineStrip
           sprints={sprints}
@@ -419,7 +391,6 @@ export function SprintKanbanPage() {
         />
       )}
 
-      {/* 3. Cartão de Estado do Sprint Selecionado */}
       {!selectedSprint ? (
         <div className="bg-bg-surface border border-border-subtle rounded-xl p-8 text-center space-y-3 shadow-xs">
           <Calendar className="w-8 h-8 text-brand-primary mx-auto" aria-hidden="true" />
@@ -521,7 +492,6 @@ export function SprintKanbanPage() {
             </div>
           </div>
 
-          {/* 4. Quadro Kanban com 4 Colunas */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
             {COLUMNS.map((column, colIndex) => {
               const columnStories = filteredStories.filter((s) => s.status === column.id);

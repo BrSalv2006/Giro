@@ -21,11 +21,7 @@ import { useModal } from "../../context/ModalContext.jsx";
 import { useTheme } from "../../context/ThemeContext.jsx";
 import { cn } from "../../utils/cn.js";
 
-/**
- * GlobalHeader Component
- * Integrates brand logo, workspace breadcrumb, global search trigger,
- * notifications counter, user profile info and dropdown menu with Dark Mode toggle.
- */
+// Cabeçalho global com pesquisa, notificações e menu de perfil
 export function GlobalHeader() {
   const navigate = useNavigate();
   const { currentUser, roleLabel, logout } = useAuth();
@@ -78,7 +74,6 @@ export function GlobalHeader() {
       className="h-[76px] w-full shrink-0 bg-bg-surface border-b border-border-subtle px-6 flex items-center justify-between gap-4 select-none sticky top-0 z-30 shadow-xs"
       role="banner"
     >
-      {/* 1. Zona Esquerda: BrandLogo + Breadcrumb */}
       <div className="flex items-center gap-6 shrink-0">
         <Link
           to="/"
@@ -102,7 +97,6 @@ export function GlobalHeader() {
         </nav>
       </div>
 
-      {/* 2. Zona Direita: Pesquisa, Notificações, Utilizador */}
       <div className="flex items-center gap-4 shrink-0">
         <button
           type="button"
@@ -212,7 +206,7 @@ export function GlobalHeader() {
 
         <div className="h-6 w-px bg-border-subtle hidden sm:block" aria-hidden="true" />
 
-        {/* Profile Trigger & Dropdown Menu */}
+        {/* Gatilho do perfil e menu suspenso */}
         <div className="relative" ref={dropdownRef}>
           <button
             type="button"

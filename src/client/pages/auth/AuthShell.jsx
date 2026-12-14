@@ -1,11 +1,60 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { BrandLogo, SparklesIcon } from "../../components/common";
+import { BrandLogo, Button, CheckIcon, SparklesIcon } from "../../components/common";
 import heroImg from "../../assets/hero.png";
 
-/**
- * Shared responsive split-layout shell for authentication pages.
- * Adapts hero height to viewport (100dvh) so 100% zoom fits without scrollbars.
- */
+export function useAuthFormState() {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [isSuccess, setIsSuccess] = useState(false);
+  return { loading, setLoading, error, setError, isSuccess, setIsSuccess };
+}
+
+export function AuthHeaderLoginLink({ onLogin, showHint = true }) {
+  return (
+    <>
+      {showHint && (
+        <span className="hidden sm:inline text-sm text-fg-secondary">Já tem uma conta?</span>
+      )}
+      <Button
+        variant="tertiary"
+        className="h-9 px-4 text-sm font-medium hover:bg-white/80 active:bg-white"
+        onClick={onLogin}
+      >
+        Entrar
+      </Button>
+    </>
+  );
+}
+
+export function AuthErrorAlert({ error }) {
+  if (!error) return null;
+  return (
+    <div
+      role="alert"
+      className="p-3 rounded-lg bg-feedback-errorBg text-feedback-errorFg text-xs font-medium border border-feedback-errorBorder"
+    >
+      {error}
+    </div>
+  );
+}
+
+export function AuthSuccessCard({ title, children, actions }) {
+  return (
+    <div className="p-6 rounded-2xl bg-bg-surface border border-[#BBF7D0] dark:border-[#22C55E]/40 shadow-sm space-y-4 text-center animate-in fade-in zoom-in-95 duration-200">
+      <div className="w-14 h-14 rounded-full bg-[#DCFCE7] text-[#166534] mx-auto flex items-center justify-center">
+        <CheckIcon size={28} className="text-[#16A34A]" />
+      </div>
+      <div className="space-y-1.5">
+        <h2 className="text-xl font-bold text-fg-primary">{title}</h2>
+        {children}
+      </div>
+      {actions}
+    </div>
+  );
+}
+
+// Layout responsivo partilhado das páginas de autenticação
 export function AuthShell({ headerRight, heroSubtitle, ariaLabelledBy, children }) {
   return (
     <div className="min-h-dvh bg-bg-page flex flex-col justify-between px-4 py-3 sm:px-6 sm:py-4 lg:px-8 select-none">

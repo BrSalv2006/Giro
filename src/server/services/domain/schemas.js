@@ -169,13 +169,13 @@ export function parseBody(schema, input) {
   }
 }
 
-export async function listAll(repo, model) {
+export async function listAll(repo, model, where) {
   const items = [];
   let skip = 0;
   const take = 50;
   while (true) {
     // oxlint-disable-next-line no-await-in-loop
-    const batch = await repo.list(model, { skip, take });
+    const batch = await repo.list(model, { skip, take, ...(where ? { where } : {}) });
     items.push(...batch);
     if (batch.length < take) break;
     skip += take;
@@ -192,7 +192,7 @@ export function resolveActorId(actor, fallbackId) {
 
 export async function notifyPedidoStateChange(repo, { pedido, previousState, newState, actorId }) {
   const pedidoId = pedido.idPedido;
-  const votes = (await listAll(repo, "Voto")).filter((v) => v.idPedido === pedidoId);
+  const votes = await listAll(repo, "Voto", { idPedido: pedidoId });
   const recipients = new Set([pedido.idAutor, ...votes.map((v) => v.idUtilizador)].filter(Boolean));
   const mensagem = `O estado do pedido "${pedido.titulo}" foi alterado de ${previousState} para ${newState}.`;
 

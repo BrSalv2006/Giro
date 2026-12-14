@@ -57,7 +57,7 @@ export function authRoutes(service, auth, env) {
 
   router.post("/register", async (req, res, next) => {
     try {
-      const input = { ...sanitizeBody(req.body), password: req.body.password };
+      const input = { ...sanitizeBody(req.body), password: req.body?.password };
       const result = await service.register(registerSchema.parse(input));
       return respondWithSession(res, 201, result);
     } catch (e) {

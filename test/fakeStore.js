@@ -74,7 +74,10 @@ export class FakeRepo {
   }
   async list(model, options = {}) {
     const { skip, take } = normalizePagination(options);
-    const rows = this._rows(model);
+    const whereEntries = options.where ? Object.entries(options.where) : null;
+    const rows = whereEntries
+      ? this._rows(model).filter((r) => whereEntries.every(([k, v]) => r[k] === v))
+      : this._rows(model);
     let result;
     if (model === "Utilizador") {
       result = rows.map((u) => this._hydrateUser(u));

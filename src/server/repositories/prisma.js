@@ -47,6 +47,7 @@ export class PrismaRepository {
   }
   async list(model, options = {}) {
     const { skip, take } = normalizePagination(options);
+    const where = options.where;
     const include = {
       Pedido: {
         autor: true,
@@ -88,6 +89,7 @@ export class PrismaRepository {
                     ? { dataRegisto: "desc" }
                     : undefined;
     const rows = await this.delegate(model).findMany({
+      ...(where ? { where } : {}),
       ...(include ? { include } : {}),
       ...(orderBy ? { orderBy } : {}),
       skip,
@@ -116,9 +118,6 @@ export class PrismaRepository {
     if (!key) throw new Error(`Unknown Prisma model: ${model}`);
     const row = await this.delegate(model).findUnique({ where: { [key]: id } });
     return model === "Utilizador" ? withNome(row) : row;
-  }
-  async findOne() {
-    throw new Error("Use typed repository methods for Prisma queries");
   }
   async findUserByEmail(email) {
     const rows = await this.prisma.$queryRaw`

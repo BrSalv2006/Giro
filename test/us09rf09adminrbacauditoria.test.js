@@ -535,3 +535,31 @@ test("US09 #5 (parcial) — HistoricoPedido guarda cada versão anterior com idE
     assert.ok(!Number.isNaN(Date.parse(carimbo(versao))), "cada versão devia ter data/hora");
   }
 });
+
+test("US09 #5 (segurança) — /register devolve 400 com corpo nulo/não-objeto e P04 recebe 403 em /users e /analytics", async (t) => {
+  const { base } = await startApp(t);
+  const cliente = await createUser(base, "P04");
+
+  for (const rawBody of ["null", "[]"]) {
+    const res = await fetch(`${base}${AUTH}/register`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: rawBody,
+    });
+    assert.equal(res.status, 400, `/register com ${rawBody} devia devolver 400`);
+  }
+
+  for (const path of [USERS, ANALYTICS]) {
+    const postRes = await apiJson(base, path, {
+      method: "POST",
+      token: cliente.token,
+      body: { fake: true },
+    });
+    assert.equal(postRes.status, 403, `POST ${path} por P04 devia dar 403`);
+    const delRes = await apiJson(base, `${path}/${cliente.id}`, {
+      method: "DELETE",
+      token: cliente.token,
+    });
+    assert.equal(delRes.status, 403, `DELETE ${path}/:id por P04 devia dar 403`);
+  }
+});

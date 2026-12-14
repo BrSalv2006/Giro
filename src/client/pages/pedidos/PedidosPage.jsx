@@ -15,6 +15,7 @@ import { useAuth, getRoleLabel } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
 import { useOptionalModal } from "../../context/ModalContext.jsx";
 import { NewPedidoHeader } from "../../components/layout/PagePrimitives.jsx";
+import { DeletePedidoModal } from "./components/DeletePedidoModal.jsx";
 
 const CATEGORY_MAP = {
   BUG: {
@@ -572,37 +573,11 @@ export function PedidosPage() {
         )}
       </div>
 
-      {/* Modal de confirmação explícita para eliminação (RNF-USA-03 / CA2.3) */}
-      {pedidoToDelete && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-pedido-title"
-        >
-          <div className="max-w-md w-full bg-bg-surface rounded-2xl border border-border-subtle p-6 shadow-xl space-y-4">
-            <h2 id="delete-pedido-title" className="text-base font-bold text-fg-primary">
-              Confirmar eliminação de pedido
-            </h2>
-            <p className="text-xs text-fg-secondary leading-relaxed">
-              Tem a certeza que pretende eliminar o pedido <strong>{pedidoToDelete.id}</strong> («
-              {pedidoToDelete.title}»)? Esta ação ficará registada em auditoria (RNF-USA-03).
-            </p>
-            <div className="flex justify-end gap-2 pt-2">
-              <Button
-                variant="secondary"
-                className="h-9 px-4 text-xs"
-                onClick={() => setPedidoToDelete(null)}
-              >
-                Cancelar
-              </Button>
-              <Button variant="primary" className="h-9 px-4 text-xs" onClick={handleConfirmDelete}>
-                Eliminar pedido
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <DeletePedidoModal
+        pedido={pedidoToDelete}
+        onCancel={() => setPedidoToDelete(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

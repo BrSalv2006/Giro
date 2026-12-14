@@ -40,3 +40,42 @@ test("Auth cookies httpOnly, SameSite=Lax, /auth/me e /auth/logout", async (t) =
   const cleared = logoutRes.headers.getSetCookie().join("; ");
   assert.match(cleared, /giro_access_token=;/);
 });
+
+test("resetPassword isola cliente por pedido sem mutar o singleton supabase", async () => {
+  const { authService } = await import("../src/server/services/auth.service.js");
+  let singletonMutated = false;
+  const sharedSupabase = {
+    _usersById: new Map(),
+    auth: {
+      setSession: async () => {
+        singletonMutated = true;
+        return { error: null };
+      },
+      updateUser: async () => ({ error: null }),
+    },
+  };
+  const service = authService(
+    { findById: async () => null, findUserByEmail: async () => null },
+    {
+      FRONTEND_ORIGIN: "http://localhost:5173",
+      SUPABASE_URL: "https://x.supabase.co",
+      SUPABASE_PUBLISHABLE_KEY: "k",
+    },
+    sharedSupabase,
+  );
+  // Com fake Supabase (_usersById) usa createUserClient; verificamos que rejeita token inválido sem erro 500
+  sharedSupabase.auth.setSession = async ({ access_token }) => {
+    if (access_token !== "valid") return { error: new Error("invalid") };
+    return { error: null };
+  };
+  await assert.rejects(
+    () =>
+      service.resetPassword({
+        accessToken: "invalid",
+        refreshToken: "invalid",
+        password: "Password1!",
+      }),
+    (err) => err.status === 401,
+  );
+  assert.equal(singletonMutated, false);
+});

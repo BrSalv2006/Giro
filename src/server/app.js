@@ -51,10 +51,10 @@ export async function createApp({ env = getEnv(), repo, supabase } = {}) {
   );
 
   const routes = {
-    pedidos: ["Pedido", ["P01", "P02", "P03", "P04", "P05"]],
-    "user-stories": ["UserStory", ["P01", "P02", "P03", "P05"]],
-    sprints: ["Sprint", ["P01", "P02", "P03", "P05"]],
-    roadmap: ["RoadmapRelease", ["P01", "P02", "P03", "P05"]],
+    pedidos: ["Pedido", ["P01", "P02", "P03", "P04", "P05"], { readOnly: true }],
+    "user-stories": ["UserStory", ["P01", "P02", "P03", "P05"], { readOnly: true }],
+    sprints: ["Sprint", ["P01", "P02", "P03", "P05"], { readOnly: true }],
+    roadmap: ["RoadmapRelease", ["P01", "P02", "P03", "P05"], { readOnly: true }],
     analytics: ["Log", ["P01", "P02", "P03", "P05"], { writeAuth: [requireRoles("P05")] }],
     users: ["Utilizador", ["P01", "P02", "P05"], { writeAuth: [requireRoles("P05")] }],
   };

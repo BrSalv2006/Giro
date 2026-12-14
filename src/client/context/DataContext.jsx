@@ -19,8 +19,7 @@ import {
   normalizeCommentRecord,
   normalizePedidoRecord,
   normalizeLogRecord,
-  mapNotificationCategoryAndType,
-  computeNotificationTimeGroup,
+  normalizeNotificationRecords,
   formatSprintDateRange,
 } from "../data/normalizers.js";
 
@@ -103,32 +102,7 @@ export function DataProvider({ children }) {
       setStories(normalizeStoryRecords(apiStories));
       setSprints(normalizedSprints);
       setRoadmap(apiRoadmap);
-      setNotifications(
-        apiNotifications.map((notification) => {
-          const { category, type } = mapNotificationCategoryAndType(notification.tipo);
-          return {
-            id: notification.idNotificacao,
-            title: notification.tipo,
-            description: notification.mensagem,
-            category,
-            type,
-            read: notification.lida,
-            createdAt: notification.dataCriacao,
-            timeGroup: computeNotificationTimeGroup(notification.dataCriacao),
-            timestamp: notification.dataCriacao
-              ? new Date(notification.dataCriacao).toLocaleDateString("pt-PT")
-              : "Agora",
-            refCode: notification.idPedido || "GIRO",
-            assignee: notification.utilizador?.nome || "Equipa",
-            author: notification.utilizador
-              ? {
-                  name: notification.utilizador.nome,
-                  initials: notification.utilizador.nome.slice(0, 2).toUpperCase(),
-                }
-              : null,
-          };
-        }),
-      );
+      setNotifications(normalizeNotificationRecords(apiNotifications));
       setUsers(normalizedUsers);
       setLogs(
         canReadInternal ? apiLogs.map((entry) => normalizeLogRecord(entry, normalizedUsers)) : [],

@@ -192,3 +192,95 @@ test("US05 #3 (parcial) — P03 atribui user stories a um Sprint: pedido passa a
   assert.equal(atribuida.body.idSprint, idSprint);
   assert.equal((await buscarPedido(base, dev.token, pedidoC.idPedido)).estado, "PLANEADO");
 });
+
+test("US05 #4 — updateSprint (roll-over BACKLOG / NEXT_SPRINT, 409 ativo) e deleteSprint", async (t) => {
+  const { base } = await startApp(t);
+  const cliente = await createUser(base, "P04");
+  const gestor = await createUser(base, "P01");
+
+  const s1 = await apiJson(base, SPRINTS, {
+    method: "POST",
+    token: gestor.token,
+    body: {
+      numeroSprint: 1,
+      dataInicio: "2026-11-01",
+      dataFim: "2026-11-15",
+      estado: "ATIVO",
+    },
+  });
+  assert.equal(s1.status, 201);
+
+  const s2 = await apiJson(base, SPRINTS, {
+    method: "POST",
+    token: gestor.token,
+    body: {
+      numeroSprint: 2,
+      dataInicio: "2026-11-16",
+      dataFim: "2026-11-30",
+      estado: "PLANEADO",
+    },
+  });
+  assert.equal(s2.status, 201);
+
+  // Segundo sprint ativo em simultâneo é rejeitado com 409.
+  const duploAtivo = await apiJson(base, `${SPRINTS}/${s2.body.idSprint}`, {
+    method: "PATCH",
+    token: gestor.token,
+    body: { estado: "ATIVO" },
+  });
+  assert.equal(duploAtivo.status, 409);
+
+  const pedido1 = await createPedido(base, cliente.token, { titulo: "Story aberta" });
+  const pedido2 = await createPedido(base, cliente.token, { titulo: "Story concluída" });
+  await aprovar(base, gestor.token, pedido1.idPedido);
+  await aprovar(base, gestor.token, pedido2.idPedido);
+
+  const usAberta = await criarStory(
+    base,
+    gestor.token,
+    storyBase(pedido1.idPedido, { codigoUs: "US10", idSprint: s1.body.idSprint }),
+  );
+  const usConcluida = await criarStory(
+    base,
+    gestor.token,
+    storyBase(pedido2.idPedido, { codigoUs: "US11", idSprint: s1.body.idSprint }),
+  );
+  await apiJson(base, `${STORIES}/${usConcluida.item.idTarefa}`, {
+    method: "PATCH",
+    token: gestor.token,
+    body: { estadoTecnico: "CONCLUIDO", tempoRegistado: 4 },
+  });
+
+  // Fechar Sprint 1 transferindo pendentes para Sprint 2 (NEXT_SPRINT).
+  const fechar = await apiJson(base, `${SPRINTS}/${s1.body.idSprint}`, {
+    method: "PATCH",
+    token: gestor.token,
+    body: {
+      estado: "CONCLUIDO",
+      incompletePolicy: "NEXT_SPRINT",
+      targetSprintId: s2.body.idSprint,
+    },
+  });
+  assert.equal(fechar.status, 200);
+  assert.equal(fechar.body.estado, "CONCLUIDO");
+
+  const stories = await listAll(base, STORIES, gestor.token);
+  const movida = stories.find((s) => s.idTarefa === usAberta.item.idTarefa);
+  const mantida = stories.find((s) => s.idTarefa === usConcluida.item.idTarefa);
+  assert.equal(movida.idSprint, s2.body.idSprint);
+  assert.equal(movida.estadoTecnico, "TODO");
+  assert.equal(mantida.idSprint, s1.body.idSprint);
+
+  // Eliminar Sprint 2 devolve histórias pendentes ao BACKLOG.
+  const del = await apiJson(base, `${SPRINTS}/${s2.body.idSprint}`, {
+    method: "DELETE",
+    token: gestor.token,
+  });
+  assert.equal(del.status, 204);
+
+  const aposDelete = (await listAll(base, STORIES, gestor.token)).find(
+    (s) => s.idTarefa === usAberta.item.idTarefa,
+  );
+  assert.equal(aposDelete.idSprint, null);
+  assert.equal(aposDelete.estadoTecnico, "BACKLOG");
+});

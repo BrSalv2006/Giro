@@ -193,7 +193,7 @@ export function TeamWorkspacePage() {
             <h1 className="text-2xl lg:text-3xl font-bold text-fg-primary tracking-tight">
               Team Workspace
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FFE3DC] text-brand-action border border-[#F8C1B7]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-selection text-brand-action border border-[#F8C1B7]">
               <Users className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{teamMembers.length} membros internos</span>
             </span>
@@ -271,7 +271,7 @@ export function TeamWorkspacePage() {
                 <button
                   type="button"
                   onClick={() => setActiveChannelId("bloqueios")}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFE3DC] border border-[#F8C1B7] text-brand-action font-semibold hover:bg-[#FCD2C9] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-selection border border-[#F8C1B7] text-brand-action font-semibold hover:bg-[#FCD2C9] transition-colors cursor-pointer"
                 >
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>{sprintMetrics.blockedCount} bloqueio(s) ativo(s) — ver #bloqueios</span>
@@ -356,7 +356,7 @@ export function TeamWorkspacePage() {
                       className={cn(
                         "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer",
                         isActive
-                          ? "bg-[#FFE3DC] text-brand-action font-semibold border border-[#F8C1B7]"
+                          ? "bg-brand-selection text-brand-action font-semibold border border-[#F8C1B7]"
                           : "bg-bg-page text-fg-secondary hover:text-fg-primary border border-transparent",
                       )}
                     >
@@ -404,7 +404,7 @@ export function TeamWorkspacePage() {
                           <span className="text-xs font-bold text-fg-primary">
                             {msg.author?.name}
                           </span>
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FFE3DC] text-brand-action">
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-selection text-brand-action">
                             {msg.author?.roleLabel || getRoleLabel(msg.author?.role)}
                           </span>
                         </div>
@@ -480,7 +480,7 @@ export function TeamWorkspacePage() {
                     key={act.id}
                     type="button"
                     onClick={() => navigate(act.route)}
-                    className="p-3.5 rounded-xl border border-border-subtle bg-bg-page/50 hover:bg-[#FFE3DC]/25 hover:border-[#F8C1B7] transition-all text-left space-y-1.5 cursor-pointer"
+                    className="p-3.5 rounded-xl border border-border-subtle bg-bg-page/50 hover:bg-brand-selection/25 hover:border-[#F8C1B7] transition-all text-left space-y-1.5 cursor-pointer"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-bg-surface border border-border-subtle text-brand-action">
@@ -595,7 +595,7 @@ export function TeamWorkspacePage() {
                     className="p-3 rounded-xl border border-border-subtle bg-bg-page/55 space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] font-bold text-brand-action bg-[#FFE3DC] px-1.5 py-0.5 rounded">
+                      <span className="font-mono text-[11px] font-bold text-brand-action bg-brand-selection px-1.5 py-0.5 rounded">
                         {story.id}
                       </span>
                       <StatusBadge status={story.status} />

@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { FakeRepo, createFakeSupabaseAuth } from "../test/fakeStore.js";
 import { createApp } from "../src/server/app.js";
 
@@ -21,13 +22,13 @@ async function seedUser(base, { firstName, lastName, email, password, papel }, r
   return { id: data.user.id, cookie: res.headers.getSetCookie?.()[0]?.split(";")[0] };
 }
 
-async function seedData() {
+export async function startE2eServer(port = PORT) {
   const supabase = createFakeSupabaseAuth();
   const repo = new FakeRepo(supabase);
   const app = await createApp({ repo, supabase });
 
-  const server = app.listen(PORT, "127.0.0.1");
-  const base = `http://127.0.0.1:${PORT}`;
+  const server = app.listen(port, "127.0.0.1");
+  const base = `http://127.0.0.1:${port}`;
 
   await seedUser(
     base,
@@ -100,7 +101,9 @@ async function seedData() {
   });
 
   console.log(`Servidor E2E a escutar em ${base}`);
-  return server;
+  return { server, base };
 }
 
-await seedData();
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await startE2eServer();
+}

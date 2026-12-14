@@ -58,9 +58,9 @@
 
 .dark {
   --color-brand-primary: #f0644e;
-  --color-brand-action: #e04f3a;
-  --color-brand-hover: #c83e2b;
-  --color-brand-pressed: #a82e1e;
+  --color-brand-action: #b93826;
+  --color-brand-hover: #9a2c1e;
+  --color-brand-pressed: #7b2118;
   --color-brand-selection: #3a1d19;
   --color-bg-page: #0f1117;
   --color-bg-surface: #181b22;
@@ -93,6 +93,10 @@
   --color-status-complete-text: #86efac;
   --color-status-rejected-bg: #451b1b;
   --color-status-rejected-text: #fca5a5;
+}
+
+.dark .text-brand-action {
+  color: var(--color-brand-primary);
 }
 
 /* Regras Globais */

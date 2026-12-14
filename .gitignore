@@ -12,6 +12,7 @@ dist
 dist-ssr
 coverage
 playwright-report
+lighthouse-report
 test-results
 *.local
 

@@ -131,7 +131,7 @@ export function TraceabilityMatrixPage() {
             onClick={() => setStatusFilter("ALL")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               statusFilter === "ALL"
-                ? "bg-fg-primary text-white"
+                ? "bg-fg-primary text-bg-surface"
                 : "bg-bg-page text-fg-secondary hover:bg-border-subtle/50"
             }`}
           >
@@ -197,7 +197,7 @@ export function TraceabilityMatrixPage() {
                     {/* Código e Título */}
                     <td className="py-3.5 px-3 max-w-xs">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-bold text-brand-action bg-[#FFE3DC] px-1.5 py-0.2 rounded text-[11px]">
+                        <span className="font-mono font-bold text-brand-action bg-brand-selection px-1.5 py-0.2 rounded text-[11px]">
                           {item.code}
                         </span>
                         <span className="font-semibold text-fg-primary">{item.title}</span>
@@ -228,7 +228,9 @@ export function TraceabilityMatrixPage() {
                           ))}
                         </div>
                       ) : (
-                        <span className="text-[11px] text-[#DC2626] font-semibold">Sem US</span>
+                        <span className="text-[11px] text-[#DC2626] dark:text-[#FCA5A5] font-semibold">
+                          Sem US
+                        </span>
                       )}
                     </td>
 
@@ -249,7 +251,9 @@ export function TraceabilityMatrixPage() {
                           ))}
                         </div>
                       ) : (
-                        <span className="text-[11px] text-[#DC2626] font-semibold">Sem Testes</span>
+                        <span className="text-[11px] text-[#DC2626] dark:text-[#FCA5A5] font-semibold">
+                          Sem Testes
+                        </span>
                       )}
                     </td>
 

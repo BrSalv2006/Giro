@@ -32,10 +32,10 @@ const QUADRANT_CARDS = [
     description:
       "Maior retorno imediato com baixo custo de desenvolvimento. Prioridade máxima para sprints.",
     Icon: Zap,
-    boxClass: "border-[#BBF7D0] bg-[#DCFCE7]/20",
+    boxClass: "border-[#BBF7D0] dark:border-[#166534] bg-[#DCFCE7]/20 dark:bg-[#14532D]/20",
     pillClass: "bg-[#DCFCE7] text-[#15803D] border-[#BBF7D0]",
-    accentClass: "text-[#15803D]",
-    itemBorderClass: "border-[#BBF7D0]",
+    accentClass: "text-[#15803D] dark:text-[#86EFAC]",
+    itemBorderClass: "border-[#BBF7D0] dark:border-[#166534]",
     canPromote: true,
   },
   {
@@ -45,10 +45,10 @@ const QUADRANT_CARDS = [
     description:
       "Funcionalidades transformadoras que requerem decomposição em épicos e múltiplos sprints.",
     Icon: Target,
-    boxClass: "border-[#FDE68A] bg-[#FEF3C7]/20",
+    boxClass: "border-[#FDE68A] dark:border-[#92400E] bg-[#FEF3C7]/20 dark:bg-[#78350F]/20",
     pillClass: "bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]",
-    accentClass: "text-[#B45309]",
-    itemBorderClass: "border-[#FDE68A]",
+    accentClass: "text-[#B45309] dark:text-[#FCD34D]",
+    itemBorderClass: "border-[#FDE68A] dark:border-[#92400E]",
     canPromote: true,
   },
   {
@@ -57,10 +57,10 @@ const QUADRANT_CARDS = [
     actionLabel: "Tarefas de Folga",
     description: "Pequenas melhorias e tarefas de preenchimento quando sobra capacidade na sprint.",
     Icon: Clock,
-    boxClass: "border-[#DDD6FE] bg-[#EDE9FE]/20",
+    boxClass: "border-[#DDD6FE] dark:border-[#5B21B6] bg-[#EDE9FE]/20 dark:bg-[#4C1D95]/20",
     pillClass: "bg-[#EDE9FE] text-[#5B21B6] border-[#DDD6FE]",
-    accentClass: "text-[#5B21B6]",
-    itemBorderClass: "border-[#DDD6FE]",
+    accentClass: "text-[#5B21B6] dark:text-[#C4B5FD]",
+    itemBorderClass: "border-[#DDD6FE] dark:border-[#5B21B6]",
     canPromote: true,
   },
   {
@@ -70,9 +70,9 @@ const QUADRANT_CARDS = [
     description:
       "Itens com relação custo-benefício desfavorável. Devem ser descartados ou repensados.",
     Icon: AlertCircle,
-    boxClass: "border-[#FECACA] bg-[#FEE2E2]/20",
+    boxClass: "border-[#FECACA] dark:border-[#7F1D1D] bg-[#FEE2E2]/20 dark:bg-[#7F1D1D]/20",
     pillClass: "bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]",
-    accentClass: "text-[#B91C1C]",
+    accentClass: "text-[#B91C1C] dark:text-[#FCA5A5]",
     itemBorderClass: "border-[#FECACA]",
     canPromote: false,
   },
@@ -527,7 +527,7 @@ export function PriorizacaoPage() {
               onClick={() => setSelectedQuadrant("ALL")}
               className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 selectedQuadrant === "ALL"
-                  ? "bg-fg-primary text-white"
+                  ? "bg-fg-primary text-bg-surface"
                   : "bg-bg-page text-fg-secondary hover:bg-border-subtle/50"
               }`}
             >

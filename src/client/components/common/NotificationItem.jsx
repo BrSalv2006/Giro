@@ -8,25 +8,25 @@ function renderTypeIcon(type, density) {
   switch (type) {
     case "vote":
       return (
-        <div className="p-1.5 rounded-full bg-[#FFE3DC] text-[#B93826] shrink-0">
+        <div className="p-1.5 rounded-full bg-brand-selection text-brand-action shrink-0">
           <ArrowUp size={iconSize} strokeWidth={2.5} />
         </div>
       );
     case "status":
       return (
-        <div className="p-1.5 rounded-full bg-[#DCFCE7] text-[#166534] shrink-0">
+        <div className="p-1.5 rounded-full bg-tone-success-bg text-tone-success-fg shrink-0">
           <Check size={iconSize} strokeWidth={2.5} />
         </div>
       );
     case "impediment":
       return (
-        <div className="p-1.5 rounded-full bg-[#FEE2E2] text-[#DC2626] shrink-0">
+        <div className="p-1.5 rounded-full bg-tone-danger-bg text-tone-danger-fg shrink-0">
           <AlertCircle size={iconSize} strokeWidth={2.5} />
         </div>
       );
     case "ai":
       return (
-        <div className="p-1.5 rounded-full bg-[#EDE9FE] text-[#5B21B6] shrink-0">
+        <div className="p-1.5 rounded-full bg-tone-accent-bg text-tone-accent-fg shrink-0">
           <Sparkles size={iconSize} strokeWidth={2.5} />
         </div>
       );
@@ -92,7 +92,7 @@ export function NotificationItem({
         "bg-bg-surface border-border-subtle hover:border-border-control/60 hover:shadow-xs",
         isCompact ? "p-2.5 gap-2" : "p-3.5 gap-3",
         // Destaque visual para notificação não lida
-        !read && "bg-blue-50/20 border-l-4 border-l-[#005FCC]",
+        !read && "bg-blue-50/20 dark:bg-blue-950/30 border-l-4 border-l-tone-info-ring",
         read && "opacity-80 hover:opacity-100",
         (onClick || !read) && "cursor-pointer",
         className,
@@ -106,7 +106,7 @@ export function NotificationItem({
           className={cn(
             "rounded-full transition-opacity",
             isCompact ? "w-2 h-2" : "w-2.5 h-2.5",
-            !read ? "bg-[#005FCC]" : "bg-transparent opacity-0",
+            !read ? "bg-tone-info-ring" : "bg-transparent opacity-0",
           )}
           aria-hidden="true"
           title={!read ? "Não lida" : "Lida"}
@@ -158,7 +158,7 @@ export function NotificationItem({
           <button
             type="button"
             onClick={handleToggleRead}
-            className="p-1 rounded text-fg-secondary hover:text-[#005FCC] hover:bg-bg-page focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#005FCC]"
+            className="p-1 rounded text-fg-secondary hover:text-tone-info-ring hover:bg-bg-page focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-tone-info-ring"
             title="Marcar como lida"
             aria-label="Marcar como lida"
           >
@@ -170,7 +170,7 @@ export function NotificationItem({
           <button
             type="button"
             onClick={handleDismiss}
-            className="p-1 rounded text-fg-secondary hover:text-[#DC2626] hover:bg-bg-page focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#DC2626]"
+            className="p-1 rounded text-fg-secondary hover:text-tone-danger-fg hover:bg-bg-page focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-tone-danger-solid"
             title="Dispensar notificação"
             aria-label="Dispensar notificação"
           >

@@ -330,8 +330,8 @@ export function ProductBacklogPage() {
                         story.priority === "Alta"
                           ? "bg-brand-selection text-brand-action border border-brand-primary/30"
                           : story.priority === "Média"
-                            ? "bg-[#FEF3C7] dark:bg-[#453009] text-[#7A4D00] dark:text-[#FCD34D] border border-[#FDE68A] dark:border-[#F59E0B]/40"
-                            : "bg-[#EDE9FE] dark:bg-[#2E1F4D] text-[#5B21B6] dark:text-[#C4B5FD] border border-[#DDD6FE] dark:border-[#8B5CF6]/40"
+                            ? "bg-tone-warning-bg text-tone-warning-fg border border-tone-warning-border"
+                            : "bg-tone-accent-bg text-tone-accent-fg border border-tone-accent-border"
                       }`}
                     >
                       {story.priority}
@@ -363,7 +363,7 @@ export function ProductBacklogPage() {
                         isActiveSprint
                           ? "bg-brand-action text-white"
                           : story.targetSprint !== "Backlog do produto"
-                            ? "bg-[#EDE9FE] dark:bg-[#2E1F4D] text-[#5B21B6] dark:text-[#C4B5FD]"
+                            ? "bg-tone-accent-bg text-tone-accent-fg"
                             : "bg-bg-page text-fg-secondary border border-border-subtle"
                       }`}
                     >

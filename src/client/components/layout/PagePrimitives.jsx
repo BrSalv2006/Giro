@@ -14,7 +14,7 @@ export function WorkspaceBreadcrumb({ projectName, teamName }) {
 export function NoticeBanner({ message, onDismiss }) {
   if (!message) return null;
   return (
-    <div className="p-3 bg-[#DCFCE7] dark:bg-[#123823] border border-[#22C55E]/50 text-[#166534] dark:text-[#86EFAC] rounded-lg text-xs font-semibold flex items-center justify-between">
+    <div className="p-3 bg-tone-success-bg border border-tone-success-solid/50 text-tone-success-fg rounded-lg text-xs font-semibold flex items-center justify-between">
       <span>{message}</span>
       <button onClick={onDismiss} className="underline hover:font-bold cursor-pointer">
         Dispensar

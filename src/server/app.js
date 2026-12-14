@@ -28,9 +28,10 @@ export async function createApp({ env = getEnv(), repo, supabase } = {}) {
   app.use(cors({ origin: env.FRONTEND_ORIGIN, credentials: true }));
   app.use(express.json({ limit: "100kb" }));
   app.use(
+    "/api",
     rateLimit({
       windowMs: 15 * 60 * 1000,
-      limit: 100,
+      limit: Number(process.env.RATE_LIMIT_MAX || 100),
       standardHeaders: true,
       legacyHeaders: false,
     }),

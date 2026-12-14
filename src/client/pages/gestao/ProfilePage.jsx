@@ -220,7 +220,7 @@ export function ProfilePage() {
                 <Shield className="w-3 h-3" aria-hidden="true" />
                 {roleLabel} ({roleCode})
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium bg-[#DCFCE7] text-[#166534] dark:bg-[#123823] dark:text-[#86EFAC]">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium bg-tone-success-bg text-tone-success-fg">
                 <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                 Conta ativa
               </span>
@@ -263,7 +263,7 @@ export function ProfilePage() {
         {success && (
           <div
             role="status"
-            className="p-3 rounded-lg bg-[#DCFCE7] text-[#166534] dark:bg-[#123823] dark:text-[#86EFAC] text-xs font-medium border border-[#BBF7D0] dark:border-[#22C55E]/40"
+            className="p-3 rounded-lg bg-tone-success-bg text-tone-success-fg text-xs font-medium border border-tone-success-border"
           >
             {success}
           </div>
@@ -326,7 +326,7 @@ export function ProfilePage() {
         {securitySuccess && (
           <div
             role="status"
-            className="p-3 rounded-lg bg-[#DCFCE7] text-[#166534] dark:bg-[#123823] dark:text-[#86EFAC] text-xs font-medium border border-[#BBF7D0] dark:border-[#22C55E]/40"
+            className="p-3 rounded-lg bg-tone-success-bg text-tone-success-fg text-xs font-medium border border-tone-success-border"
           >
             {securitySuccess}
           </div>
@@ -434,7 +434,7 @@ export function ProfilePage() {
                   <button
                     type="button"
                     onClick={() => handleRemoveMfaFactor(factor.id)}
-                    className="p-2 rounded-lg text-fg-secondary hover:text-[#DC2626] hover:bg-[#FEE2E2] dark:hover:bg-[#451B1B] transition-colors cursor-pointer"
+                    className="p-2 rounded-lg text-fg-secondary hover:text-tone-danger-fg hover:bg-tone-danger-bg transition-colors cursor-pointer"
                     aria-label={`Remover ${factor.friendlyName}`}
                   >
                     <Trash2 className="w-4 h-4" aria-hidden="true" />
@@ -499,7 +499,7 @@ export function ProfilePage() {
                   <button
                     type="button"
                     onClick={() => handleDeletePasskey(pk.id)}
-                    className="p-2 rounded-lg text-fg-secondary hover:text-[#DC2626] hover:bg-[#FEE2E2] dark:hover:bg-[#451B1B] transition-colors cursor-pointer"
+                    className="p-2 rounded-lg text-fg-secondary hover:text-tone-danger-fg hover:bg-tone-danger-bg transition-colors cursor-pointer"
                     aria-label={`Remover passkey ${pk.friendly_name || pk.id}`}
                   >
                     <Trash2 className="w-4 h-4" aria-hidden="true" />

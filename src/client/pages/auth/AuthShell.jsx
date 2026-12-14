@@ -41,9 +41,9 @@ export function AuthErrorAlert({ error }) {
 
 export function AuthSuccessCard({ title, children, actions }) {
   return (
-    <div className="p-6 rounded-2xl bg-bg-surface border border-[#BBF7D0] dark:border-[#22C55E]/40 shadow-sm space-y-4 text-center animate-in fade-in zoom-in-95 duration-200">
-      <div className="w-14 h-14 rounded-full bg-[#DCFCE7] text-[#166534] mx-auto flex items-center justify-center">
-        <CheckIcon size={28} className="text-[#16A34A]" />
+    <div className="p-6 rounded-2xl bg-bg-surface border border-tone-success-border shadow-sm space-y-4 text-center animate-in fade-in zoom-in-95 duration-200">
+      <div className="w-14 h-14 rounded-full bg-tone-success-bg text-tone-success-fg mx-auto flex items-center justify-center">
+        <CheckIcon size={28} className="text-tone-success-fg" />
       </div>
       <div className="space-y-1.5">
         <h2 className="text-xl font-bold text-fg-primary">{title}</h2>
@@ -71,8 +71,8 @@ export function AuthShell({ headerRight, heroSubtitle, ariaLabelledBy, children 
       <main className="max-w-[1344px] w-full mx-auto my-auto py-2 sm:py-3 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
         <section
           aria-label="Espaço de inspiração"
-          className="hidden lg:flex lg:col-span-7 h-[clamp(380px,calc(100dvh-132px),600px)] rounded-[28px] overflow-hidden relative shadow-lg flex-col justify-between p-8 xl:p-10 bg-cover bg-center border border-border-subtle/50"
-          style={{ backgroundImage: `url(${heroImg})`, backgroundColor: "#20252B" }}
+          className="hidden lg:flex lg:col-span-7 h-[clamp(380px,calc(100dvh-132px),600px)] rounded-[28px] overflow-hidden relative shadow-lg flex-col justify-between p-8 xl:p-10 bg-cover bg-center bg-fg-icon border border-border-subtle/50"
+          style={{ backgroundImage: `url(${heroImg})` }}
         >
           <div
             className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/10 to-black/85 pointer-events-none"

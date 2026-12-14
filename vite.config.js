@@ -13,6 +13,15 @@ export default defineConfig({
       "/api": "http://localhost:3001",
     },
   },
+  test: {
+    testTimeout: 15_000,
+    include: ["test/**/*.test.js"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "html", "json-summary"],
+      include: ["src/server/**/*.js"],
+    },
+  },
   build: {
     rolldownOptions: {
       devtools: {},

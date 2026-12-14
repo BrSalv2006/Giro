@@ -13,13 +13,13 @@ import {
   CATEGORY_CODE_REF,
 } from "../data/constants.js";
 import {
-  normalizeStoryRecords,
   normalizeSprintRecord,
   normalizeUserRecord,
   normalizeCommentRecord,
   normalizePedidoRecord,
   normalizeLogRecord,
-  normalizeNotificationRecords,
+  normalizeStoryRecord,
+  normalizeNotificationRecord,
   formatSprintDateRange,
 } from "../data/normalizers.js";
 
@@ -99,10 +99,10 @@ export function DataProvider({ children }) {
         .toSorted((a, b) => a.numeroSprint - b.numeroSprint);
 
       setPedidos(apiPedidos.map(normalizePedidoRecord));
-      setStories(normalizeStoryRecords(apiStories));
+      setStories(apiStories.map(normalizeStoryRecord));
       setSprints(normalizedSprints);
       setRoadmap(apiRoadmap);
-      setNotifications(normalizeNotificationRecords(apiNotifications));
+      setNotifications(apiNotifications.map(normalizeNotificationRecord));
       setUsers(normalizedUsers);
       setLogs(
         canReadInternal ? apiLogs.map((entry) => normalizeLogRecord(entry, normalizedUsers)) : [],

@@ -32,10 +32,10 @@ const QUADRANT_CARDS = [
     description:
       "Maior retorno imediato com baixo custo de desenvolvimento. Prioridade máxima para sprints.",
     Icon: Zap,
-    boxClass: "border-[#BBF7D0] bg-[#DCFCE7]/20",
-    pillClass: "bg-[#DCFCE7] text-[#15803D] border-[#BBF7D0]",
-    accentClass: "text-[#15803D]",
-    itemBorderClass: "border-[#BBF7D0]",
+    boxClass: "border-tone-success-border bg-tone-success-bg/20",
+    pillClass: "bg-tone-success-bg text-tone-success-fg border-tone-success-border",
+    accentClass: "text-tone-success-fg",
+    itemBorderClass: "border-tone-success-border",
     canPromote: true,
   },
   {
@@ -45,10 +45,10 @@ const QUADRANT_CARDS = [
     description:
       "Funcionalidades transformadoras que requerem decomposição em épicos e múltiplos sprints.",
     Icon: Target,
-    boxClass: "border-[#FDE68A] bg-[#FEF3C7]/20",
-    pillClass: "bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]",
-    accentClass: "text-[#B45309]",
-    itemBorderClass: "border-[#FDE68A]",
+    boxClass: "border-tone-warning-border bg-tone-warning-bg/20",
+    pillClass: "bg-tone-warning-bg text-tone-warning-fg border-tone-warning-border",
+    accentClass: "text-tone-warning-fg",
+    itemBorderClass: "border-tone-warning-border",
     canPromote: true,
   },
   {
@@ -57,10 +57,10 @@ const QUADRANT_CARDS = [
     actionLabel: "Tarefas de Folga",
     description: "Pequenas melhorias e tarefas de preenchimento quando sobra capacidade na sprint.",
     Icon: Clock,
-    boxClass: "border-[#DDD6FE] bg-[#EDE9FE]/20",
-    pillClass: "bg-[#EDE9FE] text-[#5B21B6] border-[#DDD6FE]",
-    accentClass: "text-[#5B21B6]",
-    itemBorderClass: "border-[#DDD6FE]",
+    boxClass: "border-tone-accent-border bg-tone-accent-bg/20",
+    pillClass: "bg-tone-accent-bg text-tone-accent-fg border-tone-accent-border",
+    accentClass: "text-tone-accent-fg",
+    itemBorderClass: "border-tone-accent-border",
     canPromote: true,
   },
   {
@@ -70,10 +70,10 @@ const QUADRANT_CARDS = [
     description:
       "Itens com relação custo-benefício desfavorável. Devem ser descartados ou repensados.",
     Icon: AlertCircle,
-    boxClass: "border-[#FECACA] bg-[#FEE2E2]/20",
-    pillClass: "bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]",
-    accentClass: "text-[#B91C1C]",
-    itemBorderClass: "border-[#FECACA]",
+    boxClass: "border-tone-danger-border bg-tone-danger-bg/20",
+    pillClass: "bg-tone-danger-bg text-tone-danger-fg border-tone-danger-border",
+    accentClass: "text-tone-danger-fg",
+    itemBorderClass: "border-tone-danger-border",
     canPromote: false,
   },
 ];
@@ -125,7 +125,7 @@ function QuadrantCard({ config, items, canManageBacklog, onPromote }) {
                   </Button>
                 )
               ) : (
-                <span className="text-[11px] text-[#B91C1C] font-medium px-2 py-0.5 bg-[#FEE2E2] rounded shrink-0">
+                <span className="text-[11px] text-tone-danger-fg font-medium px-2 py-0.5 bg-tone-danger-bg rounded shrink-0">
                   Congelado
                 </span>
               )}
@@ -384,7 +384,7 @@ export function PriorizacaoPage() {
       {toastMessage && (
         <div
           role="status"
-          className="p-3 bg-[#DCFCE7] border border-[#22C55E] text-[#166534] rounded-lg text-xs font-semibold flex items-center justify-between animate-fadeIn"
+          className="p-3 bg-tone-success-bg border border-tone-success-solid text-tone-success-fg rounded-lg text-xs font-semibold flex items-center justify-between animate-fadeIn"
         >
           <span>{toastMessage}</span>
           <button
@@ -403,8 +403,8 @@ export function PriorizacaoPage() {
           role="status"
           className={`p-3.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
             aiNotice.type === "warning"
-              ? "bg-[#FEF3C7] border-[#F59E0B] text-[#7A4D00]"
-              : "bg-[#EDE9FE] border-[#C4B5FD] text-[#5B21B6]"
+              ? "bg-tone-warning-bg border-tone-warning-solid text-tone-warning-fg"
+              : "bg-tone-accent-bg border-tone-accent-fg text-tone-accent-fg"
           }`}
         >
           <span className="flex items-center gap-2">
@@ -437,7 +437,7 @@ export function PriorizacaoPage() {
           change="Ativos no catálogo"
           trend="positive"
           subtitle="1 voto por utilizador"
-          icon={<TrendingUp className="w-5 h-5 text-[#16A34A]" />}
+          icon={<TrendingUp className="w-5 h-5 text-tone-success-fg" />}
         />
 
         <MetricCard
@@ -446,7 +446,7 @@ export function PriorizacaoPage() {
           change="Triagem ativa"
           trend="neutral"
           subtitle="Aguardam decisão de produto"
-          icon={<Clock className="w-5 h-5 text-[#F59E0B]" />}
+          icon={<Clock className="w-5 h-5 text-tone-warning-fg" />}
         />
 
         <MetricCard
@@ -455,11 +455,11 @@ export function PriorizacaoPage() {
           change="Voto único"
           trend="neutral"
           subtitle="Votos atribuídos por si"
-          icon={<Zap className="w-5 h-5 text-[#8B5CF6]" />}
+          icon={<Zap className="w-5 h-5 text-tone-accent-fg" />}
         />
       </div>
 
-      <div className="bg-gradient-to-r from-[#EDE9FE] via-[#F3E8FF] to-[#FFE3DC] dark:from-[#2E1F4D] dark:via-[#261B3D] dark:to-[#3A1D19] border border-[#DDD6FE] dark:border-[#8B5CF6]/30 rounded-xl p-5 shadow-xs">
+      <div className="bg-gradient-to-r from-tone-accent-bg via-tone-accent-bg-soft to-brand-selection border border-tone-accent-border rounded-xl p-5 shadow-xs">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div className="w-10 h-10 rounded-lg bg-brand-action text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -470,7 +470,7 @@ export function PriorizacaoPage() {
                 <h2 className="text-base font-bold text-fg-primary">
                   Sugestões de IA para o próximo Sprint
                 </h2>
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#6D28D9] text-white">
+                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-tone-accent-solid text-white">
                   Gemini AI · Dados protegidos
                 </span>
               </div>
@@ -495,7 +495,7 @@ export function PriorizacaoPage() {
             )}
             <Button
               variant="primary"
-              className="text-xs h-10 px-4 bg-[#5B21B6] hover:bg-[#4C1D95]"
+              className="text-xs h-10 px-4 bg-tone-accent-solid hover:bg-tone-accent-solid/90 text-white"
               onClick={() => {
                 setSelectedQuadrant("quick_wins");
                 showToast(
@@ -527,7 +527,7 @@ export function PriorizacaoPage() {
               onClick={() => setSelectedQuadrant("ALL")}
               className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 selectedQuadrant === "ALL"
-                  ? "bg-fg-primary text-white"
+                  ? "bg-fg-primary text-bg-surface"
                   : "bg-bg-page text-fg-secondary hover:bg-border-subtle/50"
               }`}
             >
@@ -538,8 +538,8 @@ export function PriorizacaoPage() {
               onClick={() => setSelectedQuadrant("quick_wins")}
               className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 selectedQuadrant === "quick_wins"
-                  ? "bg-[#15803D] text-white"
-                  : "bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0]"
+                  ? "bg-tone-success-solid text-white"
+                  : "bg-tone-success-bg text-tone-success-fg border border-tone-success-border"
               }`}
             >
               Quick Wins (Alto Impacto / Baixo Esforço)
@@ -549,8 +549,8 @@ export function PriorizacaoPage() {
               onClick={() => setSelectedQuadrant("strategic")}
               className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 selectedQuadrant === "strategic"
-                  ? "bg-[#B45309] text-white"
-                  : "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]"
+                  ? "bg-tone-warning-bg text-tone-warning-fg border border-tone-warning-border ring-2 ring-tone-warning-solid"
+                  : "bg-tone-warning-bg text-tone-warning-fg border border-tone-warning-border"
               }`}
             >
               Apostas Estratégicas
@@ -664,10 +664,10 @@ export function PriorizacaoPage() {
                       <span
                         className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
                           item.impact === "Alto"
-                            ? "bg-[#DCFCE7] text-[#15803D]"
+                            ? "bg-tone-success-bg text-tone-success-fg"
                             : item.impact === "Médio"
-                              ? "bg-[#FEF3C7] text-[#B45309]"
-                              : "bg-[#FEE2E2] text-[#B91C1C]"
+                              ? "bg-tone-warning-bg text-tone-warning-fg"
+                              : "bg-tone-danger-bg text-tone-danger-fg"
                         }`}
                       >
                         {item.impact}
@@ -677,8 +677,8 @@ export function PriorizacaoPage() {
                     <td className="py-3 px-3 font-bold text-brand-action">{item.score} / 10</td>
                     <td className="py-3 px-3">
                       <div className="space-y-0.5">
-                        <span className="inline-flex items-center gap-1 text-[11px] text-[#5B21B6] bg-[#EDE9FE] px-2 py-0.5 rounded font-medium">
-                          <Sparkles className="w-3 h-3 text-[#8B5CF6] shrink-0" />
+                        <span className="inline-flex items-center gap-1 text-[11px] text-tone-accent-fg bg-tone-accent-bg px-2 py-0.5 rounded font-medium">
+                          <Sparkles className="w-3 h-3 text-tone-accent-fg shrink-0" />
                           <span>{item.aiRecommendation}</span>
                         </span>
                         {item.aiConfidence !== "—" && (

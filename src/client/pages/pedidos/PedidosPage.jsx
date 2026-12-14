@@ -17,11 +17,17 @@ import { useOptionalModal } from "../../context/ModalContext.jsx";
 import { NewPedidoHeader } from "../../components/layout/PagePrimitives.jsx";
 
 const CATEGORY_MAP = {
-  BUG: { label: "Bug", badgeClass: "bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]" },
-  MELHORIA: { label: "Melhoria", badgeClass: "bg-[#E0F2FE] text-[#0369A1] border-[#BAE6FD]" },
+  BUG: {
+    label: "Bug",
+    badgeClass: "bg-tone-danger-bg text-tone-danger-fg border-tone-danger-border",
+  },
+  MELHORIA: {
+    label: "Melhoria",
+    badgeClass: "bg-tone-info-bg text-tone-info-fg border-tone-info-border",
+  },
   NOVA_FUNCIONALIDADE: {
     label: "Nova Funcionalidade",
-    badgeClass: "bg-[#DCFCE7] text-[#15803D] border-[#BBF7D0]",
+    badgeClass: "bg-tone-success-bg text-tone-success-fg border-tone-success-border",
   },
 };
 
@@ -183,13 +189,13 @@ export function PedidosPage() {
       {voteFeedback && (
         <div
           role="status"
-          className="p-3 bg-[#DCFCE7] border border-[#22C55E] text-[#166534] rounded-lg text-xs font-medium flex items-center justify-between animate-fadeIn"
+          className="p-3 bg-tone-success-bg border border-tone-success-solid text-tone-success-fg rounded-lg text-xs font-medium flex items-center justify-between animate-fadeIn"
         >
           <span>{voteFeedback}</span>
           <button
             type="button"
             onClick={() => setVoteFeedback("")}
-            className="text-[#166534] hover:underline cursor-pointer"
+            className="text-tone-success-fg hover:underline cursor-pointer"
           >
             Dispensar
           </button>
@@ -220,7 +226,7 @@ export function PedidosPage() {
             onClick={() => setSelectedCategory("ALL")}
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
               selectedCategory === "ALL"
-                ? "bg-fg-primary text-white"
+                ? "bg-fg-primary text-bg-surface"
                 : "bg-bg-surface text-fg-secondary border border-border-subtle hover:bg-bg-page"
             }`}
           >
@@ -231,8 +237,8 @@ export function PedidosPage() {
             onClick={() => setSelectedCategory("BUG")}
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
               selectedCategory === "BUG"
-                ? "bg-[#DC2626] text-white"
-                : "bg-bg-surface text-[#DC2626] border border-[#FECACA] hover:bg-[#FEE2E2]/50"
+                ? "bg-tone-danger-solid text-white"
+                : "bg-bg-surface text-tone-danger-fg border border-tone-danger-border hover:bg-tone-danger-bg/50"
             }`}
           >
             Bug ({counts.bugs})
@@ -242,8 +248,8 @@ export function PedidosPage() {
             onClick={() => setSelectedCategory("MELHORIA")}
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
               selectedCategory === "MELHORIA"
-                ? "bg-[#0369A1] text-white"
-                : "bg-bg-surface text-[#0369A1] border border-[#BAE6FD] hover:bg-[#E0F2FE]/50"
+                ? "bg-tone-info-solid text-white"
+                : "bg-bg-surface text-tone-info-fg border border-tone-info-border hover:bg-tone-info-bg/50"
             }`}
           >
             Melhoria ({counts.melhorias})
@@ -253,8 +259,8 @@ export function PedidosPage() {
             onClick={() => setSelectedCategory("NOVA_FUNCIONALIDADE")}
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
               selectedCategory === "NOVA_FUNCIONALIDADE"
-                ? "bg-[#15803D] text-white"
-                : "bg-bg-surface text-[#15803D] border border-[#BBF7D0] hover:bg-[#DCFCE7]/50"
+                ? "bg-tone-success-solid text-white"
+                : "bg-bg-surface text-tone-success-fg border border-tone-success-border hover:bg-tone-success-bg/50"
             }`}
           >
             Nova Funcionalidade ({counts.novas})
@@ -373,7 +379,7 @@ export function PedidosPage() {
 
                         {/* User Story ligada se existir */}
                         {pedido.linkedStoryId && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-[#EDE9FE] text-[#5B21B6] border border-[#DDD6FE]">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-tone-accent-bg text-tone-accent-fg border border-tone-accent-border">
                             <ExternalLink className="w-3 h-3" />
                             {pedido.linkedStoryId}
                           </span>
@@ -466,7 +472,7 @@ export function PedidosPage() {
                       <button
                         type="button"
                         onClick={() => setPedidoToDelete(pedido)}
-                        className="p-2 rounded-lg text-fg-secondary hover:text-[#DC2626] hover:bg-[#FEE2E2] transition-colors cursor-pointer"
+                        className="p-2 rounded-lg text-fg-secondary hover:text-tone-danger-fg hover:bg-tone-danger-bg transition-colors cursor-pointer"
                         title="Eliminar pedido pendente"
                         aria-label={`Eliminar pedido ${pedido.id}`}
                       >

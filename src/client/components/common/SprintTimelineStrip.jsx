@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Calendar, Edit2, Plus } from "lucide-react";
 import { cn } from "../../utils/cn.js";
+import { formatShortDate } from "../../data/normalizers.js";
 
 const STATUS_META = {
   ATIVO: {
@@ -11,30 +12,23 @@ const STATUS_META = {
   },
   PLANEADO: {
     label: "Planeado",
-    pill: "bg-[#EDE9FE] dark:bg-[#2E1F4D] text-[#5B21B6] dark:text-[#C4B5FD]",
-    bar: "bg-[#8B5CF6]",
+    pill: "bg-tone-accent-bg text-tone-accent-fg",
+    bar: "bg-tone-accent-solid",
     ring: "border-border-subtle bg-bg-surface",
   },
   CONCLUIDO: {
     label: "Concluído",
-    pill: "bg-[#DCFCE7] dark:bg-[#123823] text-[#166534] dark:text-[#86EFAC]",
-    bar: "bg-[#22C55E]",
+    pill: "bg-tone-success-bg text-tone-success-fg",
+    bar: "bg-tone-success-solid",
     ring: "border-border-subtle bg-bg-surface",
   },
   CANCELADO: {
     label: "Cancelado",
-    pill: "bg-[#FEE2E2] dark:bg-[#451B1B] text-[#DC2626] dark:text-[#FCA5A5]",
-    bar: "bg-[#EF4444]",
+    pill: "bg-tone-danger-bg text-tone-danger-fg",
+    bar: "bg-tone-danger-solid",
     ring: "border-border-subtle bg-bg-page opacity-75",
   },
 };
-
-export function formatShortDate(dateValue) {
-  if (!dateValue) return "—";
-  const date = new Date(dateValue);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("pt-PT", { day: "2-digit", month: "short" });
-}
 
 const EMPTY_LIST = [];
 

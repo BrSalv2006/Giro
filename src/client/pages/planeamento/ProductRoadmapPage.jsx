@@ -301,7 +301,7 @@ export function ProductRoadmapPage() {
                 key={m.title}
                 className={`p-3.5 rounded-lg border flex items-center justify-between text-xs ${
                   m.status === "done"
-                    ? "border-[#BBF7D0] dark:border-[#22C55E]/40 bg-[#DCFCE7]/40 dark:bg-[#123823] text-[#166534] dark:text-[#86EFAC]"
+                    ? "border-tone-success-border bg-tone-success-bg/40 text-tone-success-fg"
                     : "border-brand-primary/30 bg-brand-selection/50 text-brand-action font-semibold"
                 }`}
               >
@@ -316,9 +316,7 @@ export function ProductRoadmapPage() {
                     {m.badge}
                   </span>
                 )}
-                {m.status === "done" && (
-                  <CheckCircle2 className="w-4 h-4 text-[#16A34A] dark:text-[#86EFAC]" />
-                )}
+                {m.status === "done" && <CheckCircle2 className="w-4 h-4 text-tone-success-fg" />}
               </div>
             ))}
           </div>
@@ -361,14 +359,12 @@ export function ProductRoadmapPage() {
             </div>
           ) : (
             sprints.map((sp) => {
-              const { leftPct, widthPct } = computeBarPlacement(
-                {
-                  startValue: sp.dataInicio,
-                  endValue: sp.dataFim,
-                  minMs,
-                  spanMs,
-                },
-              );
+              const { leftPct, widthPct } = computeBarPlacement({
+                startValue: sp.dataInicio,
+                endValue: sp.dataFim,
+                minMs,
+                spanMs,
+              });
               const startLabel = sp.dataInicio
                 ? new Date(sp.dataInicio).toLocaleDateString("pt-PT", {
                     day: "2-digit",
@@ -423,12 +419,12 @@ export function ProductRoadmapPage() {
                         style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                         className={`absolute top-0 h-full rounded-lg flex items-center justify-between px-2.5 text-[11px] font-bold text-white cursor-pointer ${
                           sp.estado === "CONCLUIDO"
-                            ? "bg-[#16A34A]"
+                            ? "bg-tone-success-solid"
                             : sp.estado === "ATIVO"
                               ? "bg-brand-action"
                               : sp.estado === "CANCELADO"
-                                ? "bg-[#DC2626]"
-                                : "bg-[#8B5CF6]"
+                                ? "bg-tone-danger-solid"
+                                : "bg-tone-accent-solid"
                         }`}
                       >
                         <span className="truncate">S{sp.numeroSprint}</span>
@@ -450,14 +446,12 @@ export function ProductRoadmapPage() {
             </div>
           ) : (
             filteredEpics.map((epic) => {
-              const { leftPct, widthPct } = computeBarPlacement(
-                {
-                  startValue: epic.dataInicio,
-                  endValue: epic.dataFim,
-                  minMs,
-                  spanMs,
-                },
-              );
+              const { leftPct, widthPct } = computeBarPlacement({
+                startValue: epic.dataInicio,
+                endValue: epic.dataFim,
+                minMs,
+                spanMs,
+              });
               return (
                 <div
                   key={epic.id}
@@ -497,12 +491,12 @@ export function ProductRoadmapPage() {
                       <div
                         className={`absolute top-0 h-full rounded-lg flex items-center justify-between px-3 text-[11px] font-bold text-white transition-all duration-300 ${
                           epic.statusBadge === "complete"
-                            ? "bg-[#16A34A]"
+                            ? "bg-tone-success-solid"
                             : epic.statusBadge === "development" || epic.statusBadge === "analysis"
                               ? "bg-brand-action"
                               : epic.statusBadge === "rejected"
-                                ? "bg-[#DC2626]"
-                                : "bg-[#707987]"
+                                ? "bg-tone-danger-solid"
+                                : "bg-border-control"
                         }`}
                         style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                       >

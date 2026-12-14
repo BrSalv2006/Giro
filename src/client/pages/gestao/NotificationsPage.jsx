@@ -154,13 +154,13 @@ export function NotificationsPage() {
           onClick={() => setActiveTab("nao-lidas")}
           className={`p-4 rounded-xl border bg-bg-surface cursor-pointer transition-all hover:shadow-sm ${
             activeTab === "nao-lidas"
-              ? "border-brand-action ring-1 ring-brand-action bg-[#FFE3DC]/20"
+              ? "border-brand-action ring-1 ring-brand-action bg-brand-selection/20"
               : "border-border-subtle"
           }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-fg-secondary">Não lidas</span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#FFE3DC] text-brand-action">
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-brand-selection text-brand-action">
               {counts.unread} novas
             </span>
           </div>
@@ -173,13 +173,13 @@ export function NotificationsPage() {
           onClick={() => setActiveTab("mencoes")}
           className={`p-4 rounded-xl border bg-bg-surface cursor-pointer transition-all hover:shadow-sm ${
             activeTab === "mencoes"
-              ? "border-[#8B5CF6] ring-1 ring-[#8B5CF6] bg-[#EDE9FE]/20"
+              ? "border-tone-accent-solid ring-1 ring-tone-accent-solid bg-tone-accent-bg/20"
               : "border-border-subtle"
           }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-fg-secondary">Menções diretas</span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#EDE9FE] text-[#5B21B6]">
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-tone-accent-bg text-tone-accent-fg">
               {counts.mentions} menções
             </span>
           </div>
@@ -200,7 +200,7 @@ export function NotificationsPage() {
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-fg-secondary">Total de notificações</span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#E4E5EA] text-fg-primary">
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-bg-disabled-emphasis text-fg-primary">
               {counts.all} no histórico
             </span>
           </div>
@@ -221,8 +221,8 @@ export function NotificationsPage() {
               onClick={() => setActiveTab("todas")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 activeTab === "todas"
-                  ? "bg-[#FFE3DC] text-brand-action font-semibold"
-                  : "bg-bg-page text-fg-secondary hover:text-fg-primary hover:bg-[#E4E5EA]"
+                  ? "bg-brand-selection text-brand-action font-semibold"
+                  : "bg-bg-page text-fg-secondary hover:text-fg-primary hover:bg-bg-disabled-emphasis"
               }`}
             >
               <span>Todas</span>
@@ -236,8 +236,8 @@ export function NotificationsPage() {
               onClick={() => setActiveTab("nao-lidas")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 activeTab === "nao-lidas"
-                  ? "bg-[#FFE3DC] text-brand-action font-semibold"
-                  : "bg-bg-page text-fg-secondary hover:text-fg-primary hover:bg-[#E4E5EA]"
+                  ? "bg-brand-selection text-brand-action font-semibold"
+                  : "bg-bg-page text-fg-secondary hover:text-fg-primary hover:bg-bg-disabled-emphasis"
               }`}
             >
               <span>Não lidas</span>
@@ -251,8 +251,8 @@ export function NotificationsPage() {
               onClick={() => setActiveTab("mencoes")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 activeTab === "mencoes"
-                  ? "bg-[#FFE3DC] text-brand-action font-semibold"
-                  : "bg-bg-page text-fg-secondary hover:text-fg-primary hover:bg-[#E4E5EA]"
+                  ? "bg-brand-selection text-brand-action font-semibold"
+                  : "bg-bg-page text-fg-secondary hover:text-fg-primary hover:bg-bg-disabled-emphasis"
               }`}
             >
               <span>Menções</span>
@@ -266,8 +266,8 @@ export function NotificationsPage() {
               onClick={() => setActiveTab("decisoes")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 activeTab === "decisoes"
-                  ? "bg-[#FFE3DC] text-brand-action font-semibold"
-                  : "bg-bg-page text-fg-secondary hover:text-fg-primary hover:bg-[#E4E5EA]"
+                  ? "bg-brand-selection text-brand-action font-semibold"
+                  : "bg-bg-page text-fg-secondary hover:text-fg-primary hover:bg-bg-disabled-emphasis"
               }`}
             >
               <span>Decisões</span>
@@ -281,8 +281,8 @@ export function NotificationsPage() {
               onClick={() => setActiveTab("bloqueios")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 activeTab === "bloqueios"
-                  ? "bg-[#FFE3DC] text-brand-action font-semibold"
-                  : "bg-bg-page text-fg-secondary hover:text-fg-primary hover:bg-[#E4E5EA]"
+                  ? "bg-brand-selection text-brand-action font-semibold"
+                  : "bg-bg-page text-fg-secondary hover:text-fg-primary hover:bg-bg-disabled-emphasis"
               }`}
             >
               <span>Bloqueios</span>
@@ -337,7 +337,7 @@ export function NotificationsPage() {
                                 {item.description}
                               </p>
                               <div className="flex items-center gap-2 pt-0.5">
-                                <span className="inline-block text-[11px] font-semibold text-brand-action bg-[#FFE3DC] px-2 py-0.5 rounded">
+                                <span className="inline-block text-[11px] font-semibold text-brand-action bg-brand-selection px-2 py-0.5 rounded">
                                   {item.refCode}
                                 </span>
                                 <button
@@ -387,11 +387,11 @@ export function NotificationsPage() {
               </p>
 
               {/* Ligação de Contexto (Figma 336:1540) */}
-              <div className="p-3 rounded-lg bg-[#FFE3DC] border border-[#F8C1B7]/60 flex items-center justify-between">
+              <div className="p-3 rounded-lg bg-brand-selection border border-brand-border/60 flex items-center justify-between">
                 <span className="text-xs font-semibold text-brand-action">
                   {selectedNotif.refCode}
                 </span>
-                <span className="text-[11px] text-brand-hover">
+                <span className="text-[11px] text-brand-action">
                   {dataContext.activeSprintLabel || "Sprint Ativo"}
                 </span>
               </div>

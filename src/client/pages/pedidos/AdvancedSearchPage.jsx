@@ -30,7 +30,7 @@ function HighlightText({ text = "", query = "" }) {
         part.toLowerCase() === query.toLowerCase() ? (
           <mark
             key={key}
-            className="bg-[#FFE3DC] text-brand-action font-semibold rounded-xs px-0.5"
+            className="bg-brand-selection text-brand-action font-semibold rounded-xs px-0.5"
           >
             {part}
           </mark>
@@ -203,7 +203,7 @@ export function AdvancedSearchPage() {
           />
           <h1 className="text-2xl lg:text-3xl font-bold text-fg-primary tracking-tight flex items-center gap-3">
             <span>Pesquisa Avançada</span>
-            <span className="text-xs px-2.5 py-0.5 rounded-full font-mono bg-[#DCFCE7] dark:bg-[#123823] text-[#166534] dark:text-[#86EFAC] border border-[#BBF7D0] dark:border-[#22C55E]/40">
+            <span className="text-xs px-2.5 py-0.5 rounded-full font-mono bg-tone-success-bg text-tone-success-fg border border-tone-success-border">
               Instantânea
             </span>
           </h1>
@@ -249,10 +249,6 @@ export function AdvancedSearchPage() {
                 <CloseIcon size={16} />
               </button>
             )}
-
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-1 text-[10px] font-mono font-medium text-fg-secondary bg-bg-page border border-border-subtle rounded-md">
-              ⌘K
-            </kbd>
           </div>
         </div>
 
@@ -264,7 +260,7 @@ export function AdvancedSearchPage() {
               key={suggestion}
               type="button"
               onClick={() => handlePillQuery(suggestion)}
-              className="px-2.5 py-1 rounded-md bg-bg-page hover:bg-[#FFE3DC] text-fg-primary hover:text-brand-action border border-border-subtle transition-colors cursor-pointer text-xs"
+              className="px-2.5 py-1 rounded-md bg-bg-page hover:bg-brand-selection text-fg-primary hover:text-brand-action border border-border-subtle transition-colors cursor-pointer text-xs"
             >
               {suggestion}
             </button>
@@ -287,7 +283,7 @@ export function AdvancedSearchPage() {
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   selectedCategory === cat.id
-                    ? "bg-[#FFE3DC] text-brand-action font-semibold ring-1 ring-[#F8C1B7]"
+                    ? "bg-brand-selection text-brand-action font-semibold ring-1 ring-brand-border"
                     : "bg-bg-page text-fg-secondary hover:text-fg-primary"
                 }`}
               >
@@ -347,10 +343,8 @@ export function AdvancedSearchPage() {
 
         {/* Indicador de desempenho */}
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-bg-surface border border-border-subtle shadow-2xs font-mono">
-          <span className="w-2 h-2 rounded-full bg-[#16A34A] animate-ping" />
-          <span className="text-[#166534] dark:text-[#86EFAC] font-medium">
-            ⚡ {searchLatencyMs}ms
-          </span>
+          <span className="w-2 h-2 rounded-full bg-tone-success-solid animate-ping" />
+          <span className="text-tone-success-fg font-medium">⚡ {searchLatencyMs}ms</span>
           <span className="text-fg-secondary">(resposta rápida em tempo real)</span>
         </div>
       </div>
@@ -393,12 +387,12 @@ export function AdvancedSearchPage() {
                     <span
                       className={`text-[11px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider ${
                         isPedido
-                          ? "bg-[#FFE3DC] text-brand-action"
+                          ? "bg-brand-selection text-brand-action"
                           : isStory
-                            ? "bg-[#EDE9FE] text-[#5B21B6]"
+                            ? "bg-tone-accent-bg text-tone-accent-fg"
                             : isNotif
-                              ? "bg-[#FEF3C7] text-[#7A4D00]"
-                              : "bg-[#DCFCE7] text-[#166534]"
+                              ? "bg-tone-warning-bg text-tone-warning-fg"
+                              : "bg-tone-success-bg text-tone-success-fg"
                       }`}
                     >
                       {isPedido && "Pedido"}
@@ -413,7 +407,7 @@ export function AdvancedSearchPage() {
                   <div className="flex items-center gap-3">
                     {item.status && <StatusBadge status={item.status} />}
                     {item.votes !== undefined && (
-                      <span className="text-xs font-semibold text-brand-action bg-[#FFE3DC] px-2 py-0.5 rounded">
+                      <span className="text-xs font-semibold text-brand-action bg-brand-selection px-2 py-0.5 rounded">
                         ▲ {item.votes} votos
                       </span>
                     )}

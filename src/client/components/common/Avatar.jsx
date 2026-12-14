@@ -1,9 +1,7 @@
 import { useState, useMemo } from "react";
 import { cn } from "../../utils/cn.js";
 
-/**
- * Size mappings for dimensions and font sizes
- */
+// Mapeamento de tamanhos e fontes do avatar
 const SIZE_MAP = {
   24: {
     container: "w-6 h-6",
@@ -43,11 +41,9 @@ const SIZE_MAP = {
   },
 };
 
-/**
- * Palette mapped to GIRO status & brand tokens for initial fallbacks
- */
+// Paleta de iniciais alinhada com os tokens do GIRO
 const COLOR_VARIANTS = [
-  { bg: "bg-[#FFE3DC]", text: "text-[#B93826]", border: "border-[#F8C1B7]" }, // Brand Coral
+  { bg: "bg-[#FFE3DC]", text: "text-[#B93826]", border: "border-[#F8C1B7]" }, // Coral da marca
   { bg: "bg-[#EDE9FE]", text: "text-[#5B21B6]", border: "border-[#DDD6FE]" }, // Purple
   { bg: "bg-[#FEF3C7]", text: "text-[#7A4D00]", border: "border-[#FDE68A]" }, // Amber
   { bg: "bg-[#DCFCE7]", text: "text-[#166534]", border: "border-[#BBF7D0]" }, // Green
@@ -72,17 +68,7 @@ function hashString(str) {
   return Math.abs(hash);
 }
 
-/**
- * Avatar Component
- *
- * @param {string} name - User display name
- * @param {string} [initials] - Optional explicit initials override
- * @param {string} src - Image URL
- * @param {24|28|32|36|40|48} size - Pixel size preset (default: 36)
- * @param {'circle'|'square'} shape - Shape style (default: 'circle')
- * @param {'online'|'busy'|'none'} status - Presence indicator dot (default: 'none')
- * @param {string} className - Additional CSS classes
- */
+// Avatar de utilizador com foto ou iniciais
 export function Avatar({
   name = "",
   initials: customInitials,
@@ -161,7 +147,7 @@ export function Avatar({
         )}
       </div>
 
-      {/* Status Presence Badge */}
+      {/* Indicador de estado de presença */}
       {status !== "none" && (
         <span
           role="status"

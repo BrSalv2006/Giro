@@ -2,18 +2,7 @@ import { useState } from "react";
 import { cn } from "../../utils/cn.js";
 import { ArrowUp } from "./Icons.jsx";
 
-/**
- * VoteCounter Component
- *
- * Enforces unique voting per user and feature request.
- *
- * @param {number} [votes=0] - Initial total vote count
- * @param {boolean} [initialVoted=false] - Whether current user has already voted
- * @param {Function} [onVote] - Callback (hasVoted: boolean, newCount: number) => void
- * @param {boolean} [disabled=false] - Disable interaction
- * @param {boolean} [allowToggle=true] - If true, clicking an already-voted item retracts the vote (0 or 1 vote per user). If false, it strictly locks after voting.
- * @param {string} [className] - Additional CSS classes
- */
+// Contador de voto único por utilizador e pedido
 export function VoteCounter({
   votes = 0,
   initialVoted = false,
@@ -27,7 +16,7 @@ export function VoteCounter({
   const [count, setCount] = useState(Number(votes) || 0);
   const [prevProps, setPrevProps] = useState({ initialVoted, votes });
 
-  // Synchronize internal state when props change (idiomatic React pattern avoiding cascading effects)
+  // Sincroniza o estado interno quando as props mudam sem efeitos em cascata
   if (prevProps.initialVoted !== initialVoted || prevProps.votes !== votes) {
     setPrevProps({ initialVoted, votes });
     setHasVoted(Boolean(initialVoted));
@@ -40,16 +29,16 @@ export function VoteCounter({
 
     if (hasVoted) {
       if (!allowToggle) {
-        // Enforce strict lock: prevents duplicate votes (RNF-SEG-03)
+        // Impede votos duplicados através de bloqueio estrito (RNF-SEG-03)
         return;
       }
-      // Retract single vote
+      // Retira o voto único
       const newCount = Math.max(0, count - 1);
       setHasVoted(false);
       setCount(newCount);
       onVote?.(false, newCount);
     } else {
-      // Cast single vote (RNF-SEG-03)
+      // Regista o voto único (RNF-SEG-03)
       const newCount = count + 1;
       setHasVoted(true);
       setCount(newCount);
@@ -74,29 +63,29 @@ export function VoteCounter({
       }
       title={tooltipText}
       className={cn(
-        // Base layout
+        // Estrutura base
         "group relative inline-flex flex-col items-center justify-center select-none",
         "min-w-[44px] min-h-[52px] px-2.5 py-1.5 rounded-lg border transition-all duration-150",
         "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-1",
-        // Unvoted state
+        // Estado sem voto
         !hasVoted && [
           "bg-bg-surface border-border-subtle text-fg-primary",
           "hover:bg-brand-selection hover:border-brand-primary hover:text-brand-action",
           "active:bg-brand-selection",
         ],
-        // Voted state
+        // Estado votado
         hasVoted && [
           "bg-brand-action border-brand-action text-white shadow-xs",
           "hover:bg-brand-hover hover:border-brand-hover",
           "active:bg-brand-pressed",
         ],
-        // Disabled state
+        // Estado desativado
         disabled && "opacity-50 cursor-not-allowed pointer-events-none",
         className,
       )}
       {...props}
     >
-      {/* Upward Vote Arrow */}
+      {/* Seta ascendente de voto */}
       <ArrowUp
         size={18}
         strokeWidth={hasVoted ? 2.5 : 2}
@@ -108,7 +97,7 @@ export function VoteCounter({
         )}
       />
 
-      {/* Vote Count */}
+      {/* Contagem de votos */}
       <span
         className={cn(
           "font-bold text-xs tracking-tight leading-none mt-1",

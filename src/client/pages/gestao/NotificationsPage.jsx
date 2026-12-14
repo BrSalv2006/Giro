@@ -104,7 +104,6 @@ export function NotificationsPage() {
 
   return (
     <div className="w-full space-y-6 select-none">
-      {/* 1. Cabeçalho da Página e Ações Globais (Figma 336:1424) */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
           <WorkspaceBreadcrumb
@@ -149,7 +148,6 @@ export function NotificationsPage() {
         </div>
       </div>
 
-      {/* 2. Resumo de Notificações (Figma 336:1433) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Card Não Lidas */}
         <div
@@ -213,7 +211,6 @@ export function NotificationsPage() {
         </div>
       </div>
 
-      {/* 3. Conteúdo Principal: Lista (8 cols) + Painel Contextual (4 cols) (Figma 336:1449) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Lado Esquerdo: Lista de Notificações com Separadores (Figma 336:1450) */}
         <div className="lg:col-span-8 bg-bg-surface rounded-xl border border-border-subtle p-5 shadow-xs space-y-4">
@@ -478,7 +475,6 @@ export function NotificationsPage() {
         </div>
       </div>
 
-      {/* 4. Nota de Demonstração (Figma 336:1557) */}
       <footer className="text-center py-2 border-t border-border-subtle/60 text-xs text-fg-secondary">
         <p>
           Dados de demonstração · As ações, leituras e filtros sincronizam dinamicamente com o

@@ -20,7 +20,6 @@ function SvgIcon({ size = 20, className, strokeWidth = 2, children, ...props }) 
   );
 }
 
-// 1. Search
 export function Search({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -30,7 +29,6 @@ export function Search({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 2. Home
 export function Home({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -40,7 +38,6 @@ export function Home({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 3. Profile
 export function Profile({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -54,7 +51,6 @@ export function User(props) {
   return <Profile {...props} />;
 }
 
-// 4. Bell
 export function Bell({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -64,7 +60,6 @@ export function Bell({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 5. Bookmark
 export function Bookmark({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -73,7 +68,6 @@ export function Bookmark({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 6. Mail
 export function Mail({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -83,7 +77,6 @@ export function Mail({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 7. Filter
 export function Filter({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -92,7 +85,6 @@ export function Filter({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 8. ChevronDown
 export function ChevronDown({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -101,7 +93,6 @@ export function ChevronDown({ size = 20, className, strokeWidth = 2, ...props })
   );
 }
 
-// 9. ChevronUp
 export function ChevronUp({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -110,7 +101,6 @@ export function ChevronUp({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 10. ChevronRight
 export function ChevronRight({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -119,7 +109,6 @@ export function ChevronRight({ size = 20, className, strokeWidth = 2, ...props }
   );
 }
 
-// 11. ChevronLeft
 export function ChevronLeft({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -128,7 +117,6 @@ export function ChevronLeft({ size = 20, className, strokeWidth = 2, ...props })
   );
 }
 
-// 12. Close
 export function Close({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -142,7 +130,6 @@ export function X(props) {
   return <Close {...props} />;
 }
 
-// 13. Check
 export function Check({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -151,7 +138,6 @@ export function Check({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 14. Plus
 export function Plus({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -161,7 +147,6 @@ export function Plus({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 15. Trash
 export function Trash({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -173,7 +158,6 @@ export function Trash({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 16. Edit
 export function Edit({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -183,7 +167,6 @@ export function Edit({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 17. LogOut
 export function LogOut({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -194,7 +177,6 @@ export function LogOut({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 18. ShieldCheck
 export function ShieldCheck({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -204,7 +186,6 @@ export function ShieldCheck({ size = 20, className, strokeWidth = 2, ...props })
   );
 }
 
-// 19. Sparkles
 export function Sparkles({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -217,7 +198,6 @@ export function Sparkles({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 20. Clock
 export function Clock({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -227,7 +207,6 @@ export function Clock({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 21. Calendar
 export function Calendar({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -239,7 +218,6 @@ export function Calendar({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 22. ArrowUp
 export function ArrowUp({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -249,7 +227,6 @@ export function ArrowUp({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 23. Eye
 export function Eye({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -259,7 +236,6 @@ export function Eye({ size = 20, className, strokeWidth = 2, ...props }) {
   );
 }
 
-// 24. AlertCircle
 export function AlertCircle({ size = 20, className, strokeWidth = 2, ...props }) {
   return (
     <SvgIcon size={size} strokeWidth={strokeWidth} className={className} {...props}>
@@ -270,7 +246,7 @@ export function AlertCircle({ size = 20, className, strokeWidth = 2, ...props })
   );
 }
 
-// Icon name aliases with "Icon" suffix for convenience
+// Aliases de ícones com sufixo "Icon"
 export {
   Search as SearchIcon,
   Home as HomeIcon,
@@ -329,10 +305,7 @@ const REGISTRY = {
   AlertCircle,
 };
 
-/**
- * Dynamic Icon dispatcher component
- * Usage: <Icon name="Bell" size={24} className="text-brand-primary" />
- */
+// Seletor dinâmico de ícones por nome
 export function Icon({ name, size = 20, className, ...props }) {
   if (!name) return null;
 

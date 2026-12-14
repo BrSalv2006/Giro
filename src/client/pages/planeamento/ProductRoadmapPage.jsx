@@ -79,9 +79,6 @@ function computeBarPlacement(startValue, endValue, minMs, spanMs) {
   return { leftPct, widthPct };
 }
 
-/**
- * ProductRoadmapPage Component
- */
 export function ProductRoadmapPage() {
   const { permissions } = useAuth();
   const modalContext = useOptionalModal();
@@ -210,7 +207,6 @@ export function ProductRoadmapPage() {
 
   return (
     <div className="min-h-full bg-bg-page p-6 lg:p-8 space-y-6">
-      {/* 1. Cabeçalho */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
           <h1 className="text-2xl lg:text-3xl font-bold text-fg-primary tracking-tight">Roadmap</h1>
@@ -246,7 +242,6 @@ export function ProductRoadmapPage() {
 
       <NoticeBanner message={notice} onDismiss={() => setNotice("")} />
 
-      {/* 2. Controlos */}
       <div className="bg-bg-surface border border-border-subtle rounded-xl p-4 shadow-xs">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
@@ -291,7 +286,6 @@ export function ProductRoadmapPage() {
         </div>
       </div>
 
-      {/* 3. Marcos Críticos */}
       {milestones.length > 0 && (
         <div className="bg-bg-surface border border-border-subtle rounded-xl p-4 shadow-xs">
           <div className="flex items-center gap-2 mb-3">
@@ -331,7 +325,6 @@ export function ProductRoadmapPage() {
         </div>
       )}
 
-      {/* 4. Visualização Gantt Dinâmica: Sprints + Épicos */}
       <div className="bg-bg-surface border border-border-subtle rounded-xl shadow-xs overflow-hidden">
         <div className="grid grid-cols-12 bg-bg-page/80 border-b border-border-subtle text-xs font-semibold text-fg-secondary">
           <div className="col-span-4 p-3 text-fg-primary border-r border-border-subtle">

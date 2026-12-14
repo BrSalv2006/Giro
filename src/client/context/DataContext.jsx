@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useCallback, useMemo, useEffect } from "react";
 import { useAuth } from "./AuthContext.jsx";
 import { ROLES, getRoleCode, getRoleLabel } from "./authConstants.js";
@@ -52,7 +51,7 @@ export function DataProvider({ children }) {
       try {
         localStorage.setItem(WORKSPACE_CONFIG_KEY, JSON.stringify(next));
       } catch {
-        // ignore storage errors
+        // Ignora erros de armazenamento local
       }
       return next;
     });
@@ -541,7 +540,7 @@ export function DataProvider({ children }) {
         try {
           sessionStorage.setItem(SESSION_MESSAGES_KEY, JSON.stringify(next));
         } catch {
-          // ignore storage errors
+          // Ignora erros de armazenamento local
         }
         return next;
       });

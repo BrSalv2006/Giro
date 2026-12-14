@@ -5,9 +5,7 @@ import { getRoleLabel } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
 import { WorkspaceBreadcrumb } from "../../components/layout/PagePrimitives.jsx";
 
-/**
- * Função utilitária para realçar as ocorrências da pesquisa (Live Highlight)
- */
+// Realça ocorrências do termo pesquisado no texto
 function splitHighlightParts(text, query) {
   const rawParts = text.split(
     new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"),
@@ -44,10 +42,7 @@ function HighlightText({ text = "", query = "" }) {
   );
 }
 
-/**
- * AdvancedSearchPage Component
- * Implementa UI-08 e cumpre com RNF-DES-02 (Tempo de resposta <200ms após 3 carateres)
- */
+// Pesquisa avançada UI-08 (RNF-DES-02: resposta < 200 ms)
 export function AdvancedSearchPage() {
   const navigate = useNavigate();
   const dataContext = useData();
@@ -149,17 +144,14 @@ export function AdvancedSearchPage() {
 
     let results = fullCorpus;
 
-    // 1. Filtragem por categoria
     if (selectedCategory !== "todos") {
       results = results.filter((item) => item.category === selectedCategory);
     }
 
-    // 2. Filtragem por estado (se aplicável ao tipo)
     if (statusFilter !== "todos") {
       results = results.filter((item) => item.status === statusFilter);
     }
 
-    // 3. Filtragem por texto se query >= 1
     if (q.length > 0) {
       results = results.filter((item) => {
         const titleMatch = (item.title || item.name || "").toLowerCase().includes(q);
@@ -173,7 +165,6 @@ export function AdvancedSearchPage() {
       });
     }
 
-    // 4. Ordenação
     if (sortBy === "votos") {
       results = results.toSorted((a, b) => (b.votes || 0) - (a.votes || 0));
     } else if (sortBy === "recentes") {
@@ -204,7 +195,6 @@ export function AdvancedSearchPage() {
 
   return (
     <div className="w-full space-y-6 select-none">
-      {/* 1. Cabeçalho da Página */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
           <WorkspaceBreadcrumb
@@ -232,7 +222,6 @@ export function AdvancedSearchPage() {
         </button>
       </div>
 
-      {/* 2. Barra de Pesquisa Principal */}
       <div className="p-5 rounded-2xl bg-bg-surface border border-border-subtle shadow-xs space-y-4">
         <div className="relative w-full">
           <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-fg-secondary">
@@ -282,7 +271,6 @@ export function AdvancedSearchPage() {
           ))}
         </div>
 
-        {/* 3. Barra de Filtros e Ordenação */}
         <div className="pt-2 border-t border-border-subtle flex flex-wrap items-center justify-between gap-3">
           {/* Categorias */}
           <div className="flex flex-wrap items-center gap-1.5">
@@ -344,7 +332,6 @@ export function AdvancedSearchPage() {
         </div>
       </div>
 
-      {/* 4. Contador de Resultados & Live Latency Benchmark (RNF-DES-02) */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs">
         <div className="text-fg-secondary">
           Encontrados{" "}
@@ -358,7 +345,7 @@ export function AdvancedSearchPage() {
           )}
         </div>
 
-        {/* Benchmark Pill */}
+        {/* Indicador de desempenho */}
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-bg-surface border border-border-subtle shadow-2xs font-mono">
           <span className="w-2 h-2 rounded-full bg-[#16A34A] animate-ping" />
           <span className="text-[#166534] dark:text-[#86EFAC] font-medium">
@@ -368,7 +355,6 @@ export function AdvancedSearchPage() {
         </div>
       </div>
 
-      {/* 5. Grelha de Resultados */}
       {searchResults.length === 0 ? (
         <div className="p-12 text-center bg-bg-surface rounded-2xl border border-border-subtle space-y-3">
           <div className="w-12 h-12 rounded-full bg-bg-page mx-auto flex items-center justify-center text-fg-secondary">
@@ -495,7 +481,6 @@ export function AdvancedSearchPage() {
         </div>
       )}
 
-      {/* 6. Modal / Drawer de Pré-visualização do Item Selecionado */}
       {selectedResult && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150"

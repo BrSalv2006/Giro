@@ -5,7 +5,7 @@ export { Checkbox, default as CheckboxDefault } from "./Checkbox.jsx";
 export { Toggle, default as ToggleDefault } from "./Toggle.jsx";
 export { StatusBadge, default as StatusBadgeDefault } from "./StatusBadge.jsx";
 
-// Cards, Visual Items and Identity Components
+// Cartões, itens visuais e identidade
 export * from "./Icons.jsx";
 export { default as Icon } from "./Icons.jsx";
 export { BrandLogo, default as BrandLogoDefault } from "./BrandLogo.jsx";

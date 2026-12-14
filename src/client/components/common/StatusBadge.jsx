@@ -1,9 +1,6 @@
 import { cn } from "../../utils/cn.js";
 
-/**
- * Mapeamento completo dos 5 estados de funcionalidade do GIRO
- * com cores exatas dos design tokens do Figma.
- */
+// Mapeamento dos 5 estados oficiais de funcionalidade
 const STATUS_CONFIG = {
   pending: {
     label: "Por analisar",
@@ -42,9 +39,7 @@ const STATUS_CONFIG = {
   },
 };
 
-/**
- * Normaliza variações de nomes e maiúsculas/minúsculas para a chave oficial.
- */
+// Normaliza variações de estado para a chave oficial
 const STATUS_ALIASES = {
   pending: "pending",
   submetido: "pending",
@@ -77,15 +72,7 @@ const STATUS_ALIASES = {
   bloqueado: "rejected",
 };
 
-/**
- * Badge de Estado de Funcionalidade para o GIRO.
- *
- * @param {'pending' | 'analysis' | 'development' | 'complete' | 'rejected'} status - Estado do pedido
- * @param {'pill' | 'subtle'} [style='pill'] - Formato do badge ('pill' = rounded-full, 'subtle' = rounded-md)
- * @param {boolean} [showDot=false] - Exibe um ponto indicador colorido ao lado do texto
- * @param {React.ReactNode} [children] - Sobrescreve o texto padrão do estado
- * @param {string} [className] - Classes Tailwind adicionais
- */
+// Badge de estado de funcionalidade do GIRO
 export function StatusBadge({
   status = "pending",
   style = "pill",

@@ -1,6 +1,4 @@
-/**
- * Constantes e perfis pré-definidos para teste rápido de papéis RBAC na plataforma GIRO
- */
+// Constantes de perfis e permissões RBAC da plataforma GIRO
 export const ROLES = {
   ADMIN: "ADMIN",
   PRODUCT_OWNER: "PRODUCT_OWNER",

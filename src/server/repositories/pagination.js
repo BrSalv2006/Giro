@@ -1,6 +1,4 @@
-/**
- * Clamps pagination parameters according to RNF-DES-03 (take in [1, 50], skip >= 0).
- */
+// Limita paginação conforme RNF-DES-03 (take em [1, 50], skip >= 0)
 export function normalizePagination({ skip = 0, take = 50 } = {}) {
   const parsedTake = Number(take);
   const parsedSkip = Number(skip);

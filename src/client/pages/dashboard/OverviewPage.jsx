@@ -12,10 +12,7 @@ import { Download, AlertTriangle, TrendingUp, Layers, CheckCircle2 } from "lucid
 import { useData } from "../../context/DataContext.jsx";
 import { useOptionalModal } from "../../context/ModalContext.jsx";
 
-/**
- * OverviewPage Component
- * Conforme Figma frame 325:1098 ("Visão geral", 1600x1200)
- */
+// Página de visão geral (Figma frame 325:1098)
 export function OverviewPage() {
   const dataContext = useData();
   const modalContext = useOptionalModal();
@@ -244,7 +241,6 @@ export function OverviewPage() {
 
   return (
     <div className="min-h-full bg-bg-page p-6 lg:p-8 space-y-6">
-      {/* 1. Introdução / Header da Página (Figma 325:1158) */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
           <div className="flex items-center gap-3">
@@ -295,7 +291,6 @@ export function OverviewPage() {
         </div>
       )}
 
-      {/* 2. Controlos do Dashboard (Figma 325:1165) */}
       <div className="bg-bg-surface border border-border-subtle rounded-xl p-4 lg:p-5 shadow-xs">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
@@ -352,7 +347,6 @@ export function OverviewPage() {
         </div>
       </div>
 
-      {/* 3. Linha de KPIs (Figma 325:1176 - 4 MetricCard components) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           title="Total de Pedidos"
@@ -391,7 +385,6 @@ export function OverviewPage() {
         />
       </div>
 
-      {/* 4. Grelha Principal de Análise (Figma 325:1225 & 325:1308) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Card 1: Distribuição de Pedidos por Estado (7 colunas em telas grandes) */}
         <div className="lg:col-span-7 bg-bg-surface border border-border-subtle rounded-xl p-5 shadow-xs flex flex-col justify-between">

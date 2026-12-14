@@ -38,10 +38,7 @@ export function formatShortDate(dateValue) {
 
 const EMPTY_LIST = [];
 
-/**
- * SprintTimelineStrip
- * Visual chronological timeline showing Sprint windows, dates, status, today marker, and point load.
- */
+// Cronograma visual de sprints com marcador do dia atual
 export function SprintTimelineStrip({
   sprints = EMPTY_LIST,
   stories = EMPTY_LIST,
@@ -120,7 +117,7 @@ export function SprintTimelineStrip({
         )}
       </div>
 
-      {/* Relative Timeline Bar */}
+      {/* Barra relativa da linha temporal */}
       {!compact && (
         <div className="relative h-9 rounded-lg bg-bg-page border border-border-subtle/80 px-2 flex items-center overflow-hidden">
           {todayPercent !== null && (
@@ -162,7 +159,7 @@ export function SprintTimelineStrip({
         </div>
       )}
 
-      {/* Sprint Cards Strip */}
+      {/* Faixa de cartões de sprint */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
         {orderedSprints.map((sp) => {
           const meta = STATUS_META[sp.estado] || STATUS_META.PLANEADO;

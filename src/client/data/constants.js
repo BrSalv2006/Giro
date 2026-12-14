@@ -19,7 +19,7 @@ export function loadWorkspaceConfig() {
       }
     }
   } catch {
-    // ignore storage errors
+    // Ignora erros de armazenamento local
   }
   return DEFAULT_WORKSPACE_CONFIG;
 }
@@ -104,7 +104,7 @@ export function loadInitialMessages() {
       if (parsed && typeof parsed === "object") return parsed;
     }
   } catch {
-    // ignore storage errors
+    // Ignora erros de armazenamento local
   }
   return EMPTY_MESSAGES;
 }

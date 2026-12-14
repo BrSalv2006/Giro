@@ -18,9 +18,6 @@ import {
   DataTableShell,
 } from "../../components/layout/PagePrimitives.jsx";
 
-/**
- * ProductBacklogPage Component
- */
 export function ProductBacklogPage() {
   const { permissions } = useAuth();
   const dataContext = useData();
@@ -154,7 +151,6 @@ export function ProductBacklogPage() {
 
   return (
     <div className="min-h-full bg-bg-page p-6 lg:p-8 space-y-6">
-      {/* 1. Cabeçalho */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
           <h1 className="text-2xl lg:text-3xl font-bold text-fg-primary tracking-tight">
@@ -198,7 +194,6 @@ export function ProductBacklogPage() {
         canManage={canManageLifecycle}
       />
 
-      {/* 2. Barra de Resumo e Filtros */}
       <div className="bg-bg-surface border border-border-subtle rounded-xl p-4 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-fg-primary">
@@ -263,7 +258,6 @@ export function ProductBacklogPage() {
         </div>
       </div>
 
-      {/* 3. Tabela de Product Backlog */}
       <DataTableShell
         columns={[
           { label: "Ordem", className: "py-3 px-3 w-12 text-center" },

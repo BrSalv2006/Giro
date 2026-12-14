@@ -2,9 +2,7 @@ import { cn } from "../../utils/cn.js";
 import { Avatar } from "./Avatar.jsx";
 import { AlertCircle, Sparkles } from "./Icons.jsx";
 
-/**
- * Priority badge color mapping
- */
+// Cores dos badges de prioridade
 function getPriorityStyle(priority) {
   if (!priority) return null;
   const p = priority.toString().toUpperCase();
@@ -17,19 +15,7 @@ function getPriorityStyle(priority) {
   return "bg-[#EDE9FE] text-[#5B21B6] border-[#DDD6FE]";
 }
 
-/**
- * StoryCard Component
- *
- * @param {string} code - User story code (e.g. "US-01", "RF-04")
- * @param {string} title - User story summary/title
- * @param {number} [storyPoints] - Effort points
- * @param {{ name: string, avatar?: string }} [assignee] - Assigned developer or PO
- * @param {boolean} [blocked=false] - Whether story has an active impediment
- * @param {string} [blockedReason] - Cause of blocker
- * @param {string} [priority] - Priority level ('P1', 'P2', 'P3', 'Must Have', etc.)
- * @param {Function} [onClick] - Click handler
- * @param {string} [className] - Additional CSS classes
- */
+// Cartão Kanban de User Story com progresso e bloqueios
 export function StoryCard({
   code,
   title,
@@ -61,18 +47,18 @@ export function StoryCard({
           : undefined
       }
       className={cn(
-        // Base container
+        // Contentor base
         "group bg-bg-surface border rounded-lg p-3.5 flex flex-col justify-between gap-2.5 transition-all duration-150",
         "border-border-subtle hover:border-border-control/70 hover:shadow-xs",
         isInteractive &&
           "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-        // Blocked state border accent
+        // Destaque de contorno para estado bloqueado
         blocked && "border-l-4 border-l-[#DC2626]",
         className,
       )}
       {...props}
     >
-      {/* Header: Code, Priority, Blocked Indicator */}
+      {/* Cabeçalho: código, prioridade e indicador de bloqueio */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-1.5 flex-wrap">
           {code && (
@@ -93,7 +79,7 @@ export function StoryCard({
           )}
         </div>
 
-        {/* Impediment Alert Badge */}
+        {/* Distintivo de alerta de impedimento */}
         {blocked && (
           <div
             className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FEE2E2] text-[#DC2626] border border-[#FECACA] text-[11px] font-semibold"
@@ -106,12 +92,12 @@ export function StoryCard({
         )}
       </div>
 
-      {/* Main Title */}
+      {/* Título principal */}
       <h4 className="font-medium text-sm text-fg-primary leading-snug line-clamp-2 my-0 group-hover:text-brand-action transition-colors">
         {title}
       </h4>
 
-      {/* Blocked Reason Note (if blocked) */}
+      {/* Nota com motivo do bloqueio (se bloqueada) */}
       {blocked && blockedReason && (
         <div className="text-xs text-[#DC2626] bg-[#FFE3DC]/50 border border-[#F8C1B7] rounded px-2.5 py-1 leading-tight flex items-start gap-1.5">
           <span className="font-semibold shrink-0">Motivo:</span>
@@ -119,9 +105,9 @@ export function StoryCard({
         </div>
       )}
 
-      {/* Footer: Story Points and Assignee Avatar */}
+      {/* Rodapé: pontos de história e avatar do responsável */}
       <div className="flex items-center justify-between gap-2 pt-1 border-t border-border-subtle/50 mt-1">
-        {/* Story Points */}
+        {/* Pontos de história */}
         {storyPoints !== undefined && storyPoints !== null ? (
           <div
             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-bg-page border border-border-subtle text-fg-secondary text-xs font-semibold"
@@ -134,7 +120,7 @@ export function StoryCard({
           <div />
         )}
 
-        {/* Assignee Avatar */}
+        {/* Avatar do responsável */}
         {assignee && (
           <div className="flex items-center gap-1.5" title={assignee.name || "Responsável"}>
             <span className="text-xs text-fg-secondary max-w-[120px] truncate hidden sm:inline">

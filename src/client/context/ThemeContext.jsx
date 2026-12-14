@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 
 const THEME_STORAGE_KEY = "giro_theme_v1";
@@ -9,7 +8,7 @@ function readInitialTheme() {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === "dark" || saved === "light") return saved;
   } catch {
-    // ignore storage errors
+    // Ignora erros de armazenamento local
   }
   return "light";
 }
@@ -34,7 +33,7 @@ export function ThemeProvider({ children }) {
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
-      // ignore storage errors
+      // Ignora erros de armazenamento local
     }
   }, [theme]);
 

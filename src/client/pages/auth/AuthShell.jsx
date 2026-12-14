@@ -54,10 +54,7 @@ export function AuthSuccessCard({ title, children, actions }) {
   );
 }
 
-/**
- * Shared responsive split-layout shell for authentication pages.
- * Adapts hero height to viewport (100dvh) so 100% zoom fits without scrollbars.
- */
+// Layout responsivo partilhado das páginas de autenticação
 export function AuthShell({ headerRight, heroSubtitle, ariaLabelledBy, children }) {
   return (
     <div className="min-h-dvh bg-bg-page flex flex-col justify-between px-4 py-3 sm:px-6 sm:py-4 lg:px-8 select-none">

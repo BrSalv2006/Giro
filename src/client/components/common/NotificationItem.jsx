@@ -1,9 +1,7 @@
 import { cn } from "../../utils/cn.js";
 import { Bell, ArrowUp, Mail, AlertCircle, Check, Close, Sparkles } from "./Icons.jsx";
 
-/**
- * Type-to-icon mapping for GIRO notification categories
- */
+// Mapeamento de tipos de notificação para ícones
 function renderTypeIcon(type, density) {
   const iconSize = density === "compact" ? 14 : 16;
 
@@ -49,21 +47,7 @@ function renderTypeIcon(type, density) {
   }
 }
 
-/**
- * NotificationItem Component
- *
- * @param {string|number} id - Unique notification ID
- * @param {string} title - Main notification headline
- * @param {string|React.ReactNode} [description] - Detailed message text
- * @param {string} [timestamp] - Formatted time (e.g. "há 5 min")
- * @param {boolean} [read=false] - Read/unread state
- * @param {'detailed'|'compact'} [density='detailed'] - Display density
- * @param {'vote'|'status'|'impediment'|'comment'|'ai'|'info'|'system'} [type='info'] - Category of notification
- * @param {Function} [onMarkRead] - Callback (id) => void
- * @param {Function} [onDismiss] - Callback (id) => void
- * @param {Function} [onClick] - Click handler on whole item
- * @param {string} [className] - Additional CSS classes
- */
+// Item de notificação com estado de leitura e ação
 export function NotificationItem({
   id,
   title,
@@ -103,11 +87,11 @@ export function NotificationItem({
       role="article"
       aria-label={`${read ? "Notificação lida:" : "Notificação não lida:"} ${title}`}
       className={cn(
-        // Base container
+        // Contentor base
         "group relative flex items-start justify-between gap-3 border rounded-lg transition-all duration-150 select-none",
         "bg-bg-surface border-border-subtle hover:border-border-control/60 hover:shadow-xs",
         isCompact ? "p-2.5 gap-2" : "p-3.5 gap-3",
-        // Unread visual accent & styling
+        // Destaque visual para notificação não lida
         !read && "bg-blue-50/20 border-l-4 border-l-[#005FCC]",
         read && "opacity-80 hover:opacity-100",
         (onClick || !read) && "cursor-pointer",
@@ -115,9 +99,9 @@ export function NotificationItem({
       )}
       {...props}
     >
-      {/* Left side: Blue unread dot + Type Icon */}
+      {/* Esquerda: ponto azul de não lida e ícone do tipo */}
       <div className="flex items-center gap-2 pt-0.5 shrink-0">
-        {/* Visual blue dot indicator for unread */}
+        {/* Indicador visual azul para notificação não lida */}
         <span
           className={cn(
             "rounded-full transition-opacity",
@@ -131,7 +115,7 @@ export function NotificationItem({
         {renderTypeIcon(type, density)}
       </div>
 
-      {/* Center: Title, Description, Timestamp */}
+      {/* Centro: título, descrição e data/hora */}
       <div className="flex-1 min-w-0 flex flex-col gap-0.5">
         <div className="flex items-baseline justify-between gap-2">
           <h5
@@ -168,7 +152,7 @@ export function NotificationItem({
         )}
       </div>
 
-      {/* Right: Actions (Mark Read, Dismiss) */}
+      {/* Direita: ações (marcar como lida, dispensar) */}
       <div className="flex items-center gap-1 shrink-0 pt-0.5 opacity-70 group-hover:opacity-100 transition-opacity">
         {!read && onMarkRead && (
           <button

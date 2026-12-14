@@ -2,22 +2,7 @@ import React, { useRef, useEffect, useId } from "react";
 import { Check, Minus, AlertCircle } from "lucide-react";
 import { cn } from "../../utils/cn.js";
 
-/**
- * Componente Checkbox acessível e customizado do GIRO.
- * Suporta estados: desmarcado, marcado, indeterminado, com erro e desativado.
- *
- * @param {boolean} [checked] - Estado marcado (controlado)
- * @param {boolean} [defaultChecked] - Estado marcado inicial (não controlado)
- * @param {boolean} [indeterminate=false] - Estado indeterminado (marca intermediária)
- * @param {(e: React.ChangeEvent<HTMLInputElement>) => void} [onChange] - Callback disparado na alteração
- * @param {React.ReactNode} [label] - Etiqueta ao lado do checkbox
- * @param {React.ReactNode} [helperText] - Texto explicativo adicional
- * @param {string | boolean} [error] - Mensagem ou indicador de erro
- * @param {boolean} [disabled=false] - Desativa a interação
- * @param {string} [id] - ID do elemento de entrada
- * @param {string} [className] - Classes Tailwind adicionais para a caixa visual
- * @param {string} [containerClassName] - Classes Tailwind para o container
- */
+// Checkbox acessível com suporte a estado indeterminado e erro
 export const Checkbox = React.forwardRef(function Checkbox(
   {
     checked,

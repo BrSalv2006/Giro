@@ -54,7 +54,6 @@ export function TraceabilityMatrixPage() {
 
   return (
     <div className="min-h-full bg-bg-page p-6 lg:p-8 space-y-6">
-      {/* 1. Introdução / Cabeçalho (Figma 325:2722) */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
           <h1 className="text-2xl lg:text-3xl font-bold text-fg-primary tracking-tight">
@@ -80,7 +79,6 @@ export function TraceabilityMatrixPage() {
         </div>
       )}
 
-      {/* 2. Linha de KPIs de Rastreabilidade (4 MetricCards conforme Figma) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           title="Requisitos na matriz"
@@ -117,7 +115,6 @@ export function TraceabilityMatrixPage() {
         />
       </div>
 
-      {/* 3. Filtros e Pesquisa */}
       <div className="bg-bg-surface border border-border-subtle rounded-xl p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="flex-1">
           <TextField
@@ -173,7 +170,6 @@ export function TraceabilityMatrixPage() {
         </div>
       </div>
 
-      {/* 4. Tabela Interativa de Rastreabilidade */}
       <div className="bg-bg-surface border border-border-subtle rounded-xl shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">

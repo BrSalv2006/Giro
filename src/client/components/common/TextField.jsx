@@ -2,19 +2,7 @@ import React, { useId, useState } from "react";
 import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { cn } from "../../utils/cn.js";
 
-/**
- * Campo de texto reutilizável do GIRO com suporte a estados de erro, foco, ícones e desativado.
- *
- * @param {React.ReactNode} [label] - Etiqueta do campo
- * @param {string | boolean} [error] - Mensagem de erro ou booleano indicando erro
- * @param {React.ReactNode} [helperText] - Texto auxiliar exibido quando não há erro
- * @param {React.ReactNode} [icon] - Ícone (Lucide icon ou componente)
- * @param {'left' | 'right'} [iconPosition='left'] - Posição do ícone
- * @param {boolean} [disabled=false] - Desativa o campo
- * @param {boolean} [required=false] - Indica campo obrigatório
- * @param {string} [className] - Classes Tailwind para o input
- * @param {string} [containerClassName] - Classes Tailwind para o container exterior
- */
+// Campo de texto reutilizável com suporte a erro, ícones e password
 export function FieldFeedback({ errorMessage, errorId, helperText, helperId }) {
   if (errorMessage) {
     return (

@@ -137,10 +137,7 @@ function QuadrantCard({ config, items, canManageBacklog, onPromote }) {
   );
 }
 
-/**
- * PriorizacaoPage Component
- * Conforme Figma frame 325:1640 ("Painel de Priorização e Votação", 1600x1200)
- */
+// Painel de priorização e votação (Figma frame 325:1640)
 export function PriorizacaoPage() {
   const authContext = useAuth();
   const dataContext = useData();
@@ -377,7 +374,6 @@ export function PriorizacaoPage() {
 
   return (
     <div className="min-h-full bg-bg-page p-6 lg:p-8 space-y-6">
-      {/* 1. Introdução / Cabeçalho da Página (Figma 325:1640) */}
       <NewPedidoHeader
         title="Priorização e Votação"
         description="Dê voz à equipa e transforme os pedidos com maior impacto em prioridades de produto."
@@ -425,7 +421,6 @@ export function PriorizacaoPage() {
         </div>
       )}
 
-      {/* 2. Linha de KPIs (4 MetricCards conforme Figma) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           title="Pedidos da comunidade"
@@ -464,7 +459,6 @@ export function PriorizacaoPage() {
         />
       </div>
 
-      {/* 3. Banner de Recomendações de IA */}
       <div className="bg-gradient-to-r from-[#EDE9FE] via-[#F3E8FF] to-[#FFE3DC] dark:from-[#2E1F4D] dark:via-[#261B3D] dark:to-[#3A1D19] border border-[#DDD6FE] dark:border-[#8B5CF6]/30 rounded-xl p-5 shadow-xs">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
@@ -515,7 +509,6 @@ export function PriorizacaoPage() {
         </div>
       </div>
 
-      {/* 4. Matriz 2x2: Valor vs Esforço (Visual Interativo) */}
       <div className="bg-bg-surface border border-border-subtle rounded-xl p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border-subtle">
           <div>
@@ -579,7 +572,6 @@ export function PriorizacaoPage() {
         </div>
       </div>
 
-      {/* 5. Tabela de Classificação e Priorização com Votação */}
       <div className="bg-bg-surface border border-border-subtle rounded-xl p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border-subtle">
           <div>

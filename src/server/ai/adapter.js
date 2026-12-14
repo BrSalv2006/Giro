@@ -1,9 +1,6 @@
 import { sanitizeText } from "../security/sanitize.js";
 
-/**
- * Strips XSS payloads and common PII patterns (emails, phones, NIF/CC, personal contacts)
- * before any text leaves the backend boundary (RNF-SEG-05).
- */
+// Remove XSS e PII (e-mails, telefones, NIFs) antes de enviar dados à IA
 export function sanitizePII(text) {
   if (typeof text !== "string") return "";
   let clean = sanitizeText(text);

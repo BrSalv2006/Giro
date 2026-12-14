@@ -11,5 +11,5 @@ export { TeamSettingsPage } from "./gestao/TeamSettingsPage.jsx";
 export { ProfilePage } from "./gestao/ProfilePage.jsx";
 export { NotificationsPage } from "./gestao/NotificationsPage.jsx";
 
-// Auth Pages
+// Páginas de autenticação
 export { LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage } from "./auth/index.js";

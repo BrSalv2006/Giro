@@ -30,12 +30,7 @@ const DEFAULT_AGILE_DESC =
 
 const MAX_TITLE_LENGTH = 120;
 
-/**
- * CreateStoryModal Component
- * Matches Figma frame 342:2074 ("Janela Criar user story", 680x852).
- * Formulates user stories with standard agile template, acceptance criteria,
- * sprint destination, team assignees, priority and estimation.
- */
+// Modal de criação de User Story (Figma frame 342:2074)
 export function CreateStoryModal() {
   const { isCreateStoryModalOpen, closeCreateStoryModal } = useModal();
   const { currentUser, roleLabel } = useAuth();
@@ -247,7 +242,6 @@ export function CreateStoryModal() {
         className="w-full max-w-[680px] bg-bg-surface rounded-2xl border border-border-subtle shadow-xl overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* 1. Header do Modal */}
         <ModalHeader
           titleId="modal-create-story-title"
           title="Criar User Story"
@@ -256,7 +250,6 @@ export function CreateStoryModal() {
           onClose={handleClose}
         />
 
-        {/* 2. Formulário / Corpo */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
           {errors.submit && (
             <div
@@ -345,7 +338,6 @@ export function CreateStoryModal() {
           </div>
         </form>
 
-        {/* 3. Rodapé com Informação do Criador e Ações */}
         <div className="px-6 py-4 border-t border-border-subtle bg-bg-page flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 select-none">
           <div className="hidden sm:flex items-center gap-2.5 text-xs text-fg-secondary min-w-0">
             <Avatar name={currentUser?.name || "Utilizador"} size={28} />

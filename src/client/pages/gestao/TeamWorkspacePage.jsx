@@ -180,7 +180,6 @@ export function TeamWorkspacePage() {
 
   return (
     <div className="w-full space-y-6">
-      {/* 1. Cabeçalho Superior */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
           <div className="flex items-center gap-2 text-xs text-fg-secondary mb-1">
@@ -223,7 +222,6 @@ export function TeamWorkspacePage() {
         </div>
       </div>
 
-      {/* 2. Resumo do Sprint Ativo & Próximo Ritual Scrum */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Card: Contexto do Sprint */}
         <section className="lg:col-span-7 bg-bg-surface border border-border-subtle rounded-2xl p-5 shadow-xs space-y-4">
@@ -334,7 +332,6 @@ export function TeamWorkspacePage() {
         </section>
       </div>
 
-      {/* 3. Área Principal */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 space-y-6">
           <section className="bg-bg-surface border border-border-subtle rounded-2xl shadow-xs overflow-hidden">

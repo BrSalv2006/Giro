@@ -59,10 +59,7 @@ const TeamSettingsPage = lazyPage(
 );
 const ProfilePage = lazyPage(() => import("./pages/gestao/ProfilePage.jsx"), "ProfilePage");
 
-/**
- * GIRO Application Root
- * Configures global Context Providers and React Router DOM routes.
- */
+// Raiz da aplicação GIRO com providers e rotas protegidas
 export default function App() {
   return (
     <ThemeProvider>
@@ -86,28 +83,20 @@ export default function App() {
                       </ProtectedRoute>
                     }
                   >
-                    {/* 1. Visão Geral (Dashboard Analítico) */}
                     <Route index element={<OverviewPage />} />
 
-                    {/* 2. Pedidos de Funcionalidades */}
                     <Route path="pedidos" element={<PedidosPage />} />
 
-                    {/* 3. Painel de Priorização e Votação */}
                     <Route path="priorizacao" element={<PriorizacaoPage />} />
 
-                    {/* 4. Product Backlog */}
                     <Route path="backlog" element={<ProductBacklogPage />} />
 
-                    {/* 5. Quadro de Sprint e Backlog (Kanban) */}
                     <Route path="sprint" element={<SprintKanbanPage />} />
 
-                    {/* 6. Roadmap do Produto (Gantt & Releases) */}
                     <Route path="roadmap" element={<ProductRoadmapPage />} />
 
-                    {/* 7. Team Workspace (Comunicação e Colaboração) */}
                     <Route path="team" element={<TeamWorkspacePage />} />
 
-                    {/* 8. Matriz de Rastreabilidade de Requisitos */}
                     <Route path="rastreabilidade" element={<TraceabilityMatrixPage />} />
 
                     {/* Rotas Auxiliares e Utilitárias */}

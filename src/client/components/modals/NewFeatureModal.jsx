@@ -20,12 +20,7 @@ const CATEGORY_OPTIONS = [
 
 const MAX_TITLE_LENGTH = 120;
 
-/**
- * NewFeatureModal Component
- * Matches Figma frame 342:2327 ("Janela Novo pedido", 680x700).
- * Handles creation of new user requests with validation, category tagging,
- * and automatic attribution to the current team and author.
- */
+// Modal de submissão de pedido com deteção de semelhantes (CA2.1)
 export function NewFeatureModal() {
   const navigate = useNavigate();
   const { isNewFeatureModalOpen, closeNewFeatureModal } = useModal();
@@ -194,7 +189,6 @@ export function NewFeatureModal() {
         className="w-full max-w-[680px] bg-bg-surface rounded-2xl border border-border-subtle shadow-xl overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* 1. Header do Modal */}
         <ModalHeader
           titleId="modal-new-pedido-title"
           title="Novo Pedido de Funcionalidade"
@@ -203,7 +197,6 @@ export function NewFeatureModal() {
           onClose={handleClose}
         />
 
-        {/* 2. Formulário / Corpo */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
           {errors.submit && (
             <div
@@ -344,9 +337,8 @@ export function NewFeatureModal() {
           </div>
         </form>
 
-        {/* 3. Rodapé com Informação do Criador e Ações */}
         <div className="px-6 py-4 border-t border-border-subtle bg-bg-page flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 select-none">
-          {/* Creator Footer */}
+          {/* Rodapé do criador */}
           <div className="hidden sm:flex items-center gap-2.5 text-xs text-fg-secondary min-w-0">
             <Avatar name={currentUser?.name || "Utilizador"} size={28} />
             <span className="truncate">

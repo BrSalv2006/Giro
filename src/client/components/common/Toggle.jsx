@@ -1,22 +1,7 @@
 import { useState, useId } from "react";
 import { cn } from "../../utils/cn.js";
 
-/**
- * Componente Toggle / Switch reutilizável e acessível do GIRO.
- * Estilo visual refinado Figma/iOS com transições fluidas e estados completos.
- *
- * @param {boolean} [checked] - Estado do switch (modo controlado)
- * @param {boolean} [defaultChecked=false] - Estado inicial (modo não controlado)
- * @param {(checked: boolean, event: React.MouseEvent | React.KeyboardEvent) => void} [onChange] - Disparado na alteração
- * @param {React.ReactNode} [label] - Rótulo do toggle
- * @param {React.ReactNode} [description] - Descrição ou texto de suporte
- * @param {React.ReactNode} [helperText] - Alias para description
- * @param {'sm' | 'md' | 'lg'} [size='md'] - Dimensão do toggle
- * @param {boolean} [disabled=false] - Desativa a alternância
- * @param {string} [id] - Identificador único
- * @param {string} [className] - Classes Tailwind adicionais para o track
- * @param {string} [containerClassName] - Classes Tailwind para o container
- */
+// Interruptor Toggle acessível com tamanhos sm e md
 export function Toggle({
   checked: checkedProp,
   defaultChecked = false,

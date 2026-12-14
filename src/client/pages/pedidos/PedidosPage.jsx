@@ -35,10 +35,7 @@ const STATUS_SELECT_OPTIONS = [
   { value: "rejected", label: "Rejeitado" },
 ];
 
-/**
- * PedidosPage Component
- * Conforme Figma frame 325:1443 ("Pedidos de funcionalidades", 1600x1200)
- */
+// Página de pedidos de funcionalidades (Figma frame 325:1443)
 export function PedidosPage() {
   const [searchParams] = useSearchParams();
   const authContext = useAuth();
@@ -176,7 +173,6 @@ export function PedidosPage() {
 
   return (
     <div className="min-h-full bg-bg-page p-6 lg:p-8 space-y-6">
-      {/* 1. Cabeçalho / Introdução da Página (Figma 325:1443) */}
       <NewPedidoHeader
         title="Pedidos"
         description="Explore pedidos, consulte o histórico e descubra ideias antes de criar um novo pedido."
@@ -216,7 +212,6 @@ export function PedidosPage() {
         </div>
       )}
 
-      {/* 2. Barra de Filtros e Categorias (Figma 325:1443) */}
       <div className="space-y-4">
         {/* Pills de Categoria */}
         <div className="flex flex-wrap items-center gap-2">
@@ -302,7 +297,6 @@ export function PedidosPage() {
         </div>
       </div>
 
-      {/* 3. Lista de Pedidos de Funcionalidades */}
       <div className="space-y-3">
         <div className="flex items-center justify-between text-xs text-fg-secondary px-1">
           <span>
@@ -353,7 +347,7 @@ export function PedidosPage() {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   {/* Lado Esquerdo: VoteCounter + Informação Principal */}
                   <div className="flex items-start gap-4 flex-1">
-                    {/* VoteCounter RNF-SEG-03 */}
+                    {/* Contador de votos RNF-SEG-03 */}
                     <div className="shrink-0 pt-0.5">
                       <VoteCounter
                         votes={pedido.voteCount || 0}
@@ -374,7 +368,7 @@ export function PedidosPage() {
                         >
                           {catInfo.label}
                         </span>
-                        {/* Lifecycle StatusBadge */}
+                        {/* Distintivo de estado do ciclo de vida */}
                         <StatusBadge status={pedido.status} />
 
                         {/* User Story ligada se existir */}

@@ -432,7 +432,7 @@ export function OverviewPage() {
                       {row.count} {row.count === 1 ? "pedido" : "pedidos"} ({row.pct}%)
                     </span>
                   </div>
-                  <div className="w-full bg-[#E4E5EA] h-2 rounded-full overflow-hidden">
+                  <div className="w-full bg-bg-disabled-emphasis h-2 rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{ width: `${row.pct}%`, backgroundColor: row.color }}

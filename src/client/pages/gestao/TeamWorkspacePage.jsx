@@ -293,7 +293,7 @@ export function TeamWorkspacePage() {
         </section>
 
         {/* Card: Próximo Ritual Scrum */}
-        <section className="lg:col-span-5 bg-gradient-to-br from-brand-selection/65 via-white to-tone-accent-bg/55 border border-brand-border rounded-2xl p-5 shadow-xs flex flex-col justify-between space-y-4">
+        <section className="lg:col-span-5 bg-gradient-to-br from-brand-selection/65 via-bg-surface to-tone-accent-bg/55 border border-brand-border rounded-2xl p-5 shadow-xs flex flex-col justify-between space-y-4">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-brand-action">

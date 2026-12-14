@@ -148,6 +148,7 @@ npm run dev
 | `SUPABASE_PUBLISHABLE_KEY` |         Sim | —                       | Chave pública (_publishable_) do projeto Supabase                              |
 | `FRONTEND_ORIGIN`          |         Não | `http://localhost:5173` | Origem autorizada pelo CORS (`credentials: true`)                              |
 | `RATE_LIMIT_MAX`           |         Não | `100`                   | Número máximo de pedidos por IP em cada janela de 15 minutos                   |
+
 ## Comandos
 
 ```powershell

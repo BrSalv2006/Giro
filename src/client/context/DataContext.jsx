@@ -489,10 +489,7 @@ export function DataProvider({ children }) {
       if (!story?.backendId) throw new Error("User Story não encontrada");
       const payload = { ...data };
       if ("idSprint" in payload || "target" in payload || "sprint" in payload) {
-        if ("idSprint" in payload) {
-          delete payload.target;
-          delete payload.sprint;
-        } else {
+        if (!("idSprint" in payload)) {
           const matchedSprint = sprints.find(
             (sp) =>
               `Sprint ${sp.numeroSprint}` === payload.target ||
@@ -500,9 +497,9 @@ export function DataProvider({ children }) {
               sp.idSprint === payload.sprint,
           );
           payload.idSprint = matchedSprint ? matchedSprint.idSprint : null;
-          delete payload.target;
-          delete payload.sprint;
         }
+        delete payload.target;
+        delete payload.sprint;
       }
       await apiRequest(`/user-stories/${story.backendId}`, {
         method: "PATCH",

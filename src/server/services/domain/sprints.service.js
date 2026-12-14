@@ -95,7 +95,7 @@ export function sprintsService(repo) {
       const updated = await repo.update("Sprint", sprintId, sprintPatch);
 
       if (closingSprint) {
-        const stories = (await listAll(repo, "UserStory")).filter((s) => s.idSprint === sprintId);
+        const stories = await listAll(repo, "UserStory", { idSprint: sprintId });
         const incompleteStories = stories.filter((s) => s.estadoTecnico !== "CONCLUIDO");
         await Promise.all(
           incompleteStories.map((story) =>
@@ -129,7 +129,7 @@ export function sprintsService(repo) {
       const sprint = await repo.findById("Sprint", sprintId);
       if (!sprint) throw httpError(404, "Sprint não encontrado");
 
-      const stories = (await listAll(repo, "UserStory")).filter((s) => s.idSprint === sprintId);
+      const stories = await listAll(repo, "UserStory", { idSprint: sprintId });
       await Promise.all(
         stories.map((story) =>
           repo.update("UserStory", story.idTarefa, {

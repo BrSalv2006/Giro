@@ -106,9 +106,6 @@ export function GlobalHeader() {
         >
           <Search className="w-4 h-4 text-fg-secondary" aria-hidden="true" />
           <span className="hidden sm:inline">Pesquisar pedidos, histórias...</span>
-          <kbd className="hidden lg:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-medium text-fg-secondary bg-bg-surface border border-border-subtle rounded">
-            ⌘K
-          </kbd>
         </button>
 
         <div className="relative" ref={notificationsRef}>

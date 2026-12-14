@@ -249,10 +249,6 @@ export function AdvancedSearchPage() {
                 <CloseIcon size={16} />
               </button>
             )}
-
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-1 text-[10px] font-mono font-medium text-fg-secondary bg-bg-page border border-border-subtle rounded-md">
-              ⌘K
-            </kbd>
           </div>
         </div>
 

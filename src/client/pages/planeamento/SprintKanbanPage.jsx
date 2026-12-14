@@ -4,7 +4,6 @@ import {
   Button,
   Select,
   TextField,
-  Avatar,
   SprintTimelineStrip,
   PlusIcon,
   SearchIcon,
@@ -22,6 +21,8 @@ import { useAuth, getRoleLabel } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
 import { useOptionalModal } from "../../context/ModalContext.jsx";
 import { NoticeBanner, CreateStoryAction } from "../../components/layout/PagePrimitives.jsx";
+import { CloseSprintModal } from "./sprint-kanban/CloseSprintModal.jsx";
+import { StoryDetailModal } from "./sprint-kanban/StoryDetailModal.jsx";
 
 const COLUMNS = [
   {
@@ -586,171 +587,29 @@ export function SprintKanbanPage() {
         </>
       )}
 
-      {/* Modal de Encerramento Real de Sprint */}
-      {completeModalOpen && selectedSprint && (
-        <div
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setCompleteModalOpen(false)}
-        >
-          <form
-            onSubmit={handleConfirmCompleteSprint}
-            onClick={(e) => e.stopPropagation()}
-            className="bg-bg-surface border border-border-subtle rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4"
-          >
-            <div className="space-y-1">
-              <h3 className="text-base font-bold text-fg-primary">
-                Concluir {selectedSprintLabel}
-              </h3>
-              <p className="text-xs text-fg-secondary">
-                {doneStoriesCount} história(s) concluída(s) · {incompleteStoriesCount} história(s)
-                por concluir.
-              </p>
-            </div>
+      <CloseSprintModal
+        open={Boolean(completeModalOpen && selectedSprint)}
+        selectedSprintLabel={selectedSprintLabel}
+        doneStoriesCount={doneStoriesCount}
+        incompleteStoriesCount={incompleteStoriesCount}
+        incompletePolicy={incompletePolicy}
+        onIncompletePolicyChange={setIncompletePolicy}
+        plannedTargetSprints={plannedTargetSprints}
+        targetSprintId={targetSprintId}
+        onTargetSprintIdChange={setTargetSprintId}
+        formatDateRange={formatDateRange}
+        isMutatingSprint={isMutatingSprint}
+        onClose={() => setCompleteModalOpen(false)}
+        onSubmit={handleConfirmCompleteSprint}
+      />
 
-            {incompleteStoriesCount > 0 && (
-              <div className="space-y-3 p-3.5 rounded-xl bg-bg-page border border-border-subtle text-xs">
-                <p className="font-semibold text-fg-primary">
-                  O que pretende fazer com as {incompleteStoriesCount} história(s) não concluída(s)?
-                </p>
-
-                <label className="flex items-center gap-2 cursor-pointer text-fg-primary">
-                  <input
-                    type="radio"
-                    name="incompletePolicy"
-                    checked={incompletePolicy === "BACKLOG"}
-                    onChange={() => setIncompletePolicy("BACKLOG")}
-                  />
-                  <span>Devolver ao Product Backlog</span>
-                </label>
-
-                <label
-                  className={`flex items-center gap-2 ${
-                    plannedTargetSprints.length === 0
-                      ? "opacity-50 cursor-not-allowed"
-                      : "cursor-pointer text-fg-primary"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="incompletePolicy"
-                    disabled={plannedTargetSprints.length === 0}
-                    checked={incompletePolicy === "NEXT_SPRINT"}
-                    onChange={() => setIncompletePolicy("NEXT_SPRINT")}
-                  />
-                  <span>Mover para Sprint planeado</span>
-                </label>
-
-                {incompletePolicy === "NEXT_SPRINT" && plannedTargetSprints.length > 0 && (
-                  <Select
-                    options={plannedTargetSprints.map((sp) => ({
-                      value: sp.idSprint,
-                      label: `Sprint ${sp.numeroSprint} (${formatDateRange(sp.dataInicio, sp.dataFim)})`,
-                    }))}
-                    value={targetSprintId}
-                    onChange={(val) => setTargetSprintId(val)}
-                  />
-                )}
-              </div>
-            )}
-
-            <div className="flex justify-end gap-2 pt-2">
-              <Button
-                variant="secondary"
-                onClick={() => setCompleteModalOpen(false)}
-                disabled={isMutatingSprint}
-              >
-                Cancelar
-              </Button>
-              <Button type="submit" variant="primary" loading={isMutatingSprint}>
-                Confirmar conclusão
-              </Button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Modal de Detalhe da User Story */}
-      {selectedStoryDetail && (
-        <div
-          className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4"
-          onClick={() => setSelectedStoryDetail(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-bg-surface border border-border-subtle rounded-xl max-w-lg w-full p-6 shadow-xl space-y-4"
-          >
-            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-mono font-bold bg-brand-selection text-brand-action px-2 py-0.5 rounded">
-                  {selectedStoryDetail.id}
-                </span>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded bg-bg-page text-fg-primary border border-border-subtle">
-                  {selectedStoryDetail.points || 0} Story Points
-                </span>
-              </div>
-              <button
-                onClick={() => setSelectedStoryDetail(null)}
-                className="text-fg-secondary hover:text-fg-primary text-sm font-bold cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div>
-              <h3 className="text-base font-bold text-fg-primary">{selectedStoryDetail.title}</h3>
-              <p className="text-xs text-fg-secondary mt-1.5 leading-relaxed">
-                {selectedStoryDetail.description}
-              </p>
-            </div>
-
-            {selectedStoryDetail.impediment && (
-              <div className="p-3 bg-brand-selection border border-brand-primary/30 rounded-lg text-xs text-brand-action font-semibold flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <div>
-                  <div className="font-bold">Bloqueio Ativo</div>
-                  <div className="font-normal text-fg-primary mt-0.5">
-                    {selectedStoryDetail.impediment}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className="p-3 bg-bg-page rounded-lg space-y-2 text-xs border border-border-subtle">
-              <div className="flex justify-between">
-                <span className="text-fg-secondary">Responsável:</span>
-                <span className="font-semibold text-fg-primary flex items-center gap-1.5">
-                  <Avatar
-                    name={selectedStoryDetail.assignee?.name || "Por atribuir"}
-                    initials={selectedStoryDetail.assignee?.initials}
-                    size={20}
-                  />
-                  {selectedStoryDetail.assignee?.name || "Por atribuir"}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-fg-secondary">Prioridade:</span>
-                <span className="font-semibold text-fg-primary">
-                  {selectedStoryDetail.priority}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-fg-secondary">Estado Técnico:</span>
-                <span className="font-semibold text-brand-action">
-                  {COLUMNS.find((c) => c.id === selectedStoryDetail.status)?.label}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2 border-t border-border-subtle">
-              <Button variant="secondary" onClick={() => setSelectedStoryDetail(null)}>
-                Fechar
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <StoryDetailModal
+        story={selectedStoryDetail}
+        statusLabel={
+          selectedStoryDetail ? COLUMNS.find((c) => c.id === selectedStoryDetail.status)?.label : ""
+        }
+        onClose={() => setSelectedStoryDetail(null)}
+      />
     </div>
   );
 }

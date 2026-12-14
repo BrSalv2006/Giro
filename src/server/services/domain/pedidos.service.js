@@ -74,6 +74,10 @@ function scorePedidoSimilarity(queryNorm, pedido) {
   return { similarity: combined, isSubstring };
 }
 
+function canAuthorEditSubmittedPedido(pedido, isAuthor) {
+  return isAuthor && (pedido.estado ?? "SUBMETIDO") === "SUBMETIDO";
+}
+
 export function pedidosService(repo, aiAdapter) {
   return {
     createPedido: (body, userId) =>
@@ -124,7 +128,7 @@ export function pedidosService(repo, aiAdapter) {
         input.categoria !== undefined ||
         input.tags !== undefined;
       if (touchesContent && !isManager) {
-        if (!isAuthor || (pedido.estado ?? "SUBMETIDO") !== "SUBMETIDO") {
+        if (!canAuthorEditSubmittedPedido(pedido, isAuthor)) {
           throw httpError(403, "Apenas o autor pode editar este pedido enquanto estiver SUBMETIDO");
         }
       }

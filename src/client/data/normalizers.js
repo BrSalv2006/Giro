@@ -1,5 +1,5 @@
-import { getRoleCode, normalizeRoleKey } from "../context/authConstants.js";
-import { PEDIDO_STATUS, ROLE_SCOPE_MAP } from "./constants.js";
+import { getRoleCode, getRoleLabel, normalizeRoleKey } from "../context/authConstants.js";
+import { PEDIDO_STATUS, ROLE_SCOPE_MAP, STORY_STATUS } from "./constants.js";
 
 export function normalizeSprintRecord(sprint) {
   return {
@@ -145,4 +145,80 @@ export function formatSprintDateRange(startValue, endValue) {
     year: "numeric",
   });
   return `${startStr} – ${endStr}`;
+}
+
+export function formatShortDate(dateValue) {
+  if (!dateValue) return "—";
+  const date = new Date(dateValue);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("pt-PT", { day: "2-digit", month: "short" });
+}
+
+export function normalizeStoryRecord(story) {
+  return {
+    id: story.codigoUs,
+    backendId: story.idTarefa,
+    title: story.titulo,
+    description: story.descricao,
+    acceptanceCriteria:
+      typeof story.criteriosAceitacao === "string"
+        ? story.criteriosAceitacao
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean)
+        : [],
+    target: story.sprint?.numeroSprint
+      ? `Sprint ${story.sprint.numeroSprint}`
+      : "Backlog do produto",
+    sprint: story.idSprint ? `sprint-${story.sprint?.numeroSprint || story.idSprint}` : null,
+    sprintId: story.idSprint || null,
+    status: STORY_STATUS[story.estadoTecnico] || "todo",
+    backendStatus: story.estadoTecnico,
+    priority: deriveStoryPriority(story),
+    epic: deriveStoryEpic(story),
+    points: story.storyPoints || null,
+    effort: story.tempoRegistado || null,
+    assignee: story.responsavel
+      ? {
+          name: story.responsavel.nome,
+          initials: story.responsavel.nome
+            .split(" ")
+            .map((part) => part[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase(),
+          role: getRoleLabel(story.responsavel.papel),
+        }
+      : null,
+    impediment: story.estadoTecnico === "BLOQUEADO",
+    linkedPedidoId: story.idPedido,
+    pedidoCode: story.pedido?.idPedido,
+    releaseId: story.idRelease,
+    createdAt: story.dataCriacao,
+  };
+}
+
+export function normalizeNotificationRecord(notification) {
+  const { category, type } = mapNotificationCategoryAndType(notification.tipo);
+  return {
+    id: notification.idNotificacao,
+    title: notification.tipo,
+    description: notification.mensagem,
+    category,
+    type,
+    read: notification.lida,
+    createdAt: notification.dataCriacao,
+    timeGroup: computeNotificationTimeGroup(notification.dataCriacao),
+    timestamp: notification.dataCriacao
+      ? new Date(notification.dataCriacao).toLocaleDateString("pt-PT")
+      : "Agora",
+    refCode: notification.idPedido || "GIRO",
+    assignee: notification.utilizador?.nome || "Equipa",
+    author: notification.utilizador
+      ? {
+          name: notification.utilizador.nome,
+          initials: notification.utilizador.nome.slice(0, 2).toUpperCase(),
+        }
+      : null,
+  };
 }

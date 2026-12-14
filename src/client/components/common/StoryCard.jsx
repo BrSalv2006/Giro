@@ -7,12 +7,12 @@ function getPriorityStyle(priority) {
   if (!priority) return null;
   const p = priority.toString().toUpperCase();
   if (p.includes("P1") || p.includes("ALTA") || p.includes("MUST")) {
-    return "bg-[#FFE3DC] text-[#B93826] border-[#F8C1B7]";
+    return "bg-brand-selection text-brand-action border-brand-border";
   }
   if (p.includes("P2") || p.includes("MÉD") || p.includes("MED") || p.includes("SHOULD")) {
-    return "bg-[#FEF3C7] text-[#7A4D00] border-[#FDE68A]";
+    return "bg-tone-warning-bg text-tone-warning-fg border-tone-warning-border";
   }
-  return "bg-[#EDE9FE] text-[#5B21B6] border-[#DDD6FE]";
+  return "bg-tone-accent-bg text-tone-accent-fg border-tone-accent-border";
 }
 
 // Cartão Kanban de User Story com progresso e bloqueios
@@ -53,7 +53,7 @@ export function StoryCard({
         isInteractive &&
           "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
         // Destaque de contorno para estado bloqueado
-        blocked && "border-l-4 border-l-[#DC2626]",
+        blocked && "border-l-4 border-l-tone-danger-solid",
         className,
       )}
       {...props}
@@ -82,11 +82,11 @@ export function StoryCard({
         {/* Distintivo de alerta de impedimento */}
         {blocked && (
           <div
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FEE2E2] text-[#DC2626] border border-[#FECACA] text-[11px] font-semibold"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-tone-danger-bg text-tone-danger-fg border border-tone-danger-border text-[11px] font-semibold"
             title={blockedReason || "Item com impedimento ativo"}
             aria-label={`Impedimento: ${blockedReason || "Bloqueado"}`}
           >
-            <AlertCircle size={13} className="shrink-0 text-[#DC2626]" />
+            <AlertCircle size={13} className="shrink-0 text-tone-danger-fg" />
             <span>Bloqueado</span>
           </div>
         )}
@@ -99,7 +99,7 @@ export function StoryCard({
 
       {/* Nota com motivo do bloqueio (se bloqueada) */}
       {blocked && blockedReason && (
-        <div className="text-xs text-[#DC2626] bg-[#FFE3DC]/50 border border-[#F8C1B7] rounded px-2.5 py-1 leading-tight flex items-start gap-1.5">
+        <div className="text-xs text-tone-danger-fg bg-brand-selection/50 border border-brand-border rounded px-2.5 py-1 leading-tight flex items-start gap-1.5">
           <span className="font-semibold shrink-0">Motivo:</span>
           <span className="truncate">{blockedReason}</span>
         </div>

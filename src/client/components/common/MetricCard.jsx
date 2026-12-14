@@ -4,7 +4,7 @@ import { Icon } from "./Icons.jsx";
 // Estilos para indicadores de tendência
 const TREND_CONFIGS = {
   positive: {
-    container: "bg-[#DCFCE7] text-[#166534] border-[#BBF7D0]",
+    container: "bg-tone-success-bg text-tone-success-fg border-tone-success-border",
     arrow: (
       <svg
         className="w-3 h-3 shrink-0"
@@ -18,7 +18,7 @@ const TREND_CONFIGS = {
     ),
   },
   negative: {
-    container: "bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]",
+    container: "bg-tone-danger-bg text-tone-danger-fg border-tone-danger-border",
     arrow: (
       <svg
         className="w-3 h-3 shrink-0"
@@ -32,7 +32,7 @@ const TREND_CONFIGS = {
     ),
   },
   neutral: {
-    container: "bg-[#E4E5EA] text-[#292D35] border-[#CDD1D8]",
+    container: "bg-bg-disabled-emphasis text-fg-primary border-border-subtle",
     arrow: (
       <svg
         className="w-3 h-3 shrink-0"

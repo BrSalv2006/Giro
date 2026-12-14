@@ -173,13 +173,13 @@ export function NotificationsPage() {
           onClick={() => setActiveTab("mencoes")}
           className={`p-4 rounded-xl border bg-bg-surface cursor-pointer transition-all hover:shadow-sm ${
             activeTab === "mencoes"
-              ? "border-[#8B5CF6] ring-1 ring-[#8B5CF6] bg-[#EDE9FE]/20"
+              ? "border-tone-accent-solid ring-1 ring-tone-accent-solid bg-tone-accent-bg/20"
               : "border-border-subtle"
           }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-fg-secondary">Menções diretas</span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#EDE9FE] text-[#5B21B6]">
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-tone-accent-bg text-tone-accent-fg">
               {counts.mentions} menções
             </span>
           </div>
@@ -387,7 +387,7 @@ export function NotificationsPage() {
               </p>
 
               {/* Ligação de Contexto (Figma 336:1540) */}
-              <div className="p-3 rounded-lg bg-brand-selection border border-[#F8C1B7]/60 flex items-center justify-between">
+              <div className="p-3 rounded-lg bg-brand-selection border border-brand-border/60 flex items-center justify-between">
                 <span className="text-xs font-semibold text-brand-action">
                   {selectedNotif.refCode}
                 </span>

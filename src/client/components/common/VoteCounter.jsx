@@ -93,7 +93,7 @@ export function VoteCounter({
           "transition-transform duration-150",
           hasVoted
             ? "text-white scale-110"
-            : "text-fg-secondary group-hover:text-[#B93826] group-hover:-translate-y-0.5",
+            : "text-fg-secondary group-hover:text-brand-action group-hover:-translate-y-0.5",
         )}
       />
 
@@ -101,7 +101,7 @@ export function VoteCounter({
       <span
         className={cn(
           "font-bold text-xs tracking-tight leading-none mt-1",
-          hasVoted ? "text-white" : "text-fg-primary group-hover:text-[#B93826]",
+          hasVoted ? "text-white" : "text-fg-primary group-hover:text-brand-action",
         )}
       >
         {count}

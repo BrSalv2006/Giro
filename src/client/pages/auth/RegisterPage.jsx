@@ -88,9 +88,9 @@ export function RegisterPage() {
       headerRight={<AuthHeaderLoginLink onLogin={() => navigate("/login")} />}
     >
       {isSuccess ? (
-        <div className="p-6 rounded-2xl bg-bg-surface border border-[#BBF7D0] dark:border-[#22C55E]/40 shadow-sm space-y-4 text-center animate-in fade-in zoom-in-95 duration-200">
-          <div className="w-14 h-14 rounded-full bg-[#DCFCE7] text-[#166534] mx-auto flex items-center justify-center">
-            <CheckIcon size={28} className="text-[#16A34A]" />
+        <div className="p-6 rounded-2xl bg-bg-surface border border-tone-success-border shadow-sm space-y-4 text-center animate-in fade-in zoom-in-95 duration-200">
+          <div className="w-14 h-14 rounded-full bg-tone-success-bg text-tone-success-fg mx-auto flex items-center justify-center">
+            <CheckIcon size={28} className="text-tone-success-fg" />
           </div>
           <div className="space-y-1">
             <h2 className="text-xl font-bold text-fg-primary">
@@ -238,7 +238,7 @@ export function RegisterPage() {
           <div className="space-y-2 pt-1">
             <div className="h-px bg-border-subtle w-full" aria-hidden="true" />
             <div className="flex items-center justify-center gap-2 text-xs text-fg-secondary">
-              <ShieldCheckIcon size={14} className="text-[#16A34A] shrink-0" />
+              <ShieldCheckIcon size={14} className="text-tone-success-fg shrink-0" />
               <span>Os seus dados protegidos, sempre. © 2026 Giro.</span>
             </div>
           </div>

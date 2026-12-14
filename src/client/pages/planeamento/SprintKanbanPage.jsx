@@ -27,45 +27,45 @@ const COLUMNS = [
   {
     id: "todo",
     label: "A Fazer",
-    color: "border-t-[#707987]",
-    badgeColor: "bg-[#E4E5EA] dark:bg-[#272B36] text-[#292D35] dark:text-[#E5E7EB]",
+    color: "border-t-border-control",
+    badgeColor: "bg-bg-disabled-emphasis text-fg-primary",
   },
   {
     id: "in_progress",
     label: "Em Desenvolvimento",
-    color: "border-t-[#8B5CF6]",
-    badgeColor: "bg-[#EDE9FE] dark:bg-[#2E1F4D] text-[#5B21B6] dark:text-[#C4B5FD]",
+    color: "border-t-tone-accent-solid",
+    badgeColor: "bg-tone-accent-bg text-tone-accent-fg",
   },
   {
     id: "review",
     label: "Em Revisão / Testes",
-    color: "border-t-[#F59E0B]",
-    badgeColor: "bg-[#FEF3C7] dark:bg-[#453009] text-[#7A4D00] dark:text-[#FCD34D]",
+    color: "border-t-tone-warning-solid",
+    badgeColor: "bg-tone-warning-bg text-tone-warning-fg",
   },
   {
     id: "done",
     label: "Concluído",
-    color: "border-t-[#22C55E]",
-    badgeColor: "bg-[#DCFCE7] dark:bg-[#123823] text-[#166534] dark:text-[#86EFAC]",
+    color: "border-t-tone-success-solid",
+    badgeColor: "bg-tone-success-bg text-tone-success-fg",
   },
 ];
 
 const SPRINT_STATE_BADGE = {
   ATIVO: {
     label: "Em curso",
-    cls: "bg-[#EDE9FE] dark:bg-[#2E1F4D] text-[#5B21B6] dark:text-[#C4B5FD]",
+    cls: "bg-tone-accent-bg text-tone-accent-fg",
   },
   PLANEADO: {
     label: "Planeado",
-    cls: "bg-[#FEF3C7] dark:bg-[#453009] text-[#7A4D00] dark:text-[#FCD34D]",
+    cls: "bg-tone-warning-bg text-tone-warning-fg",
   },
   CONCLUIDO: {
     label: "Concluído",
-    cls: "bg-[#DCFCE7] dark:bg-[#123823] text-[#166534] dark:text-[#86EFAC]",
+    cls: "bg-tone-success-bg text-tone-success-fg",
   },
   CANCELADO: {
     label: "Cancelado",
-    cls: "bg-[#FEE2E2] dark:bg-[#451B1B] text-[#DC2626] dark:text-[#FCA5A5]",
+    cls: "bg-tone-danger-bg text-tone-danger-fg",
   },
 };
 
@@ -569,7 +569,7 @@ export function SprintKanbanPage() {
                                 <ArrowRight className="w-3 h-3" />
                               </button>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-[#16A34A] dark:text-[#86EFAC] font-semibold text-[11px] ml-auto">
+                              <span className="inline-flex items-center gap-1 text-tone-success-fg font-semibold text-[11px] ml-auto">
                                 <CheckCircle2 className="w-3 h-3" />
                                 Entregue
                               </span>

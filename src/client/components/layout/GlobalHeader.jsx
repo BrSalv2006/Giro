@@ -307,10 +307,10 @@ export function GlobalHeader() {
                   closeProfileMenu();
                   logout();
                 }}
-                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#DC2626] dark:text-[#FCA5A5] hover:bg-[#FEE2E2] dark:hover:bg-[#451B1B] transition-colors text-left cursor-pointer"
+                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-tone-danger-fg hover:bg-tone-danger-bg transition-colors text-left cursor-pointer"
                 role="menuitem"
               >
-                <LogOut className="w-4 h-4 text-[#DC2626] dark:text-[#FCA5A5]" aria-hidden="true" />
+                <LogOut className="w-4 h-4 text-tone-danger-fg" aria-hidden="true" />
                 <span>Terminar Sessão</span>
               </button>
             </div>

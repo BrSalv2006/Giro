@@ -149,7 +149,7 @@ export function ForgotPasswordPage() {
           <div className="space-y-2.5 pt-1">
             <div className="h-px bg-border-subtle w-full" aria-hidden="true" />
             <div className="flex items-center justify-center gap-2 text-xs text-fg-secondary">
-              <ShieldCheckIcon size={14} className="text-[#16A34A] shrink-0" />
+              <ShieldCheckIcon size={14} className="text-tone-success-fg shrink-0" />
               <span>Proteção e recuperação segura com cifra SSL.</span>
             </div>
           </div>

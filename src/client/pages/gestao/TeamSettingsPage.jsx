@@ -1,35 +1,12 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { Avatar, Button, TextField, Toggle, User } from "../../components/common";
-import {
-  useAuth,
-  ROLES,
-  ROLE_CODES,
-  ROLE_LABELS,
-  ROLE_PERMISSIONS,
-  getRoleCode,
-  getRoleLabel,
-} from "../../context/AuthContext.jsx";
+import { Avatar, Button, TextField, Toggle } from "../../components/common";
+import { useAuth, ROLES, ROLE_LABELS, getRoleLabel } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
-
-const ROLE_BADGE_CLASSES = {
-  PRODUCT_OWNER: "bg-brand-selection text-brand-action border border-brand-primary/30",
-  SCRUM_MASTER:
-    "bg-[#EDE9FE] dark:bg-[#2E1F4D] text-[#5B21B6] dark:text-[#C4B5FD] border border-[#DDD6FE] dark:border-[#8B5CF6]/40",
-  DEVELOPER:
-    "bg-[#E0F2FE] dark:bg-[#0C4A6E]/50 text-[#0369A1] dark:text-[#7DD3FC] border border-[#BAE6FD] dark:border-[#38BDF8]/40",
-  CLIENT: "bg-bg-page text-fg-primary border border-border-subtle",
-  ADMIN:
-    "bg-[#DCFCE7] dark:bg-[#123823] text-[#166534] dark:text-[#86EFAC] border border-[#BBF7D0] dark:border-[#22C55E]/40",
-};
-
-const ROLE_OPTIONS = [
-  { code: ROLE_CODES.PRODUCT_OWNER, label: "Product Owner" },
-  { code: ROLE_CODES.SCRUM_MASTER, label: "Scrum Master" },
-  { code: ROLE_CODES.DEVELOPER, label: "Programador" },
-  { code: ROLE_CODES.CLIENT, label: "Cliente Final" },
-  { code: ROLE_CODES.ADMIN, label: "Administrador do Sistema" },
-];
+import { GeneralTab } from "./team-settings/GeneralTab.jsx";
+import { MembersTab } from "./team-settings/MembersTab.jsx";
+import { PermissionsTab } from "./team-settings/PermissionsTab.jsx";
+import { AuditLogsTab } from "./team-settings/AuditLogsTab.jsx";
 
 export function TeamSettingsPage() {
   const navigate = useNavigate();
@@ -184,7 +161,7 @@ export function TeamSettingsPage() {
       {feedbackMsg && (
         <div
           role="status"
-          className="p-3.5 rounded-xl bg-[#DCFCE7] dark:bg-[#123823] text-[#166534] dark:text-[#86EFAC] border border-[#BBF7D0] dark:border-[#22C55E]/40 text-sm font-medium animate-in fade-in duration-200"
+          className="p-3.5 rounded-xl bg-tone-success-bg text-tone-success-fg border border-tone-success-border text-sm font-medium animate-in fade-in duration-200"
         >
           {feedbackMsg}
         </div>
@@ -316,422 +293,51 @@ export function TeamSettingsPage() {
 
         {/* Painel Central das Definições */}
         <main className="lg:col-span-8 xl:col-span-9 space-y-6">
-          {/* SEPARADOR 1: GERAL */}
           {activeTab === "geral" && (
-            <div className="space-y-6">
-              <section className="p-6 rounded-2xl bg-bg-surface border border-border-subtle shadow-xs space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
-                  <h2 className="text-xl font-bold text-fg-primary">Informações da equipa</h2>
-                  <span className="text-xs text-fg-secondary flex items-center gap-1.5 bg-bg-page px-2.5 py-1 rounded-md">
-                    <User size={14} />
-                    <span>
-                      {isAdmin
-                        ? "Pode editar como Administrador"
-                        : "Apenas o Administrador pode editar"}
-                    </span>
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <Avatar
-                    name={teamName}
-                    size={48}
-                    shape="circle"
-                    className="bg-brand-selection text-brand-action font-bold text-base border-2 border-brand-primary/30"
-                  />
-                  <div>
-                    <h3 className="text-base font-bold text-fg-primary">{teamName}</h3>
-                    <p className="text-xs text-fg-secondary">
-                      {members.length} utilizadores registados · {projectName}
-                    </p>
-                  </div>
-                </div>
-
-                <form onSubmit={handleSaveGeneral} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <TextField
-                      label="Nome da equipa"
-                      value={teamName}
-                      onChange={(e) => setTeamName(e.target.value)}
-                      disabled={!isAdmin}
-                      className={isAdmin ? "" : "bg-bg-page opacity-80 cursor-not-allowed"}
-                    />
-
-                    <TextField
-                      label="Visibilidade"
-                      value={visibility}
-                      onChange={(e) => setVisibility(e.target.value)}
-                      disabled={!isAdmin}
-                      className={isAdmin ? "" : "bg-bg-page opacity-80 cursor-not-allowed"}
-                    />
-
-                    <TextField
-                      label="Fuso horário"
-                      value={timezone}
-                      onChange={(e) => setTimezone(e.target.value)}
-                      disabled={!isAdmin}
-                      className={isAdmin ? "" : "bg-bg-page opacity-80 cursor-not-allowed"}
-                    />
-                  </div>
-
-                  <TextField
-                    label="Descrição"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    disabled={!isAdmin}
-                    className={isAdmin ? "" : "bg-bg-page opacity-80 cursor-not-allowed"}
-                  />
-
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-                    <p className="text-xs text-fg-secondary">
-                      {isAdmin
-                        ? "Todas as alterações são aplicadas imediatamente no espaço de trabalho."
-                        : `As alterações a estes dados devem ser solicitadas ao Administrador${adminMember ? ` (${adminMember.name})` : ""}.`}
-                    </p>
-
-                    {isAdmin && (
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        className="h-10 px-5 text-xs font-semibold"
-                      >
-                        Guardar alterações
-                      </Button>
-                    )}
-                  </div>
-                </form>
-              </section>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="p-5 rounded-2xl bg-bg-surface border border-border-subtle shadow-xs space-y-4">
-                  <h3 className="text-base font-bold text-fg-primary">
-                    Sprints e fluxo de trabalho
-                  </h3>
-
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-semibold text-fg-primary">{activeSprintLabel}</span>
-                    <span className="text-fg-secondary text-xs">{activeSprintDateRange}</span>
-                  </div>
-
-                  <p className="text-xs text-fg-secondary bg-bg-page p-2.5 rounded-lg border border-border-subtle">
-                    Por fazer → Em desenvolvimento → Em revisão → Concluído
-                  </p>
-
-                  <div className="h-px bg-border-subtle" />
-
-                  <p className="text-xs text-fg-secondary">
-                    Estimativa em story points · {sprints.length} sprint(s) registado(s)
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate("/sprint")}
-                    className="text-xs font-semibold text-brand-action hover:underline cursor-pointer block pt-1"
-                  >
-                    Consultar quadro do sprint →
-                  </button>
-                </div>
-
-                <div className="p-5 rounded-2xl bg-bg-surface border border-border-subtle shadow-xs space-y-4">
-                  <h3 className="text-base font-bold text-fg-primary">Permissões e segurança</h3>
-
-                  <p className="text-xs text-fg-secondary leading-relaxed">
-                    Acesso segmentado pelos 5 perfis de equipa com controlo de acessos baseado em
-                    papéis.
-                  </p>
-
-                  <p className="text-xs text-fg-secondary leading-relaxed bg-bg-page p-2.5 rounded-lg border border-border-subtle">
-                    {poMember ? `${poMember.name} (Product Owner)` : "Product Owner"} define
-                    prioridades do produto.{" "}
-                    {adminMember
-                      ? `${adminMember.name} (Administrador)`
-                      : "Administrador do Sistema"}{" "}
-                    gere contas, permissões e logs de auditoria.
-                  </p>
-
-                  <div className="h-px bg-border-subtle" />
-
-                  <p className="text-xs text-fg-secondary">
-                    Temporizador de inatividade configurado para 60 minutos.
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("permissoes")}
-                    className="text-xs font-semibold text-brand-action hover:underline cursor-pointer block pt-1"
-                  >
-                    Ver matriz completa de permissões →
-                  </button>
-                </div>
-              </div>
-            </div>
+            <GeneralTab
+              isAdmin={isAdmin}
+              teamName={teamName}
+              setTeamName={setTeamName}
+              visibility={visibility}
+              setVisibility={setVisibility}
+              timezone={timezone}
+              setTimezone={setTimezone}
+              description={description}
+              setDescription={setDescription}
+              projectName={projectName}
+              membersCount={members.length}
+              adminMember={adminMember}
+              poMember={poMember}
+              activeSprintLabel={activeSprintLabel}
+              activeSprintDateRange={activeSprintDateRange}
+              sprintsCount={sprints.length}
+              handleSaveGeneral={handleSaveGeneral}
+              onNavigateSprint={() => navigate("/sprint")}
+              onOpenPermissions={() => setActiveTab("permissoes")}
+            />
           )}
 
-          {/* TAB 2: MEMBROS E FUNÇÕES */}
           {activeTab === "membros" && (
-            <section className="p-6 rounded-2xl bg-bg-surface border border-border-subtle shadow-xs space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-4">
-                <div>
-                  <h2 className="text-xl font-bold text-fg-primary">Membros e funções</h2>
-                  <p className="text-xs text-fg-secondary mt-0.5">
-                    {members.length} utilizadores · Papéis geridos pelo Administrador do Sistema
-                  </p>
-                </div>
-
-                <Button
-                  variant="secondary"
-                  className="h-10 px-4 text-xs font-semibold"
-                  onClick={() => setShowInviteModal(true)}
-                >
-                  Pedir convite de membro
-                </Button>
-              </div>
-
-              <div className="overflow-x-auto rounded-xl border border-border-subtle">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-bg-page border-b border-border-subtle text-[11px] font-bold text-fg-secondary uppercase tracking-wider">
-                      <th className="py-3 px-4">Membro</th>
-                      <th className="py-3 px-4">Função</th>
-                      <th className="py-3 px-4">Âmbito de atuação</th>
-                      <th className="py-3 px-4">Estado</th>
-                      {isAdmin && <th className="py-3 px-4 text-right">Gestão de Acessos</th>}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border-subtle text-xs">
-                    {members.length === 0 ? (
-                      <tr>
-                        <td
-                          colSpan={isAdmin ? 5 : 4}
-                          className="py-8 px-4 text-center text-fg-secondary"
-                        >
-                          {isClient
-                            ? "A listagem de membros internos está restrita para o perfil Cliente Final."
-                            : "Nenhum utilizador carregado no momento."}
-                        </td>
-                      </tr>
-                    ) : (
-                      members.map((member) => {
-                        const roleCode = member.roleCode || getRoleCode(member.role);
-                        const badgeClass =
-                          ROLE_BADGE_CLASSES[member.role] || ROLE_BADGE_CLASSES.CLIENT;
-                        const isActiveAccount = member.active !== false;
-                        return (
-                          <tr key={member.id} className="hover:bg-bg-page/50 transition-colors">
-                            <td className="py-3.5 px-4">
-                              <div className="flex items-center gap-3">
-                                <Avatar
-                                  name={member.name}
-                                  size={36}
-                                  shape="circle"
-                                  className="bg-brand-selection text-brand-action border border-brand-primary/30"
-                                />
-                                <div>
-                                  <div className="font-semibold text-fg-primary text-sm">
-                                    {member.name}
-                                  </div>
-                                  <div className="text-xs text-fg-secondary">{member.email}</div>
-                                </div>
-                              </div>
-                            </td>
-
-                            <td className="py-3.5 px-4">
-                              <span
-                                className={`inline-block px-2.5 py-1 rounded text-xs font-medium ${badgeClass}`}
-                              >
-                                {getRoleLabel(member.role)}
-                              </span>
-                            </td>
-
-                            <td className="py-3.5 px-4 text-fg-secondary max-w-xs">
-                              {member.scope || "Membro da plataforma"}
-                            </td>
-
-                            <td className="py-3.5 px-4">
-                              <span className="inline-flex items-center gap-1.5 text-xs text-fg-secondary font-medium">
-                                <span
-                                  className={`w-2 h-2 rounded-full ${isActiveAccount ? "bg-[#16A34A]" : "bg-[#DC2626]"}`}
-                                />
-                                {isActiveAccount ? "Ativo" : "Desativado"}
-                              </span>
-                            </td>
-
-                            {isAdmin && (
-                              <td className="py-3.5 px-4 text-right">
-                                <div className="inline-flex items-center gap-2">
-                                  <select
-                                    aria-label={`Alterar papel de ${member.name}`}
-                                    value={roleCode}
-                                    onChange={(e) => handleRoleChange(member, e.target.value)}
-                                    className="h-8 px-2 rounded-lg border border-border-subtle bg-bg-surface text-xs text-fg-primary cursor-pointer"
-                                  >
-                                    {ROLE_OPTIONS.map((opt) => (
-                                      <option key={opt.code} value={opt.code}>
-                                        {opt.label}
-                                      </option>
-                                    ))}
-                                  </select>
-                                  <Button
-                                    variant="secondary"
-                                    className="h-8 px-2.5 text-[11px]"
-                                    onClick={() => handleToggleActive(member)}
-                                  >
-                                    {isActiveAccount ? "Desativar" : "Reativar"}
-                                  </Button>
-                                </div>
-                              </td>
-                            )}
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-bg-page border border-border-subtle text-xs text-fg-secondary leading-relaxed">
-                Apenas o Administrador do Sistema{adminMember ? ` (${adminMember.name})` : ""} pode
-                alterar papéis de acesso ou desativar contas.
-              </div>
-            </section>
+            <MembersTab
+              members={members}
+              isAdmin={isAdmin}
+              isClient={isClient}
+              adminMember={adminMember}
+              onOpenInvite={() => setShowInviteModal(true)}
+              onRoleChange={handleRoleChange}
+              onToggleActive={handleToggleActive}
+            />
           )}
 
-          {/* TAB 3: MATRIZ DE PERMISSÕES */}
-          {activeTab === "permissoes" && (
-            <section className="p-6 rounded-2xl bg-bg-surface border border-border-subtle shadow-xs space-y-5">
-              <div>
-                <h2 className="text-xl font-bold text-fg-primary">Matriz de Controlo de Acessos</h2>
-                <p className="text-xs text-fg-secondary mt-1">
-                  Direitos de visualização, edição e gestão para os 5 papéis definidos na
-                  plataforma.
-                </p>
-              </div>
+          {activeTab === "permissoes" && <PermissionsTab />}
 
-              <div className="overflow-x-auto rounded-xl border border-border-subtle">
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="bg-bg-page border-b border-border-subtle text-[11px] font-bold text-fg-secondary uppercase tracking-wider">
-                      <th className="py-3 px-4">Capacidade / Privilégio</th>
-                      <th className="py-3 px-3 text-center">Administrador</th>
-                      <th className="py-3 px-3 text-center">Product Owner</th>
-                      <th className="py-3 px-3 text-center">Scrum Master</th>
-                      <th className="py-3 px-3 text-center">Programador</th>
-                      <th className="py-3 px-3 text-center">Cliente Final</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border-subtle">
-                    {[
-                      { key: "canCreatePedidos", label: "Criar pedidos de funcionalidade" },
-                      { key: "canVote", label: "Votar em pedidos (1 voto por utilizador)" },
-                      { key: "canManageBacklog", label: "Priorizar e aprovar Backlog" },
-                      {
-                        key: "canManageSprintLifecycle",
-                        label: "Criar, editar e concluir Sprints",
-                      },
-                      { key: "canManageSprint", label: "Mover tarefas no Sprint Kanban" },
-                      { key: "canEditSettings", label: "Alterar definições da equipa" },
-                      { key: "canManageUsers", label: "Gerir contas e permissões" },
-                      { key: "canViewTraceability", label: "Consultar Matriz de Rastreabilidade" },
-                    ].map((priv) => (
-                      <tr key={priv.key} className="hover:bg-bg-page/40 transition-colors">
-                        <td className="py-3 px-4 font-medium text-fg-primary">{priv.label}</td>
-                        {["ADMIN", "PRODUCT_OWNER", "SCRUM_MASTER", "DEVELOPER", "CLIENT"].map(
-                          (rKey) => (
-                            <td key={rKey} className="py-3 px-3 text-center">
-                              {ROLE_PERMISSIONS[rKey][priv.key] ? (
-                                <span className="text-[#16A34A] dark:text-[#86EFAC] font-bold">
-                                  ✓
-                                </span>
-                              ) : (
-                                <span className="text-fg-disabled">✕</span>
-                              )}
-                            </td>
-                          ),
-                        )}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          )}
-
-          {/* SEPARADOR 4: LOGS DE AUDITORIA */}
           {activeTab === "auditoria" && (
-            <section className="p-6 rounded-2xl bg-bg-surface border border-border-subtle shadow-xs space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-4">
-                <div>
-                  <h2 className="text-xl font-bold text-fg-primary">Registos de Auditoria</h2>
-                  <p className="text-xs text-fg-secondary mt-0.5">
-                    Histórico cronológico de criações, alterações de estado, priorização assistida,
-                    sprints e permissões.
-                  </p>
-                </div>
-
-                {!isClient && (
-                  <div className="w-full sm:w-64">
-                    <TextField
-                      placeholder="Filtrar por ação, recurso ou utilizador..."
-                      value={logSearch}
-                      onChange={(e) => setLogSearch(e.target.value)}
-                    />
-                  </div>
-                )}
-              </div>
-
-              {isClient ? (
-                <div className="p-6 rounded-xl bg-[#FEE2E2]/40 dark:bg-[#451B1B]/60 border border-[#FECACA] dark:border-[#EF4444]/40 text-xs text-[#DC2626] dark:text-[#FCA5A5] font-medium">
-                  Acesso restrito: o perfil <strong>Cliente Final</strong> não tem autorização para
-                  consultar logs internos de auditoria.
-                </div>
-              ) : filteredLogs.length === 0 ? (
-                <div className="p-8 rounded-xl bg-bg-page border border-border-subtle text-center text-xs text-fg-secondary">
-                  Nenhum registo de auditoria encontrado.
-                </div>
-              ) : (
-                <div className="overflow-x-auto rounded-xl border border-border-subtle">
-                  <table className="w-full text-left border-collapse text-xs">
-                    <thead>
-                      <tr className="bg-bg-page border-b border-border-subtle text-[11px] font-bold text-fg-secondary uppercase tracking-wider">
-                        <th className="py-3 px-4">Data / Hora</th>
-                        <th className="py-3 px-4">Utilizador</th>
-                        <th className="py-3 px-4">Ação</th>
-                        <th className="py-3 px-4">Recurso</th>
-                        <th className="py-3 px-4">Detalhes</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border-subtle">
-                      {filteredLogs.map((entry) => (
-                        <tr key={entry.id} className="hover:bg-bg-page/40 transition-colors">
-                          <td className="py-3 px-4 font-mono text-[11px] text-fg-secondary whitespace-nowrap">
-                            {new Date(entry.timestamp).toLocaleString("pt-PT")}
-                          </td>
-                          <td className="py-3 px-4">
-                            <div className="font-semibold text-fg-primary">{entry.userName}</div>
-                            {entry.userRole && (
-                              <div className="text-[11px] text-fg-secondary">
-                                {getRoleLabel(entry.userRole)}
-                              </div>
-                            )}
-                          </td>
-                          <td className="py-3 px-4">
-                            <span className="px-2 py-0.5 rounded bg-brand-selection text-brand-action font-mono font-semibold text-[11px]">
-                              {entry.action}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 font-mono text-[11px] text-fg-primary">
-                            {entry.resource}
-                          </td>
-                          <td className="py-3 px-4 text-[11px] text-fg-secondary max-w-xs truncate">
-                            {entry.details ? JSON.stringify(entry.details) : "—"}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
+            <AuditLogsTab
+              isClient={isClient}
+              logSearch={logSearch}
+              setLogSearch={setLogSearch}
+              filteredLogs={filteredLogs}
+            />
           )}
 
           {/* TAB 5: SPRINTS E FLUXO DE TRABALHO */}
@@ -776,13 +382,13 @@ export function TeamSettingsPage() {
                   <div className="p-3 bg-bg-surface rounded-lg border border-border-subtle font-medium text-fg-primary">
                     1. Por fazer
                   </div>
-                  <div className="p-3 rounded-lg border border-border-subtle font-medium text-[#5B21B6] dark:text-[#C4B5FD] bg-[#EDE9FE]/30 dark:bg-[#2E1F4D]">
+                  <div className="p-3 rounded-lg border border-border-subtle font-medium text-tone-accent-fg bg-tone-accent-bg/30">
                     2. Em desenvolvimento
                   </div>
-                  <div className="p-3 rounded-lg border border-border-subtle font-medium text-[#7A4D00] dark:text-[#FCD34D] bg-[#FEF3C7]/30 dark:bg-[#453009]">
+                  <div className="p-3 rounded-lg border border-border-subtle font-medium text-tone-warning-fg bg-tone-warning-bg/30">
                     3. Em revisão
                   </div>
-                  <div className="p-3 rounded-lg border border-border-subtle font-medium text-[#166534] dark:text-[#86EFAC] bg-[#DCFCE7]/30 dark:bg-[#123823]">
+                  <div className="p-3 rounded-lg border border-border-subtle font-medium text-tone-success-fg bg-tone-success-bg/30">
                     4. Concluído
                   </div>
                 </div>

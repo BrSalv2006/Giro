@@ -2,16 +2,8 @@ import { useState, useMemo } from "react";
 import { Button, Select, StatusBadge, Avatar, PlusIcon } from "../../components/common";
 import { Download, CheckCircle2, Milestone, Calendar } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { useModal } from "../../context/ModalContext.jsx";
+import { useOptionalModal } from "../../context/ModalContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
-
-function useSafeModal() {
-  try {
-    return useModal() || {};
-  } catch {
-    return {};
-  }
-}
 
 const ROADMAP_STATUS_MAP = {
   BACKLOG: "pending",
@@ -28,26 +20,29 @@ function buildTimelineBuckets(minMs, maxMs, scale) {
   const end = new Date(maxMs);
 
   if (scale === "Semanas") {
-    const cur = new Date(start);
-    cur.setHours(0, 0, 0, 0);
     let weekIndex = 1;
-    while (cur <= end && buckets.length < 12) {
+    for (
+      let cur = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+      cur <= end && buckets.length < 12;
+      cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 7)
+    ) {
       const label = cur.toLocaleDateString("pt-PT", { day: "2-digit", month: "short" });
       buckets.push({ key: `w-${weekIndex}`, label: `Sem ${weekIndex} · ${label}` });
-      cur.setDate(cur.getDate() + 7);
       weekIndex += 1;
     }
     return buckets;
   }
 
   if (scale === "Meses") {
-    const cur = new Date(start.getFullYear(), start.getMonth(), 1);
-    while (cur <= end && buckets.length < 12) {
+    for (
+      let cur = new Date(start.getFullYear(), start.getMonth(), 1);
+      cur <= end && buckets.length < 12;
+      cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1)
+    ) {
       buckets.push({
         key: `${cur.getFullYear()}-${cur.getMonth()}`,
         label: cur.toLocaleDateString("pt-PT", { month: "short", year: "numeric" }),
       });
-      cur.setMonth(cur.getMonth() + 1);
     }
     return buckets;
   }
@@ -88,7 +83,7 @@ function computeBarPlacement(startValue, endValue, minMs, spanMs) {
  */
 export function ProductRoadmapPage() {
   const { permissions } = useAuth();
-  const modalContext = useSafeModal();
+  const modalContext = useOptionalModal();
   const dataContext = useData();
 
   const canManageLifecycle = Boolean(permissions?.canManageSprintLifecycle);

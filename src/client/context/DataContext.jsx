@@ -100,7 +100,7 @@ export function DataProvider({ children }) {
       const normalizedUsers = apiUsers.map(normalizeUserRecord);
       const normalizedSprints = apiSprints
         .map(normalizeSprintRecord)
-        .sort((a, b) => a.numeroSprint - b.numeroSprint);
+        .toSorted((a, b) => a.numeroSprint - b.numeroSprint);
 
       setPedidos(apiPedidos.map(normalizePedidoRecord));
       setStories(
@@ -187,17 +187,16 @@ export function DataProvider({ children }) {
 
   useEffect(() => {
     queueMicrotask(() => reload());
-  }, [currentUser, isAuthenticated, reload]);
+  }, [reload]);
 
   const findSimilarPedidos = useCallback(async (query) => {
     const q = String(query || "").trim();
     if (q.length < 3) return [];
     const res = await apiRequest(`/pedidos/semelhantes?q=${encodeURIComponent(q)}`);
     const list = Array.isArray(res?.matches) ? res.matches : [];
-    return list.map((item) => ({
-      ...normalizePedidoRecord(item),
-      similarity: item.similarity ?? null,
-    }));
+    return list.map((item) =>
+      Object.assign({}, normalizePedidoRecord(item), { similarity: item.similarity ?? null }),
+    );
   }, []);
 
   const toggleVote = useCallback(
@@ -646,50 +645,95 @@ export function DataProvider({ children }) {
 
   const effectiveTraceability = traceability.length ? traceability : derivedTraceability;
 
-  const value = {
-    pedidos,
-    stories,
-    sprints,
-    activeSprint,
-    activeSprintLabel,
-    activeSprintCode,
-    activeSprintDateRange,
-    roadmap,
-    users,
-    logs: visibleLogs,
-    traceability: effectiveTraceability,
-    workspaceConfig,
-    updateWorkspaceConfig,
-    channels,
-    messages,
-    notifications,
-    loading,
-    error,
-    reload,
-    sprintStories,
-    backlogStories,
-    unreadNotificationsCount,
-    findSimilarPedidos,
-    toggleVote,
-    addPedido,
-    updatePedidoStatus,
-    deletePedido,
-    addComment,
-    requestAiPrioritization,
-    updateUserRoleOrStatus,
-    createSprint,
-    updateSprint,
-    activateSprint,
-    completeSprint,
-    deleteSprint,
-    addStory,
-    moveStory,
-    updateStory,
-    addMessage,
-    markNotificationAsRead,
-    markAllNotificationsAsRead,
-    setTraceability,
-  };
+  const value = useMemo(
+    () => ({
+      pedidos,
+      stories,
+      sprints,
+      activeSprint,
+      activeSprintLabel,
+      activeSprintCode,
+      activeSprintDateRange,
+      roadmap,
+      users,
+      logs: visibleLogs,
+      traceability: effectiveTraceability,
+      workspaceConfig,
+      updateWorkspaceConfig,
+      channels,
+      messages,
+      notifications,
+      loading,
+      error,
+      reload,
+      sprintStories,
+      backlogStories,
+      unreadNotificationsCount,
+      findSimilarPedidos,
+      toggleVote,
+      addPedido,
+      updatePedidoStatus,
+      deletePedido,
+      addComment,
+      requestAiPrioritization,
+      updateUserRoleOrStatus,
+      createSprint,
+      updateSprint,
+      activateSprint,
+      completeSprint,
+      deleteSprint,
+      addStory,
+      moveStory,
+      updateStory,
+      addMessage,
+      markNotificationAsRead,
+      markAllNotificationsAsRead,
+      setTraceability,
+    }),
+    [
+      pedidos,
+      stories,
+      sprints,
+      activeSprint,
+      activeSprintLabel,
+      activeSprintCode,
+      activeSprintDateRange,
+      roadmap,
+      users,
+      visibleLogs,
+      effectiveTraceability,
+      workspaceConfig,
+      updateWorkspaceConfig,
+      channels,
+      messages,
+      notifications,
+      loading,
+      error,
+      reload,
+      sprintStories,
+      backlogStories,
+      unreadNotificationsCount,
+      findSimilarPedidos,
+      toggleVote,
+      addPedido,
+      updatePedidoStatus,
+      deletePedido,
+      addComment,
+      requestAiPrioritization,
+      updateUserRoleOrStatus,
+      createSprint,
+      updateSprint,
+      activateSprint,
+      completeSprint,
+      deleteSprint,
+      addStory,
+      moveStory,
+      updateStory,
+      addMessage,
+      markNotificationAsRead,
+      markAllNotificationsAsRead,
+    ],
+  );
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

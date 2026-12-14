@@ -20,15 +20,7 @@ import {
 } from "lucide-react";
 import { useAuth, getRoleLabel } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
-import { useModal } from "../../context/ModalContext.jsx";
-
-function useSafeModal() {
-  try {
-    return useModal() || {};
-  } catch {
-    return {};
-  }
-}
+import { useOptionalModal } from "../../context/ModalContext.jsx";
 
 const COLUMNS = [
   {
@@ -96,7 +88,7 @@ function formatDateRange(startValue, endValue) {
 export function SprintKanbanPage() {
   const { permissions } = useAuth();
   const dataContext = useData();
-  const modalContext = useSafeModal();
+  const modalContext = useOptionalModal();
 
   const canManageLifecycle = Boolean(permissions?.canManageSprintLifecycle);
   const sprints = useMemo(() => dataContext.sprints || [], [dataContext.sprints]);

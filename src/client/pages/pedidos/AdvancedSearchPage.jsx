@@ -7,17 +7,32 @@ import { useData } from "../../context/DataContext.jsx";
 /**
  * Função utilitária para realçar as ocorrências da pesquisa (Live Highlight)
  */
+function splitHighlightParts(text, query) {
+  const rawParts = text.split(
+    new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"),
+  );
+  let offset = 0;
+  return rawParts.map((part) => {
+    const start = offset;
+    offset += part.length;
+    return { part, key: `${start}-${part.length}` };
+  });
+}
+
 function HighlightText({ text = "", query = "" }) {
   if (!text) return null;
   if (!query || query.trim().length < 2) return <span>{text}</span>;
 
-  const parts = text.split(new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"));
+  const parts = splitHighlightParts(text, query);
 
   return (
     <span>
-      {parts.map((part, i) =>
+      {parts.map(({ part, key }) =>
         part.toLowerCase() === query.toLowerCase() ? (
-          <mark key={i} className="bg-[#FFE3DC] text-brand-action font-semibold rounded-xs px-0.5">
+          <mark
+            key={key}
+            className="bg-[#FFE3DC] text-brand-action font-semibold rounded-xs px-0.5"
+          >
             {part}
           </mark>
         ) : (
@@ -159,9 +174,9 @@ export function AdvancedSearchPage() {
 
     // 4. Ordenação
     if (sortBy === "votos") {
-      results = [...results].sort((a, b) => (b.votes || 0) - (a.votes || 0));
+      results = results.toSorted((a, b) => (b.votes || 0) - (a.votes || 0));
     } else if (sortBy === "recentes") {
-      results = [...results].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      results = results.toSorted((a, b) => (b.date || "").localeCompare(a.date || ""));
     }
 
     return results;

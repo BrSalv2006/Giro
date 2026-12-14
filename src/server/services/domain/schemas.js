@@ -179,6 +179,7 @@ export async function listAll(repo, model) {
   let skip = 0;
   const take = 50;
   while (true) {
+    // oxlint-disable-next-line no-await-in-loop
     const batch = await repo.list(model, { skip, take });
     items.push(...batch);
     if (batch.length < take) break;

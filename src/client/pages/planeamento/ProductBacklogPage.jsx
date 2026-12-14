@@ -11,15 +11,7 @@ import {
 import { MoveUp, MoveDown, Calendar } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
-import { useModal } from "../../context/ModalContext.jsx";
-
-function useSafeModal() {
-  try {
-    return useModal() || {};
-  } catch {
-    return {};
-  }
-}
+import { useOptionalModal } from "../../context/ModalContext.jsx";
 
 /**
  * ProductBacklogPage Component
@@ -27,7 +19,7 @@ function useSafeModal() {
 export function ProductBacklogPage() {
   const { permissions } = useAuth();
   const dataContext = useData();
-  const modalContext = useSafeModal();
+  const modalContext = useOptionalModal();
 
   const canManageLifecycle = Boolean(permissions?.canManageSprintLifecycle);
   const activeSprint = dataContext.activeSprint || null;
@@ -39,23 +31,24 @@ export function ProductBacklogPage() {
   const [sortByEffort, setSortByEffort] = useState(false);
 
   const stories = useMemo(() => {
-    const base = (dataContext.stories || []).map((s) => ({
-      ...s,
-      code: s.id,
-      targetSprint:
-        s.target && s.target !== "Backlog do produto"
-          ? s.target
-          : activeSprintCode && s.sprint === activeSprintCode
-            ? activeSprintLabel
-            : "Backlog do produto",
-      epic: s.epic || "Backlog & Priorização",
-    }));
+    const base = (dataContext.stories || []).map((s) =>
+      Object.assign({}, s, {
+        code: s.id,
+        targetSprint:
+          s.target && s.target !== "Backlog do produto"
+            ? s.target
+            : activeSprintCode && s.sprint === activeSprintCode
+              ? activeSprintLabel
+              : "Backlog do produto",
+        epic: s.epic || "Backlog & Priorização",
+      }),
+    );
     if (sortByEffort) {
-      return [...base].sort((a, b) => (b.points || 0) - (a.points || 0));
+      return base.toSorted((a, b) => (b.points || 0) - (a.points || 0));
     }
     if (customOrderIds.length > 0) {
       const rank = new Map(customOrderIds.map((id, idx) => [id, idx]));
-      return [...base].sort((a, b) => {
+      return base.toSorted((a, b) => {
         const ra = rank.has(a.id) ? rank.get(a.id) : Number.MAX_SAFE_INTEGER;
         const rb = rank.has(b.id) ? rank.get(b.id) : Number.MAX_SAFE_INTEGER;
         return ra - rb;

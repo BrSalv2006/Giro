@@ -111,12 +111,11 @@ export function TeamWorkspacePage() {
     return baseList.map((member) => {
       const assignedStories = stories.filter((s) => s.assignee?.name === member.name);
       const assignedPoints = assignedStories.reduce((sum, s) => sum + (s.points || 0), 0);
-      return {
-        ...member,
+      return Object.assign({}, member, {
         label: getRoleLabel(member.role),
         assignedStories,
         assignedPoints,
-      };
+      });
     });
   }, [users, stories, currentUser]);
 

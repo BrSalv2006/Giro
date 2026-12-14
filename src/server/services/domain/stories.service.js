@@ -107,11 +107,11 @@ export function storiesService(repo) {
             dep.idTarefaDestino === storyId &&
             ["PRECEDE", "BLOQUEIA"].includes(dep.tipoDependencia),
         );
-        for (const dep of blockingDeps) {
-          const origin = await repo.findById("UserStory", dep.idTarefaOrigem);
-          if (origin && origin.estadoTecnico !== "CONCLUIDO") {
-            throw httpError(409, "Existem dependências bloqueadoras ou precedentes por concluir");
-          }
+        const origins = await Promise.all(
+          blockingDeps.map((dep) => repo.findById("UserStory", dep.idTarefaOrigem)),
+        );
+        if (origins.some((origin) => origin && origin.estadoTecnico !== "CONCLUIDO")) {
+          throw httpError(409, "Existem dependências bloqueadoras ou precedentes por concluir");
         }
       }
 

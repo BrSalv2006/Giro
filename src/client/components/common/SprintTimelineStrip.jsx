@@ -36,13 +36,15 @@ function formatShortDate(dateValue) {
   return date.toLocaleDateString("pt-PT", { day: "2-digit", month: "short" });
 }
 
+const EMPTY_LIST = [];
+
 /**
  * SprintTimelineStrip
  * Visual chronological timeline showing Sprint windows, dates, status, today marker, and point load.
  */
 export function SprintTimelineStrip({
-  sprints = [],
-  stories = [],
+  sprints = EMPTY_LIST,
+  stories = EMPTY_LIST,
   selectedSprintId = null,
   onSelectSprint,
   onEditSprint,
@@ -53,7 +55,7 @@ export function SprintTimelineStrip({
   const [nowMs] = useState(() => Date.now());
 
   const { orderedSprints, minMs, totalSpanMs, todayPercent } = useMemo(() => {
-    const ordered = [...sprints].sort((a, b) => {
+    const ordered = sprints.toSorted((a, b) => {
       const da = new Date(a.dataInicio).getTime();
       const db = new Date(b.dataInicio).getTime();
       if (!Number.isNaN(da) && !Number.isNaN(db) && da !== db) return da - db;

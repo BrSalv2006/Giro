@@ -97,6 +97,11 @@ function buildHeuristicPrioritization({
   };
 }
 
+const clamp = (value, min, max, fallback) => {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+};
+
 export class AIAdapter {
   get available() {
     return Boolean(process.env.GEMINI_API_KEY);
@@ -155,10 +160,6 @@ export class AIAdapter {
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!rawText) return fallbackResult;
       const parsed = JSON.parse(rawText);
-      const clamp = (value, min, max, fallback) => {
-        const n = Number(value);
-        return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
-      };
       return {
         available: true,
         fallback: false,

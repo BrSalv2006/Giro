@@ -95,14 +95,14 @@ export class PrismaRepository {
     });
     if (model === "Utilizador") return rows.map(withNome);
     if (model === "Pedido") {
-      return rows.map((p) => ({
-        ...p,
-        autor: withNome(p.autor),
-        comentarios: (p.comentarios || []).map((c) => ({
-          ...c,
-          utilizador: withNome(c.utilizador),
-        })),
-      }));
+      return rows.map((p) =>
+        Object.assign({}, p, {
+          autor: withNome(p.autor),
+          comentarios: (p.comentarios || []).map((c) =>
+            Object.assign({}, c, { utilizador: withNome(c.utilizador) }),
+          ),
+        }),
+      );
     }
     if (model === "UserStory")
       return rows.map((s) => ({ ...s, responsavel: withNome(s.responsavel) }));

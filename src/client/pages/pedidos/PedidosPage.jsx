@@ -14,15 +14,7 @@ import {
 import { Layers, Tag, ExternalLink, MessageSquare, Send, Trash2 } from "lucide-react";
 import { useAuth, getRoleLabel } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
-import { useModal } from "../../context/ModalContext.jsx";
-
-function useSafeModal() {
-  try {
-    return useModal() || {};
-  } catch {
-    return {};
-  }
-}
+import { useOptionalModal } from "../../context/ModalContext.jsx";
 
 const CATEGORY_MAP = {
   BUG: { label: "Bug", badgeClass: "bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]" },
@@ -51,7 +43,7 @@ export function PedidosPage() {
   const [searchParams] = useSearchParams();
   const authContext = useAuth();
   const dataContext = useData();
-  const modalContext = useSafeModal();
+  const modalContext = useOptionalModal();
 
   const currentUser = authContext.currentUser;
   const permissions = authContext.permissions || {};
@@ -159,7 +151,7 @@ export function PedidosPage() {
         }
         return true;
       })
-      .sort((a, b) => {
+      .toSorted((a, b) => {
         if (sortBy === "votes") {
           return (b.voteCount || 0) - (a.voteCount || 0);
         }

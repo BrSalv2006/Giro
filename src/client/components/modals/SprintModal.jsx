@@ -43,11 +43,13 @@ function countWeekdays(startStr, endStr) {
   }
   const totalDays = Math.round((end.getTime() - start.getTime()) / 86400000);
   let workDays = 0;
-  const cur = new Date(start);
-  while (cur < end) {
+  for (
+    let cur = new Date(start);
+    cur < end;
+    cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 1)
+  ) {
     const day = cur.getDay();
     if (day !== 0 && day !== 6) workDays += 1;
-    cur.setDate(cur.getDate() + 1);
   }
   return { totalDays, workDays };
 }
@@ -65,7 +67,7 @@ function SprintModalInner({ editingSprint, onClose }) {
   const defaultStart = useMemo(() => {
     if (editingSprint?.dataInicio) return toDateInputValue(editingSprint.dataInicio);
     if (sprints.length > 0) {
-      const sorted = [...sprints].sort((a, b) => new Date(b.dataFim) - new Date(a.dataFim));
+      const sorted = sprints.toSorted((a, b) => new Date(b.dataFim) - new Date(a.dataFim));
       const latestEnd = sorted[0]?.dataFim;
       if (latestEnd) return addDaysToInput(toDateInputValue(latestEnd), 1);
     }

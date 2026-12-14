@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useState, useCallback } from "react";
+import { createContext, useContext, useState, useCallback, useMemo } from "react";
 
 const ModalContext = createContext(null);
 
@@ -59,22 +59,40 @@ export function ModalProvider({ children }) {
     setIsProfileMenuOpen(false);
   }, []);
 
-  const value = {
-    isNewFeatureModalOpen,
-    isCreateStoryModalOpen,
-    isSprintModalOpen,
-    editingSprint,
-    isProfileMenuOpen,
-    openNewFeatureModal,
-    closeNewFeatureModal,
-    openCreateStoryModal,
-    closeCreateStoryModal,
-    openSprintModal,
-    closeSprintModal,
-    toggleProfileMenu,
-    closeProfileMenu,
-    closeAllModals,
-  };
+  const value = useMemo(
+    () => ({
+      isNewFeatureModalOpen,
+      isCreateStoryModalOpen,
+      isSprintModalOpen,
+      editingSprint,
+      isProfileMenuOpen,
+      openNewFeatureModal,
+      closeNewFeatureModal,
+      openCreateStoryModal,
+      closeCreateStoryModal,
+      openSprintModal,
+      closeSprintModal,
+      toggleProfileMenu,
+      closeProfileMenu,
+      closeAllModals,
+    }),
+    [
+      isNewFeatureModalOpen,
+      isCreateStoryModalOpen,
+      isSprintModalOpen,
+      editingSprint,
+      isProfileMenuOpen,
+      openNewFeatureModal,
+      closeNewFeatureModal,
+      openCreateStoryModal,
+      closeCreateStoryModal,
+      openSprintModal,
+      closeSprintModal,
+      toggleProfileMenu,
+      closeProfileMenu,
+      closeAllModals,
+    ],
+  );
 
   return <ModalContext.Provider value={value}>{children}</ModalContext.Provider>;
 }
@@ -85,6 +103,10 @@ export function useModal() {
     throw new Error("useModal deve ser utilizado dentro de um <ModalProvider>");
   }
   return context;
+}
+
+export function useOptionalModal() {
+  return useContext(ModalContext) || {};
 }
 
 export default ModalContext;

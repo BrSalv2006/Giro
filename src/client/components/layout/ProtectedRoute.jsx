@@ -3,6 +3,8 @@ import { ShieldAlert, LogIn, ArrowLeft } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { Button } from "../common/Button.jsx";
 
+const EMPTY_ROLES = [];
+
 /**
  * ProtectedRoute Component
  * Validates active session and role-based permissions (RBAC).
@@ -13,7 +15,7 @@ import { Button } from "../common/Button.jsx";
  * @param {Array<string>} [allowedRoles] - List of authorized roles (e.g. ['ADMIN', 'PRODUCT_OWNER'])
  * @param {React.ReactNode} [children] - Optional child elements (or renders <Outlet />)
  */
-export function ProtectedRoute({ allowedRoles = [], children }) {
+export function ProtectedRoute({ allowedRoles = EMPTY_ROLES, children }) {
   const { isAuthenticated, isAuthLoading, role, roleLabel, isLoggedOutDueToInactivity, logout } =
     useAuth();
   const navigate = useNavigate();

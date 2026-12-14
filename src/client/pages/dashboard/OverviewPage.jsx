@@ -10,15 +10,7 @@ import {
 } from "../../components/common";
 import { Download, AlertTriangle, TrendingUp, Layers, CheckCircle2 } from "lucide-react";
 import { useData } from "../../context/DataContext.jsx";
-import { useModal } from "../../context/ModalContext.jsx";
-
-function useSafeModal() {
-  try {
-    return useModal() || {};
-  } catch {
-    return {};
-  }
-}
+import { useOptionalModal } from "../../context/ModalContext.jsx";
 
 /**
  * OverviewPage Component
@@ -26,7 +18,7 @@ function useSafeModal() {
  */
 export function OverviewPage() {
   const dataContext = useData();
-  const modalContext = useSafeModal();
+  const modalContext = useOptionalModal();
 
   const pedidos = useMemo(() => dataContext.pedidos || [], [dataContext.pedidos]);
   const stories = useMemo(() => dataContext.stories || [], [dataContext.stories]);

@@ -22,9 +22,11 @@ import { cn } from "../../utils/cn.js";
  * @param {string} [className] - Classes Tailwind para o container do gatilho
  * @param {string} [containerClassName] - Classes Tailwind para o container exterior
  */
+const EMPTY_OPTIONS = [];
+
 export function Select({
   label,
-  options = [],
+  options = EMPTY_OPTIONS,
   value: valueProp,
   defaultValue,
   onChange,

@@ -1,5 +1,13 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useRef,
+} from "react";
 import {
   ROLES,
   ROLE_CODES,
@@ -29,6 +37,23 @@ const DEFAULT_INACTIVITY_TIMEOUT_MS = 60 * 60 * 1000;
 const WARNING_THRESHOLD_MS = 5 * 60 * 1000; // aviso aos 55 minutos (restam 5 min)
 
 const AuthContext = createContext(null);
+
+const mapApiUser = (apiUser) => ({
+  id: apiUser.id,
+  firstName: apiUser.firstName ?? "",
+  lastName: apiUser.lastName ?? "",
+  name: apiUser.nome,
+  email: apiUser.email,
+  initials: String(apiUser.nome || "US")
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase(),
+  role: ROLE_BY_CODE[apiUser.papel] || ROLES.CLIENT,
+  roleCode: apiUser.papel || ROLE_CODES.CLIENT,
+});
 
 export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
@@ -107,23 +132,6 @@ export function AuthProvider({ children }) {
 
     return () => clearInterval(interval);
   }, [isAuthenticated, lastActivity, inactivityTimeoutMs]);
-
-  const mapApiUser = (apiUser) => ({
-    id: apiUser.id,
-    firstName: apiUser.firstName ?? "",
-    lastName: apiUser.lastName ?? "",
-    name: apiUser.nome,
-    email: apiUser.email,
-    initials: String(apiUser.nome || "US")
-      .split(" ")
-      .filter(Boolean)
-      .map((part) => part[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase(),
-    role: ROLE_BY_CODE[apiUser.papel] || ROLES.CLIENT,
-    roleCode: apiUser.papel || ROLE_CODES.CLIENT,
-  });
 
   // Validar sessão httpOnly ao carregar a aplicação
   useEffect(() => {
@@ -261,31 +269,55 @@ export function AuthProvider({ children }) {
   const permissions = ROLE_PERMISSIONS[currentUser?.role] || ROLE_PERMISSIONS.CLIENT;
 
   const role = currentUser?.role || ROLES.CLIENT;
-  const value = {
-    currentUser,
-    isAuthenticated,
-    isAuthLoading,
-    aal,
-    mfaRequired,
-    role,
-    roleCode: currentUser?.roleCode || ROLE_CODES[role] || ROLE_CODES.CLIENT,
-    roleLabel: getRoleLabel(role),
-    permissions,
-    isWarningActive,
-    isLoggedOutDueToInactivity,
-    remainingSeconds,
-    inactivityTimeoutMs,
-    login,
-    verifyMfa,
-    loginWithPasskey,
-    register,
-    updateProfile,
-    logout,
-    resetInactivity,
-    testSimulateInactivity,
-    resetNormalTimeout,
-    allRoles: ROLES,
-  };
+  const value = useMemo(
+    () => ({
+      currentUser,
+      isAuthenticated,
+      isAuthLoading,
+      aal,
+      mfaRequired,
+      role,
+      roleCode: currentUser?.roleCode || ROLE_CODES[role] || ROLE_CODES.CLIENT,
+      roleLabel: getRoleLabel(role),
+      permissions,
+      isWarningActive,
+      isLoggedOutDueToInactivity,
+      remainingSeconds,
+      inactivityTimeoutMs,
+      login,
+      verifyMfa,
+      loginWithPasskey,
+      register,
+      updateProfile,
+      logout,
+      resetInactivity,
+      testSimulateInactivity,
+      resetNormalTimeout,
+      allRoles: ROLES,
+    }),
+    [
+      currentUser,
+      isAuthenticated,
+      isAuthLoading,
+      aal,
+      mfaRequired,
+      role,
+      permissions,
+      isWarningActive,
+      isLoggedOutDueToInactivity,
+      remainingSeconds,
+      inactivityTimeoutMs,
+      login,
+      verifyMfa,
+      loginWithPasskey,
+      register,
+      updateProfile,
+      logout,
+      resetInactivity,
+      testSimulateInactivity,
+      resetNormalTimeout,
+    ],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

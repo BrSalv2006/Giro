@@ -22,14 +22,119 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
-import { useModal } from "../../context/ModalContext.jsx";
+import { useOptionalModal } from "../../context/ModalContext.jsx";
 
-function useSafeModal() {
-  try {
-    return useModal() || {};
-  } catch {
-    return {};
-  }
+const QUADRANT_CARDS = [
+  {
+    id: "quick_wins",
+    title: "Quick Wins (Alto Impacto · Baixo Esforço)",
+    actionLabel: "Recomendado: Priorizar",
+    description:
+      "Maior retorno imediato com baixo custo de desenvolvimento. Prioridade máxima para sprints.",
+    Icon: Zap,
+    boxClass: "border-[#BBF7D0] bg-[#DCFCE7]/20",
+    pillClass: "bg-[#DCFCE7] text-[#15803D] border-[#BBF7D0]",
+    accentClass: "text-[#15803D]",
+    itemBorderClass: "border-[#BBF7D0]",
+    canPromote: true,
+  },
+  {
+    id: "strategic",
+    title: "Apostas Estratégicas (Alto Impacto · Alto Esforço)",
+    actionLabel: "Planear no Roadmap",
+    description:
+      "Funcionalidades transformadoras que requerem decomposição em épicos e múltiplos sprints.",
+    Icon: Target,
+    boxClass: "border-[#FDE68A] bg-[#FEF3C7]/20",
+    pillClass: "bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]",
+    accentClass: "text-[#B45309]",
+    itemBorderClass: "border-[#FDE68A]",
+    canPromote: true,
+  },
+  {
+    id: "fill_in",
+    title: "Preenchimento (Baixo Impacto · Baixo Esforço)",
+    actionLabel: "Tarefas de Folga",
+    description: "Pequenas melhorias e tarefas de preenchimento quando sobra capacidade na sprint.",
+    Icon: Clock,
+    boxClass: "border-[#DDD6FE] bg-[#EDE9FE]/20",
+    pillClass: "bg-[#EDE9FE] text-[#5B21B6] border-[#DDD6FE]",
+    accentClass: "text-[#5B21B6]",
+    itemBorderClass: "border-[#DDD6FE]",
+    canPromote: true,
+  },
+  {
+    id: "reconsider",
+    title: "Reconsiderar (Baixo Impacto · Alto Esforço)",
+    actionLabel: "Descartar / Congelar",
+    description:
+      "Itens com relação custo-benefício desfavorável. Devem ser descartados ou repensados.",
+    Icon: AlertCircle,
+    boxClass: "border-[#FECACA] bg-[#FEE2E2]/20",
+    pillClass: "bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]",
+    accentClass: "text-[#B91C1C]",
+    itemBorderClass: "border-[#FECACA]",
+    canPromote: false,
+  },
+];
+
+function QuadrantCard({ config, items, canManageBacklog, onPromote }) {
+  const { Icon } = config;
+  return (
+    <div className={`p-4 rounded-xl border ${config.boxClass} flex flex-col justify-between`}>
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${config.pillClass}`}
+          >
+            <Icon className="w-3.5 h-3.5" />
+            {config.title}
+          </span>
+          <span className={`text-xs font-semibold ${config.accentClass}`}>
+            {config.actionLabel}
+          </span>
+        </div>
+        <p className="text-[11px] text-fg-secondary mb-3">{config.description}</p>
+        <div className="space-y-2">
+          {items.map((item) => (
+            <div
+              key={item.id}
+              className={`p-2.5 rounded-lg bg-bg-surface border ${config.itemBorderClass} shadow-2xs flex items-center justify-between gap-2 text-xs`}
+            >
+              <div className="space-y-0.5 min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className={`font-bold ${config.accentClass} shrink-0`}>{item.id}</span>
+                  <span className="font-medium text-fg-primary truncate">{item.title}</span>
+                </div>
+                <div className="text-[11px] text-fg-secondary flex items-center gap-2">
+                  <span>Impacto: {item.impact}</span>
+                  <span>·</span>
+                  <span>Esforço: {item.effort}</span>
+                  <span>·</span>
+                  <span className="font-semibold text-brand-action">Score: {item.score}</span>
+                </div>
+              </div>
+              {config.canPromote ? (
+                canManageBacklog && (
+                  <Button
+                    variant="secondary"
+                    className="text-[11px] py-1 px-2.5 h-7 shrink-0"
+                    onClick={() => onPromote(item)}
+                  >
+                    Promover
+                  </Button>
+                )
+              ) : (
+                <span className="text-[11px] text-[#B91C1C] font-medium px-2 py-0.5 bg-[#FEE2E2] rounded shrink-0">
+                  Congelado
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -39,7 +144,7 @@ function useSafeModal() {
 export function PriorizacaoPage() {
   const authContext = useAuth();
   const dataContext = useData();
-  const modalContext = useSafeModal();
+  const modalContext = useOptionalModal();
 
   const currentUser = authContext.currentUser;
   const permissions = authContext.permissions || {};
@@ -94,11 +199,11 @@ export function PriorizacaoPage() {
     });
 
     if (!manualOrderIds.length) {
-      return [...mapped].sort((a, b) => b.score - a.score);
+      return mapped.toSorted((a, b) => b.score - a.score);
     }
 
     const rankMap = new Map(manualOrderIds.map((id, idx) => [id, idx]));
-    return [...mapped].sort((a, b) => {
+    return mapped.toSorted((a, b) => {
       const rankA = rankMap.has(a.id) ? rankMap.get(a.id) : Number.MAX_SAFE_INTEGER;
       const rankB = rankMap.has(b.id) ? rankMap.get(b.id) : Number.MAX_SAFE_INTEGER;
       if (rankA !== rankB) return rankA - rankB;
@@ -207,20 +312,24 @@ export function PriorizacaoPage() {
     let hadFallback = false;
     try {
       const targets = items.slice(0, 4);
-      for (const target of targets) {
-        const res = await dataContext.requestAiPrioritization(target.id);
+      const results = await Promise.all(
+        targets.map(async (target) => ({
+          id: target.id,
+          res: await dataContext.requestAiPrioritization(target.id),
+        })),
+      );
+      const batchOverrides = {};
+      for (const { id, res } of results) {
         if (res?.available === false) hadFallback = true;
-        setAiOverrides((prev) => ({
-          ...prev,
-          [target.id]: {
-            impact: res.impact,
-            effort: res.effort,
-            quadrant: res.quadrant,
-            recommendation: res.recommendation,
-            confidence: res.available === false ? "Contingência local (sem PII)" : res.confidence,
-          },
-        }));
+        batchOverrides[id] = {
+          impact: res.impact,
+          effort: res.effort,
+          quadrant: res.quadrant,
+          recommendation: res.recommendation,
+          confidence: res.available === false ? "Contingência local (sem PII)" : res.confidence,
+        };
       }
+      setAiOverrides((prev) => ({ ...prev, ...batchOverrides }));
       setAiNotice(
         hadFallback
           ? {
@@ -475,209 +584,15 @@ export function PriorizacaoPage() {
 
         {/* Grelha 2x2 dos 4 Quadrantes */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Quadrante 1: Quick Wins */}
-          <div className="p-4 rounded-xl border border-[#BBF7D0] bg-[#DCFCE7]/20 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0]">
-                  <Zap className="w-3.5 h-3.5" />
-                  Quick Wins (Alto Impacto · Baixo Esforço)
-                </span>
-                <span className="text-xs font-semibold text-[#15803D]">Recomendado: Priorizar</span>
-              </div>
-              <p className="text-[11px] text-fg-secondary mb-3">
-                Maior retorno imediato com baixo custo de desenvolvimento. Prioridade máxima para
-                sprints.
-              </p>
-
-              <div className="space-y-2">
-                {items
-                  .filter((i) => i.quadrant === "quick_wins")
-                  .map((item) => (
-                    <div
-                      key={item.id}
-                      className="p-2.5 rounded-lg bg-bg-surface border border-[#BBF7D0] shadow-2xs flex items-center justify-between gap-2 text-xs"
-                    >
-                      <div className="space-y-0.5 min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-[#15803D] shrink-0">{item.id}</span>
-                          <span className="font-medium text-fg-primary truncate">{item.title}</span>
-                        </div>
-                        <div className="text-[11px] text-fg-secondary flex items-center gap-2">
-                          <span>Impacto: {item.impact}</span>
-                          <span>·</span>
-                          <span>Esforço: {item.effort}</span>
-                          <span>·</span>
-                          <span className="font-semibold text-brand-action">
-                            Score: {item.score}
-                          </span>
-                        </div>
-                      </div>
-                      {permissions.canManageBacklog && (
-                        <Button
-                          variant="secondary"
-                          className="text-[11px] py-1 px-2.5 h-7 shrink-0"
-                          onClick={() => handlePromoteToBacklog(item)}
-                        >
-                          Promover
-                        </Button>
-                      )}
-                    </div>
-                  ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Quadrante 2: Apostas Estratégicas */}
-          <div className="p-4 rounded-xl border border-[#FDE68A] bg-[#FEF3C7]/20 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]">
-                  <Target className="w-3.5 h-3.5" />
-                  Apostas Estratégicas (Alto Impacto · Alto Esforço)
-                </span>
-                <span className="text-xs font-semibold text-[#B45309]">Planear no Roadmap</span>
-              </div>
-              <p className="text-[11px] text-fg-secondary mb-3">
-                Funcionalidades transformadoras que requerem decomposição em épicos e múltiplos
-                sprints.
-              </p>
-
-              <div className="space-y-2">
-                {items
-                  .filter((i) => i.quadrant === "strategic")
-                  .map((item) => (
-                    <div
-                      key={item.id}
-                      className="p-2.5 rounded-lg bg-bg-surface border border-[#FDE68A] shadow-2xs flex items-center justify-between gap-2 text-xs"
-                    >
-                      <div className="space-y-0.5 min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-[#B45309] shrink-0">{item.id}</span>
-                          <span className="font-medium text-fg-primary truncate">{item.title}</span>
-                        </div>
-                        <div className="text-[11px] text-fg-secondary flex items-center gap-2">
-                          <span>Impacto: {item.impact}</span>
-                          <span>·</span>
-                          <span>Esforço: {item.effort}</span>
-                          <span>·</span>
-                          <span className="font-semibold text-brand-action">
-                            Score: {item.score}
-                          </span>
-                        </div>
-                      </div>
-                      {permissions.canManageBacklog && (
-                        <Button
-                          variant="secondary"
-                          className="text-[11px] py-1 px-2.5 h-7 shrink-0"
-                          onClick={() => handlePromoteToBacklog(item)}
-                        >
-                          Promover
-                        </Button>
-                      )}
-                    </div>
-                  ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Quadrante 3: Preenchimento */}
-          <div className="p-4 rounded-xl border border-[#DDD6FE] bg-[#EDE9FE]/20 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EDE9FE] text-[#5B21B6] border border-[#DDD6FE]">
-                  <Clock className="w-3.5 h-3.5" />
-                  Preenchimento (Baixo Impacto · Baixo Esforço)
-                </span>
-                <span className="text-xs font-semibold text-[#5B21B6]">Tarefas de Folga</span>
-              </div>
-              <p className="text-[11px] text-fg-secondary mb-3">
-                Pequenas melhorias e tarefas de preenchimento quando sobra capacidade na sprint.
-              </p>
-
-              <div className="space-y-2">
-                {items
-                  .filter((i) => i.quadrant === "fill_in")
-                  .map((item) => (
-                    <div
-                      key={item.id}
-                      className="p-2.5 rounded-lg bg-bg-surface border border-[#DDD6FE] shadow-2xs flex items-center justify-between gap-2 text-xs"
-                    >
-                      <div className="space-y-0.5 min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-[#5B21B6] shrink-0">{item.id}</span>
-                          <span className="font-medium text-fg-primary truncate">{item.title}</span>
-                        </div>
-                        <div className="text-[11px] text-fg-secondary flex items-center gap-2">
-                          <span>Impacto: {item.impact}</span>
-                          <span>·</span>
-                          <span>Esforço: {item.effort}</span>
-                          <span>·</span>
-                          <span className="font-semibold text-brand-action">
-                            Score: {item.score}
-                          </span>
-                        </div>
-                      </div>
-                      {permissions.canManageBacklog && (
-                        <Button
-                          variant="secondary"
-                          className="text-[11px] py-1 px-2.5 h-7 shrink-0"
-                          onClick={() => handlePromoteToBacklog(item)}
-                        >
-                          Promover
-                        </Button>
-                      )}
-                    </div>
-                  ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Quadrante 4: Reconsiderar */}
-          <div className="p-4 rounded-xl border border-[#FECACA] bg-[#FEE2E2]/20 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  Reconsiderar (Baixo Impacto · Alto Esforço)
-                </span>
-                <span className="text-xs font-semibold text-[#B91C1C]">Descartar / Congelar</span>
-              </div>
-              <p className="text-[11px] text-fg-secondary mb-3">
-                Itens com relação custo-benefício desfavorável. Devem ser descartados ou repensados.
-              </p>
-
-              <div className="space-y-2">
-                {items
-                  .filter((i) => i.quadrant === "reconsider")
-                  .map((item) => (
-                    <div
-                      key={item.id}
-                      className="p-2.5 rounded-lg bg-bg-surface border border-[#FECACA] shadow-2xs flex items-center justify-between gap-2 text-xs"
-                    >
-                      <div className="space-y-0.5 min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-[#B91C1C] shrink-0">{item.id}</span>
-                          <span className="font-medium text-fg-primary truncate">{item.title}</span>
-                        </div>
-                        <div className="text-[11px] text-fg-secondary flex items-center gap-2">
-                          <span>Impacto: {item.impact}</span>
-                          <span>·</span>
-                          <span>Esforço: {item.effort}</span>
-                          <span>·</span>
-                          <span className="font-semibold text-brand-action">
-                            Score: {item.score}
-                          </span>
-                        </div>
-                      </div>
-                      <span className="text-[11px] text-[#B91C1C] font-medium px-2 py-0.5 bg-[#FEE2E2] rounded shrink-0">
-                        Congelado
-                      </span>
-                    </div>
-                  ))}
-              </div>
-            </div>
-          </div>
+          {QUADRANT_CARDS.map((cfg) => (
+            <QuadrantCard
+              key={cfg.id}
+              config={cfg}
+              items={items.filter((i) => i.quadrant === cfg.id)}
+              canManageBacklog={permissions.canManageBacklog}
+              onPromote={handlePromoteToBacklog}
+            />
+          ))}
         </div>
       </div>
 

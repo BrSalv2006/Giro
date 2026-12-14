@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
@@ -71,6 +74,19 @@ export async function createApp({ env = getEnv(), repo, supabase } = {}) {
         ...options,
       }),
     );
+  }
+
+  const distDir = resolve(dirname(fileURLToPath(import.meta.url)), "../../dist");
+  const indexHtml = resolve(distDir, "index.html");
+  if (env.NODE_ENV === "production" && existsSync(indexHtml)) {
+    // Em produção serve a SPA compilada no mesmo domínio para preservar cookies httpOnly e Passkeys
+    app.use(express.static(distDir));
+    app.use((req, res, next) => {
+      if (req.method === "GET" && !req.path.startsWith("/api/")) {
+        return res.sendFile(indexHtml);
+      }
+      return next();
+    });
   }
 
   app.use((err, req, res, _next) => {

@@ -28,6 +28,50 @@ import {
 
 const DataContext = createContext(null);
 
+function normalizeStoryRecords(apiStories) {
+  return apiStories.map((story) => ({
+    id: story.codigoUs,
+    backendId: story.idTarefa,
+    title: story.titulo,
+    description: story.descricao,
+    acceptanceCriteria:
+      typeof story.criteriosAceitacao === "string"
+        ? story.criteriosAceitacao
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean)
+        : [],
+    target: story.sprint?.numeroSprint
+      ? `Sprint ${story.sprint.numeroSprint}`
+      : "Backlog do produto",
+    sprint: story.idSprint ? `sprint-${story.sprint?.numeroSprint || story.idSprint}` : null,
+    sprintId: story.idSprint || null,
+    status: STORY_STATUS[story.estadoTecnico] || "todo",
+    backendStatus: story.estadoTecnico,
+    priority: deriveStoryPriority(story),
+    epic: deriveStoryEpic(story),
+    points: story.storyPoints || null,
+    effort: story.tempoRegistado || null,
+    assignee: story.responsavel
+      ? {
+          name: story.responsavel.nome,
+          initials: story.responsavel.nome
+            .split(" ")
+            .map((part) => part[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase(),
+          role: getRoleLabel(story.responsavel.papel),
+        }
+      : null,
+    impediment: story.estadoTecnico === "BLOQUEADO",
+    linkedPedidoId: story.idPedido,
+    pedidoCode: story.pedido?.idPedido,
+    releaseId: story.idRelease,
+    createdAt: story.dataCriacao,
+  }));
+}
+
 export function DataProvider({ children }) {
   const { currentUser, isAuthenticated } = useAuth();
 
@@ -102,49 +146,7 @@ export function DataProvider({ children }) {
         .toSorted((a, b) => a.numeroSprint - b.numeroSprint);
 
       setPedidos(apiPedidos.map(normalizePedidoRecord));
-      setStories(
-        apiStories.map((story) => ({
-          id: story.codigoUs,
-          backendId: story.idTarefa,
-          title: story.titulo,
-          description: story.descricao,
-          acceptanceCriteria:
-            typeof story.criteriosAceitacao === "string"
-              ? story.criteriosAceitacao
-                  .split("\n")
-                  .map((line) => line.trim())
-                  .filter(Boolean)
-              : [],
-          target: story.sprint?.numeroSprint
-            ? `Sprint ${story.sprint.numeroSprint}`
-            : "Backlog do produto",
-          sprint: story.idSprint ? `sprint-${story.sprint?.numeroSprint || story.idSprint}` : null,
-          sprintId: story.idSprint || null,
-          status: STORY_STATUS[story.estadoTecnico] || "todo",
-          backendStatus: story.estadoTecnico,
-          priority: deriveStoryPriority(story),
-          epic: deriveStoryEpic(story),
-          points: story.storyPoints || null,
-          effort: story.tempoRegistado || null,
-          assignee: story.responsavel
-            ? {
-                name: story.responsavel.nome,
-                initials: story.responsavel.nome
-                  .split(" ")
-                  .map((part) => part[0])
-                  .join("")
-                  .slice(0, 2)
-                  .toUpperCase(),
-                role: getRoleLabel(story.responsavel.papel),
-              }
-            : null,
-          impediment: story.estadoTecnico === "BLOQUEADO",
-          linkedPedidoId: story.idPedido,
-          pedidoCode: story.pedido?.idPedido,
-          releaseId: story.idRelease,
-          createdAt: story.dataCriacao,
-        })),
-      );
+      setStories(normalizeStoryRecords(apiStories));
       setSprints(normalizedSprints);
       setRoadmap(apiRoadmap);
       setNotifications(

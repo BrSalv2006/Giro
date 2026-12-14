@@ -10,6 +10,8 @@ import {
   updatePedidoWithAudit,
 } from "./schemas.js";
 
+const MIN_SIMILARITY_QUERY_LENGTH = 3;
+
 function normalizeForSearch(value) {
   return String(value ?? "")
     .normalize("NFD")
@@ -85,10 +87,10 @@ export function pedidosService(repo, aiAdapter) {
 
     pesquisarPedidosSemelhantes: async (rawQuery = "") => {
       const query = sanitizeText(String(rawQuery ?? "")).trim();
-      if (query.length < 3) return { matches: [], query };
+      if (query.length < MIN_SIMILARITY_QUERY_LENGTH) return { matches: [], query };
 
       const queryNorm = normalizeForSearch(query);
-      if (queryNorm.length < 3) return { matches: [], query };
+      if (queryNorm.length < MIN_SIMILARITY_QUERY_LENGTH) return { matches: [], query };
 
       const pedidos = await listAll(repo, "Pedido");
       const matches = pedidos

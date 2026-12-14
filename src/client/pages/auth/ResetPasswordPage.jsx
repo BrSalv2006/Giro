@@ -1,8 +1,14 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, TextField, ShieldCheckIcon, CheckIcon } from "../../components/common";
+import { Button, TextField, ShieldCheckIcon } from "../../components/common";
 import { apiRequest } from "../../services/api.js";
-import { AuthShell } from "./AuthShell.jsx";
+import {
+  AuthShell,
+  AuthHeaderLoginLink,
+  AuthErrorAlert,
+  AuthSuccessCard,
+  useAuthFormState,
+} from "./AuthShell.jsx";
 import { PASSWORD_RULE, PASSWORD_HINT, PASSWORD_ERROR } from "./authValidation.js";
 
 export function ResetPasswordPage() {
@@ -18,9 +24,7 @@ export function ResetPasswordPage() {
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [isSuccess, setIsSuccess] = useState(false);
+  const { loading, setLoading, error, setError, isSuccess, setIsSuccess } = useAuthFormState();
 
   const handleSubmit = async (e) => {
     e?.preventDefault();
@@ -61,35 +65,25 @@ export function ResetPasswordPage() {
     <AuthShell
       ariaLabelledBy="reset-title"
       heroSubtitle="Defina uma nova palavra-passe segura para voltar a aceder ao seu espaço."
-      headerRight={
-        <Button
-          variant="tertiary"
-          className="h-9 px-4 text-sm font-medium hover:bg-white/80 active:bg-white"
-          onClick={() => navigate("/login")}
-        >
-          Entrar
-        </Button>
-      }
+      headerRight={<AuthHeaderLoginLink onLogin={() => navigate("/login")} showHint={false} />}
     >
       {isSuccess ? (
-        <div className="p-6 rounded-2xl bg-bg-surface border border-[#BBF7D0] dark:border-[#22C55E]/40 shadow-sm space-y-4 text-center animate-in fade-in zoom-in-95 duration-200">
-          <div className="w-14 h-14 rounded-full bg-[#DCFCE7] text-[#166534] mx-auto flex items-center justify-center">
-            <CheckIcon size={28} className="text-[#16A34A]" />
-          </div>
-          <div className="space-y-1">
-            <h2 className="text-xl font-bold text-fg-primary">Palavra-passe atualizada!</h2>
-            <p className="text-sm text-fg-secondary">
-              Já pode iniciar sessão com a sua nova palavra-passe.
-            </p>
-          </div>
-          <Button
-            variant="primary"
-            className="w-full h-11 text-sm font-semibold"
-            onClick={() => navigate("/login")}
-          >
-            Ir para o início de sessão
-          </Button>
-        </div>
+        <AuthSuccessCard
+          title="Palavra-passe atualizada!"
+          actions={
+            <Button
+              variant="primary"
+              className="w-full h-11 text-sm font-semibold"
+              onClick={() => navigate("/login")}
+            >
+              Ir para o início de sessão
+            </Button>
+          }
+        >
+          <p className="text-sm text-fg-secondary">
+            Já pode iniciar sessão com a sua nova palavra-passe.
+          </p>
+        </AuthSuccessCard>
       ) : (
         <>
           <div className="space-y-1.5">
@@ -106,14 +100,7 @@ export function ResetPasswordPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
-            {error && (
-              <div
-                role="alert"
-                className="p-3 rounded-lg bg-feedback-errorBg text-feedback-errorFg text-xs font-medium border border-feedback-errorBorder"
-              >
-                {error}
-              </div>
-            )}
+            <AuthErrorAlert error={error} />
 
             <TextField
               label="Nova palavra-passe"

@@ -15,6 +15,29 @@ import { cn } from "../../utils/cn.js";
  * @param {string} [className] - Classes Tailwind para o input
  * @param {string} [containerClassName] - Classes Tailwind para o container exterior
  */
+export function FieldFeedback({ errorMessage, errorId, helperText, helperId }) {
+  if (errorMessage) {
+    return (
+      <div
+        id={errorId}
+        role="alert"
+        className="flex items-center gap-1.5 mt-1.5 text-xs text-feedback-errorFg font-normal"
+      >
+        <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span>{errorMessage}</span>
+      </div>
+    );
+  }
+  if (helperText) {
+    return (
+      <div id={helperId} className="mt-1.5 text-xs text-fg-secondary font-normal">
+        {helperText}
+      </div>
+    );
+  }
+  return null;
+}
+
 export const TextField = React.forwardRef(function TextField(
   {
     label,
@@ -137,21 +160,12 @@ export const TextField = React.forwardRef(function TextField(
         {iconPosition === "right" && renderIcon()}
       </div>
 
-      {/* Mensagem de Erro ou Texto Auxiliar */}
-      {errorMessage ? (
-        <div
-          id={errorId}
-          role="alert"
-          className="flex items-center gap-1.5 mt-1.5 text-xs text-feedback-errorFg font-normal"
-        >
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <span>{errorMessage}</span>
-        </div>
-      ) : helperText ? (
-        <div id={helperId} className="mt-1.5 text-xs text-fg-secondary font-normal">
-          {helperText}
-        </div>
-      ) : null}
+      <FieldFeedback
+        errorMessage={errorMessage}
+        errorId={errorId}
+        helperText={helperText}
+        helperId={helperId}
+      />
     </div>
   );
 });

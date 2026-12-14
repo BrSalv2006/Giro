@@ -81,15 +81,8 @@ export const storyUpdateSchema = z
     message: "Nenhum campo válido fornecido para atualização",
   });
 
-export const sprintSchema = z
-  .object({
-    numeroSprint: z.number().int().positive(),
-    dataInicio: z.coerce.date(),
-    dataFim: z.coerce.date(),
-    capacidadeMaxima: z.number().int().positive().nullable().optional(),
-    estado: estadoSprintEnum.default("PLANEADO"),
-  })
-  .superRefine((value, ctx) => {
+const requireEndAfterStart = (schema) =>
+  schema.superRefine((value, ctx) => {
     if (value.dataFim <= value.dataInicio) {
       ctx.addIssue({
         code: "custom",
@@ -98,6 +91,16 @@ export const sprintSchema = z
       });
     }
   });
+
+export const sprintSchema = requireEndAfterStart(
+  z.object({
+    numeroSprint: z.number().int().positive(),
+    dataInicio: z.coerce.date(),
+    dataFim: z.coerce.date(),
+    capacidadeMaxima: z.number().int().positive().nullable().optional(),
+    estado: estadoSprintEnum.default("PLANEADO"),
+  }),
+);
 
 export const sprintUpdateSchema = z
   .object({
@@ -117,23 +120,15 @@ export const sprintUpdateSchema = z
     { message: "Nenhum campo válido fornecido para atualização do sprint" },
   );
 
-export const releaseSchema = z
-  .object({
+export const releaseSchema = requireEndAfterStart(
+  z.object({
     tituloRelease: text.max(200),
     descricao: text.max(5000).optional(),
     dataInicio: z.coerce.date(),
     dataFim: z.coerce.date(),
     marcoCritico: z.boolean().default(false),
-  })
-  .superRefine((value, ctx) => {
-    if (value.dataFim <= value.dataInicio) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["dataFim"],
-        message: "dataFim deve ser posterior a dataInicio",
-      });
-    }
-  });
+  }),
+);
 
 export const dependencySchema = z
   .object({

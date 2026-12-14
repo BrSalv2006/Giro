@@ -1,7 +1,7 @@
 {
   "minLines": 6,
   "minTokens": 50,
-  "threshold": 2,
-  "silent": true,
+  "threshold": 0,
+  "silent": false,
   "path": ["src"]
 }

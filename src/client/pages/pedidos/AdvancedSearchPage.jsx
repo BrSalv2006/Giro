@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button, StatusBadge, SearchIcon, CloseIcon } from "../../components/common";
 import { getRoleLabel } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
+import { WorkspaceBreadcrumb } from "../../components/layout/PagePrimitives.jsx";
 
 /**
  * Função utilitária para realçar as ocorrências da pesquisa (Live Highlight)
@@ -206,13 +207,10 @@ export function AdvancedSearchPage() {
       {/* 1. Cabeçalho da Página */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
-          <div className="flex items-center gap-2 text-xs text-fg-secondary mb-1">
-            <span>{dataContext.workspaceConfig?.projectName || "Plataforma de Produto"}</span>
-            <span>/</span>
-            <span className="font-medium text-fg-primary">
-              {dataContext.workspaceConfig?.teamName || "Equipa Principal"}
-            </span>
-          </div>
+          <WorkspaceBreadcrumb
+            projectName={dataContext.workspaceConfig?.projectName}
+            teamName={dataContext.workspaceConfig?.teamName}
+          />
           <h1 className="text-2xl lg:text-3xl font-bold text-fg-primary tracking-tight flex items-center gap-3">
             <span>Pesquisa Avançada</span>
             <span className="text-xs px-2.5 py-0.5 rounded-full font-mono bg-[#DCFCE7] dark:bg-[#123823] text-[#166534] dark:text-[#86EFAC] border border-[#BBF7D0] dark:border-[#22C55E]/40">

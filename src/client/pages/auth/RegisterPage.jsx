@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, TextField, Checkbox, ShieldCheckIcon, CheckIcon } from "../../components/common";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { AuthShell } from "./AuthShell.jsx";
+import { AuthShell, AuthHeaderLoginLink } from "./AuthShell.jsx";
 import {
   NAME_REGEX,
   PASSWORD_RULE,
@@ -85,18 +85,7 @@ export function RegisterPage() {
     <AuthShell
       ariaLabelledBy="register-title"
       heroSubtitle="Ideias, pessoas e projetos no mesmo lugar. Crie a sua conta e encontre o seu espaço."
-      headerRight={
-        <>
-          <span className="hidden sm:inline text-sm text-fg-secondary">Já tem uma conta?</span>
-          <Button
-            variant="tertiary"
-            className="h-9 px-4 text-sm font-medium hover:bg-white/80 active:bg-white"
-            onClick={() => navigate("/login")}
-          >
-            Entrar
-          </Button>
-        </>
-      }
+      headerRight={<AuthHeaderLoginLink onLogin={() => navigate("/login")} />}
     >
       {isSuccess ? (
         <div className="p-6 rounded-2xl bg-bg-surface border border-[#BBF7D0] dark:border-[#22C55E]/40 shadow-sm space-y-4 text-center animate-in fade-in zoom-in-95 duration-200">

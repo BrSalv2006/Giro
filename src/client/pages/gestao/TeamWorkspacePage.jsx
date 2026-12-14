@@ -12,16 +12,10 @@ import {
   Clock,
 } from "lucide-react";
 import { Avatar, Button, StatusBadge } from "../../components/common";
+import { formatShortDate } from "../../components/common/SprintTimelineStrip.jsx";
 import { useAuth, ROLES, getRoleLabel } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
 import { cn } from "../../utils/cn.js";
-
-function formatShortDate(dateValue) {
-  if (!dateValue) return "—";
-  const date = new Date(dateValue);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("pt-PT", { day: "2-digit", month: "short" });
-}
 
 function formatMessageTime(dateValue) {
   if (!dateValue) return "Agora";

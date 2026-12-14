@@ -7,7 +7,6 @@ import {
   StatusBadge,
   Avatar,
   VoteCounter,
-  PlusIcon,
   SearchIcon,
   SparklesIcon,
 } from "../../components/common";
@@ -15,6 +14,7 @@ import { Layers, Tag, ExternalLink, MessageSquare, Send, Trash2 } from "lucide-r
 import { useAuth, getRoleLabel } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
 import { useOptionalModal } from "../../context/ModalContext.jsx";
+import { NewPedidoHeader } from "../../components/layout/PagePrimitives.jsx";
 
 const CATEGORY_MAP = {
   BUG: { label: "Bug", badgeClass: "bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]" },
@@ -177,26 +177,11 @@ export function PedidosPage() {
   return (
     <div className="min-h-full bg-bg-page p-6 lg:p-8 space-y-6">
       {/* 1. Cabeçalho / Introdução da Página (Figma 325:1443) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
-        <div>
-          <h1 className="text-2xl lg:text-3xl font-bold text-fg-primary tracking-tight">Pedidos</h1>
-          <p className="text-sm text-fg-secondary mt-1 max-w-2xl">
-            Explore pedidos, consulte o histórico e descubra ideias antes de criar um novo pedido.
-          </p>
-        </div>
-
-        <Button
-          variant="primary"
-          icon={<PlusIcon size={16} />}
-          onClick={() => {
-            if (modalContext.openNewFeatureModal) {
-              modalContext.openNewFeatureModal();
-            }
-          }}
-        >
-          Novo pedido
-        </Button>
-      </div>
+      <NewPedidoHeader
+        title="Pedidos"
+        description="Explore pedidos, consulte o histórico e descubra ideias antes de criar um novo pedido."
+        onNewPedido={() => modalContext.openNewFeatureModal?.()}
+      />
 
       {/* Alertas de Feedback */}
       {voteFeedback && (

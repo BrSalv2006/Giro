@@ -1,9 +1,10 @@
 import { useState, useMemo } from "react";
 import { Button, Select, StatusBadge, Avatar, PlusIcon } from "../../components/common";
-import { Download, CheckCircle2, Milestone, Calendar } from "lucide-react";
+import { Download, CheckCircle2, Milestone } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useOptionalModal } from "../../context/ModalContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
+import { CreateSprintAction, NoticeBanner } from "../../components/layout/PagePrimitives.jsx";
 
 const ROADMAP_STATUS_MAP = {
   BACKLOG: "pending",
@@ -228,15 +229,10 @@ export function ProductRoadmapPage() {
             Exportar PDF
           </Button>
 
-          {canManageLifecycle && (
-            <Button
-              variant="secondary"
-              icon={<Calendar className="w-4 h-4" />}
-              onClick={() => modalContext.openSprintModal?.(null)}
-            >
-              Criar sprint
-            </Button>
-          )}
+          <CreateSprintAction
+            canManage={canManageLifecycle}
+            onOpen={() => modalContext.openSprintModal?.(null)}
+          />
 
           <Button
             variant="primary"
@@ -248,17 +244,7 @@ export function ProductRoadmapPage() {
         </div>
       </div>
 
-      {notice && (
-        <div className="p-3 bg-[#DCFCE7] dark:bg-[#123823] border border-[#22C55E]/50 text-[#166534] dark:text-[#86EFAC] rounded-lg text-xs font-semibold flex items-center justify-between">
-          <span>{notice}</span>
-          <button
-            onClick={() => setNotice("")}
-            className="underline hover:font-bold cursor-pointer"
-          >
-            Dispensar
-          </button>
-        </div>
-      )}
+      <NoticeBanner message={notice} onDismiss={() => setNotice("")} />
 
       {/* 2. Controlos */}
       <div className="bg-bg-surface border border-border-subtle rounded-xl p-4 shadow-xs">

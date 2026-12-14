@@ -4,7 +4,6 @@ import {
   Button,
   StatusBadge,
   VoteCounter,
-  PlusIcon,
   TextField,
   SearchIcon,
 } from "../../components/common";
@@ -23,6 +22,7 @@ import {
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
 import { useOptionalModal } from "../../context/ModalContext.jsx";
+import { NewPedidoHeader } from "../../components/layout/PagePrimitives.jsx";
 
 const QUADRANT_CARDS = [
   {
@@ -378,28 +378,11 @@ export function PriorizacaoPage() {
   return (
     <div className="min-h-full bg-bg-page p-6 lg:p-8 space-y-6">
       {/* 1. Introdução / Cabeçalho da Página (Figma 325:1640) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
-        <div>
-          <h1 className="text-2xl lg:text-3xl font-bold text-fg-primary tracking-tight">
-            Priorização e Votação
-          </h1>
-          <p className="text-sm text-fg-secondary mt-1 max-w-2xl">
-            Dê voz à equipa e transforme os pedidos com maior impacto em prioridades de produto.
-          </p>
-        </div>
-
-        <Button
-          variant="primary"
-          icon={<PlusIcon size={16} />}
-          onClick={() => {
-            if (modalContext.openNewFeatureModal) {
-              modalContext.openNewFeatureModal();
-            }
-          }}
-        >
-          Novo pedido
-        </Button>
-      </div>
+      <NewPedidoHeader
+        title="Priorização e Votação"
+        description="Dê voz à equipa e transforme os pedidos com maior impacto em prioridades de produto."
+        onNewPedido={() => modalContext.openNewFeatureModal?.()}
+      />
 
       {/* Toast de Ação */}
       {toastMessage && (

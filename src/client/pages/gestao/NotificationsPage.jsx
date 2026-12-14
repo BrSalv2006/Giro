@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { NotificationItem, Button, Toggle, CheckIcon, BellIcon } from "../../components/common";
 import { useData } from "../../context/DataContext.jsx";
+import { WorkspaceBreadcrumb } from "../../components/layout/PagePrimitives.jsx";
 
 export function NotificationsPage() {
   const navigate = useNavigate();
@@ -106,13 +107,10 @@ export function NotificationsPage() {
       {/* 1. Cabeçalho da Página e Ações Globais (Figma 336:1424) */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
-          <div className="flex items-center gap-2 text-xs text-fg-secondary mb-1">
-            <span>{dataContext.workspaceConfig?.projectName || "Plataforma de Produto"}</span>
-            <span>/</span>
-            <span className="font-medium text-fg-primary">
-              {dataContext.workspaceConfig?.teamName || "Equipa Principal"}
-            </span>
-          </div>
+          <WorkspaceBreadcrumb
+            projectName={dataContext.workspaceConfig?.projectName}
+            teamName={dataContext.workspaceConfig?.teamName}
+          />
 
           <h1 className="text-2xl lg:text-3xl font-bold text-fg-primary tracking-tight">
             Histórico de Notificações

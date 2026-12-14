@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useId } from "react";
-import { ChevronDown, Check, X, Search, AlertCircle } from "lucide-react";
+import { ChevronDown, Check, X, Search } from "lucide-react";
+import { FieldFeedback } from "./TextField.jsx";
 import { cn } from "../../utils/cn.js";
 
 /**
@@ -322,21 +323,12 @@ export function Select({
         </div>
       )}
 
-      {/* Mensagem de Erro ou Texto Auxiliar */}
-      {errorMessage ? (
-        <div
-          id={errorId}
-          role="alert"
-          className="flex items-center gap-1.5 mt-1.5 text-xs text-feedback-errorFg font-normal"
-        >
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <span>{errorMessage}</span>
-        </div>
-      ) : helperText ? (
-        <div id={helperId} className="mt-1.5 text-xs text-fg-secondary font-normal">
-          {helperText}
-        </div>
-      ) : null}
+      <FieldFeedback
+        errorMessage={errorMessage}
+        errorId={errorId}
+        helperText={helperText}
+        helperId={helperId}
+      />
     </div>
   );
 }

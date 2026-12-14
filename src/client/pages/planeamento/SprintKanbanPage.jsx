@@ -21,6 +21,7 @@ import {
 import { useAuth, getRoleLabel } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
 import { useOptionalModal } from "../../context/ModalContext.jsx";
+import { NoticeBanner, CreateStoryAction } from "../../components/layout/PagePrimitives.jsx";
 
 const COLUMNS = [
   {
@@ -360,28 +361,12 @@ export function SprintKanbanPage() {
             </>
           )}
 
-          <Button
-            variant="primary"
-            icon={<PlusIcon size={16} />}
-            onClick={() => modalContext.openCreateStoryModal?.()}
-          >
-            Criar user story
-          </Button>
+          <CreateStoryAction onOpen={() => modalContext.openCreateStoryModal?.()} />
         </div>
       </div>
 
       {/* Alertas */}
-      {alertNotice && (
-        <div className="p-3 bg-[#DCFCE7] dark:bg-[#123823] border border-[#22C55E]/50 text-[#166534] dark:text-[#86EFAC] rounded-lg text-xs font-semibold flex items-center justify-between">
-          <span>{alertNotice}</span>
-          <button
-            onClick={() => setAlertNotice("")}
-            className="underline hover:font-bold cursor-pointer"
-          >
-            Dispensar
-          </button>
-        </div>
-      )}
+      <NoticeBanner message={alertNotice} onDismiss={() => setAlertNotice("")} />
 
       {errorNotice && (
         <div

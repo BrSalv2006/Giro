@@ -29,7 +29,7 @@ const STATUS_META = {
   },
 };
 
-function formatShortDate(dateValue) {
+export function formatShortDate(dateValue) {
   if (!dateValue) return "—";
   const date = new Date(dateValue);
   if (Number.isNaN(date.getTime())) return "—";

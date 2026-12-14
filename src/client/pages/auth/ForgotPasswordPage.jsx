@@ -1,16 +1,20 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, TextField, ShieldCheckIcon, CheckIcon } from "../../components/common";
+import { Button, TextField, ShieldCheckIcon } from "../../components/common";
 import { apiRequest } from "../../services/api.js";
-import { AuthShell } from "./AuthShell.jsx";
+import {
+  AuthShell,
+  AuthHeaderLoginLink,
+  AuthErrorAlert,
+  AuthSuccessCard,
+  useAuthFormState,
+} from "./AuthShell.jsx";
 
 export function ForgotPasswordPage() {
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [isSuccess, setIsSuccess] = useState(false);
+  const { loading, setLoading, error, setError, isSuccess, setIsSuccess } = useAuthFormState();
 
   const handleSubmit = async (e) => {
     e?.preventDefault();
@@ -53,52 +57,39 @@ export function ForgotPasswordPage() {
     <AuthShell
       ariaLabelledBy="forgot-title"
       heroSubtitle="Ideias, pessoas e projetos no mesmo lugar. O seu espaço espera por si."
-      headerRight={
-        <>
-          <span className="hidden sm:inline text-sm text-fg-secondary">Já tem uma conta?</span>
-          <Button
-            variant="tertiary"
-            className="h-9 px-4 text-sm font-medium hover:bg-white/80 active:bg-white"
-            onClick={() => navigate("/login")}
-          >
-            Entrar
-          </Button>
-        </>
-      }
+      headerRight={<AuthHeaderLoginLink onLogin={() => navigate("/login")} />}
     >
       {isSuccess ? (
-        <div className="p-6 rounded-2xl bg-bg-surface border border-[#BBF7D0] dark:border-[#22C55E]/40 shadow-sm space-y-5 text-center animate-in fade-in zoom-in-95 duration-200">
-          <div className="w-14 h-14 rounded-full bg-[#DCFCE7] text-[#166534] mx-auto flex items-center justify-center">
-            <CheckIcon size={28} className="text-[#16A34A]" />
-          </div>
-          <div className="space-y-2">
-            <h2 className="text-xl font-bold text-fg-primary">Link de recuperação enviado!</h2>
-            <p className="text-sm text-fg-secondary leading-relaxed">
-              Enviámos uma mensagem para <strong className="text-fg-primary">{email}</strong> com
-              instruções seguras para redefinir a sua palavra-passe.
-            </p>
-            <p className="text-xs text-fg-secondary/80">
-              Se não encontrar o e-mail, verifique a pasta de spam.
-            </p>
-          </div>
-          <div className="pt-2 flex flex-col gap-2.5">
-            <Button
-              variant="primary"
-              className="w-full h-11 text-sm font-semibold"
-              onClick={() => navigate("/login")}
-            >
-              Voltar ao início de sessão
-            </Button>
-            <Button
-              variant="secondary"
-              loading={loading}
-              className="w-full h-10 text-xs font-medium"
-              onClick={handleResend}
-            >
-              Reenviar link por e-mail
-            </Button>
-          </div>
-        </div>
+        <AuthSuccessCard
+          title="Link de recuperação enviado!"
+          actions={
+            <div className="pt-2 flex flex-col gap-2.5">
+              <Button
+                variant="primary"
+                className="w-full h-11 text-sm font-semibold"
+                onClick={() => navigate("/login")}
+              >
+                Voltar ao início de sessão
+              </Button>
+              <Button
+                variant="secondary"
+                loading={loading}
+                className="w-full h-10 text-xs font-medium"
+                onClick={handleResend}
+              >
+                Reenviar link por e-mail
+              </Button>
+            </div>
+          }
+        >
+          <p className="text-sm text-fg-secondary leading-relaxed">
+            Enviámos uma mensagem para <strong className="text-fg-primary">{email}</strong> com
+            instruções seguras para redefinir a sua palavra-passe.
+          </p>
+          <p className="text-xs text-fg-secondary/80">
+            Se não encontrar o e-mail, verifique a pasta de spam.
+          </p>
+        </AuthSuccessCard>
       ) : (
         <>
           <div className="space-y-1.5">
@@ -118,14 +109,7 @@ export function ForgotPasswordPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
-            {error && (
-              <div
-                role="alert"
-                className="p-3 rounded-lg bg-feedback-errorBg text-feedback-errorFg text-xs font-medium border border-feedback-errorBorder"
-              >
-                {error}
-              </div>
-            )}
+            <AuthErrorAlert error={error} />
 
             <TextField
               label="E-mail"

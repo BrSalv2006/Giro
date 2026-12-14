@@ -113,13 +113,17 @@ test("US03 #3 — mudança de estado notifica autor e votantes, uma só vez cada
   });
   assert.equal(muda.status, 200);
 
-  let notificacoes = await notificacoesDoPedido(base, autor.token, id, "ALTERACAO_ESTADO");
-  assert.deepEqual(
-    notificacoes.map((n) => n.idUtilizador).sort(),
-    [autor.id, votante1.id, votante2.id].sort(),
-    "devia haver exatamente uma notificação para o autor e para cada votante, e nenhuma para o gestor",
+  for (const utilizador of [autor, votante1, votante2]) {
+    const proprias = await notificacoesDoPedido(base, utilizador.token, id, "ALTERACAO_ESTADO");
+    assert.equal(proprias.length, 1, "cada destinatário devia receber exatamente uma notificação");
+    assert.equal(proprias[0].idUtilizador, utilizador.id);
+    assert.ok(proprias[0].mensagem.includes("EM_ANALISE"));
+  }
+  assert.equal(
+    (await notificacoesDoPedido(base, gestor.token, id, "ALTERACAO_ESTADO")).length,
+    0,
+    "o gestor não devia receber notificação",
   );
-  assert.ok(notificacoes.every((n) => n.mensagem.includes("EM_ANALISE")));
 
   // Editar sem mudar de estado não notifica ninguém.
   const semMudanca = await apiJson(base, url, {
@@ -128,8 +132,11 @@ test("US03 #3 — mudança de estado notifica autor e votantes, uma só vez cada
     body: { tags: ["relatorios", "pdf"] },
   });
   assert.equal(semMudanca.status, 200);
-  notificacoes = await notificacoesDoPedido(base, autor.token, id, "ALTERACAO_ESTADO");
-  assert.equal(notificacoes.length, 3, "editar sem mudar de estado não devia gerar notificações");
+  assert.equal(
+    (await notificacoesDoPedido(base, autor.token, id, "ALTERACAO_ESTADO")).length,
+    1,
+    "editar sem mudar de estado não devia gerar notificações",
+  );
 
   // Uma segunda mudança de estado gera uma notificação nova por destinatário.
   const segunda = await apiJson(base, url, {
@@ -138,11 +145,10 @@ test("US03 #3 — mudança de estado notifica autor e votantes, uma só vez cada
     body: { estado: "APROVADO" },
   });
   assert.equal(segunda.status, 200);
-  notificacoes = await notificacoesDoPedido(base, autor.token, id, "ALTERACAO_ESTADO");
-  assert.equal(notificacoes.length, 6);
   for (const utilizador of [autor, votante1, votante2]) {
+    const proprias = await notificacoesDoPedido(base, utilizador.token, id, "ALTERACAO_ESTADO");
     assert.equal(
-      contarDe(notificacoes, utilizador.id),
+      contarDe(proprias, utilizador.id),
       2,
       "cada destinatário devia ter uma notificação por mudança de estado",
     );
@@ -177,4 +183,56 @@ test("US03 #4 — novo comentário gera notificação para o autor do pedido", a
   assert.equal(proprio.status, 201);
   notificacoes = await notificacoesDoPedido(base, autor.token, id, "NOVO_COMENTARIO");
   assert.equal(notificacoes.length, 1, "comentar o próprio pedido não devia gerar notificação");
+});
+
+test("US03 #5 (segurança) — notificações só são lidas, alteradas e eliminadas pelo próprio destinatário", async (t) => {
+  const { base } = await startApp(t);
+  const autor = await createUser(base, "P04");
+  const outro = await createUser(base, "P04");
+  const gestor = await createUser(base, "P01");
+  const pedido = await createPedido(base, autor.token);
+
+  await apiJson(base, `${PEDIDOS}/${pedido.idPedido}`, {
+    method: "PATCH",
+    token: gestor.token,
+    body: { estado: "EM_ANALISE" },
+  });
+
+  const autorList = await apiJson(base, "/api/v1/notifications", { token: autor.token });
+  assert.equal(autorList.status, 200);
+  assert.equal(autorList.body.length, 1);
+  const notifId = autorList.body[0].idNotificacao;
+
+  // Outro utilizador não vê, não altera e não elimina notificações alheias.
+  const outroList = await apiJson(base, "/api/v1/notifications", { token: outro.token });
+  assert.equal(outroList.status, 200);
+  assert.equal(outroList.body.length, 0);
+
+  const outroPatch = await apiJson(base, `/api/v1/notifications/${notifId}`, {
+    method: "PATCH",
+    token: outro.token,
+    body: { lida: true },
+  });
+  assert.equal(outroPatch.status, 403);
+
+  const outroDelete = await apiJson(base, `/api/v1/notifications/${notifId}`, {
+    method: "DELETE",
+    token: outro.token,
+  });
+  assert.equal(outroDelete.status, 403);
+
+  // O próprio destinatário pode marcar como lida e eliminar.
+  const ownPatch = await apiJson(base, `/api/v1/notifications/${notifId}`, {
+    method: "PATCH",
+    token: autor.token,
+    body: { lida: true },
+  });
+  assert.equal(ownPatch.status, 200);
+  assert.equal(ownPatch.body.lida, true);
+
+  const ownDelete = await apiJson(base, `/api/v1/notifications/${notifId}`, {
+    method: "DELETE",
+    token: autor.token,
+  });
+  assert.equal(ownDelete.status, 204);
 });

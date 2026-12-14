@@ -1,5 +1,14 @@
 import { Router } from "express";
+import { z } from "zod";
 import { requireRoles } from "../security/auth.js";
+import { sanitizeBody } from "../security/sanitize.js";
+
+const notificationCreateSchema = z.object({
+  tipo: z.enum(["ALTERACAO_ESTADO", "NOVO_COMENTARIO", "NOVO_VOTO", "ATRIBUICAO", "ALERTA"]),
+  mensagem: z.string().trim().min(1).max(1000),
+  idPedido: z.string().uuid().optional(),
+});
+const notificationUpdateSchema = z.object({ lida: z.boolean() });
 
 const handle =
   (action, status = 201) =>
@@ -13,12 +22,23 @@ const handle =
     }
   };
 
-export function domainRoutes({ auth, service }) {
+export function domainRoutes({ auth, repo, service }) {
   const router = Router();
   const manager = [auth, requireRoles("P01", "P02", "P03", "P05")];
   const triageManagers = [auth, requireRoles("P01", "P02", "P05")];
   const adminOnly = [auth, requireRoles("P05")];
   const allUsers = [auth, requireRoles("P01", "P02", "P03", "P04", "P05")];
+
+  const loadOwnedNotification = async (id, userId) => {
+    const existing = await repo.findById("Notificacao", id);
+    if (!existing) throw Object.assign(new Error("Notificação não encontrada"), { status: 404 });
+    if (existing.idUtilizador !== userId) {
+      throw Object.assign(new Error("Sem permissão para aceder a esta notificação"), {
+        status: 403,
+      });
+    }
+    return existing;
+  };
 
   router.get(
     "/pedidos/semelhantes",
@@ -99,6 +119,44 @@ export function domainRoutes({ auth, service }) {
     "/users/:id",
     adminOnly,
     handle((req) => service.updateUser(req.params.id, req.body, req.user), 200),
+  );
+  router.get(
+    "/notifications",
+    allUsers,
+    handle(
+      (req) =>
+        repo.list("Notificacao", {
+          skip: req.query.skip,
+          take: req.query.take,
+          where: { idUtilizador: req.user.sub },
+        }),
+      200,
+    ),
+  );
+  router.post(
+    "/notifications",
+    allUsers,
+    handle((req) => {
+      const data = notificationCreateSchema.parse(sanitizeBody(req.body));
+      return repo.create("Notificacao", { ...data, idUtilizador: req.user.sub });
+    }),
+  );
+  router.patch(
+    "/notifications/:id",
+    allUsers,
+    handle(async (req) => {
+      await loadOwnedNotification(req.params.id, req.user.sub);
+      const data = notificationUpdateSchema.parse(req.body);
+      return repo.update("Notificacao", req.params.id, data);
+    }, 200),
+  );
+  router.delete(
+    "/notifications/:id",
+    allUsers,
+    handle(async (req) => {
+      await loadOwnedNotification(req.params.id, req.user.sub);
+      await repo.delete("Notificacao", req.params.id);
+    }, 204),
   );
 
   return router;

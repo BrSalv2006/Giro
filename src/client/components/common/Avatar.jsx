@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { cn } from "../../utils/cn.js";
+import { AVATAR_PALETTE } from "../../theme/tones.js";
 
 // Mapeamento de tamanhos e fontes do avatar
 const SIZE_MAP = {
@@ -42,14 +43,7 @@ const SIZE_MAP = {
 };
 
 // Paleta de iniciais alinhada com os tokens do GIRO
-const COLOR_VARIANTS = [
-  { bg: "bg-[#FFE3DC]", text: "text-[#B93826]", border: "border-[#F8C1B7]" }, // Coral da marca
-  { bg: "bg-[#EDE9FE]", text: "text-[#5B21B6]", border: "border-[#DDD6FE]" }, // Purple
-  { bg: "bg-[#FEF3C7]", text: "text-[#7A4D00]", border: "border-[#FDE68A]" }, // Amber
-  { bg: "bg-[#DCFCE7]", text: "text-[#166534]", border: "border-[#BBF7D0]" }, // Green
-  { bg: "bg-[#E0F2FE]", text: "text-[#075985]", border: "border-[#BAE6FD]" }, // Sky
-  { bg: "bg-[#E4E5EA]", text: "text-[#292D35]", border: "border-[#CDD1D8]" }, // Neutral
-];
+const COLOR_VARIANTS = AVATAR_PALETTE;
 
 function getInitials(name) {
   if (!name || typeof name !== "string") return "";
@@ -154,8 +148,8 @@ export function Avatar({
           className={cn(
             "absolute bottom-0 right-0 rounded-full ring-white",
             sizeStyle.dot,
-            status === "online" && "bg-[#16A34A]",
-            status === "busy" && "bg-[#DC2626]",
+            status === "online" && "bg-tone-success-solid",
+            status === "busy" && "bg-tone-danger-solid",
           )}
           title={status === "online" ? "Online" : "Ocupado"}
           aria-label={status === "online" ? "Estado: Online" : "Estado: Ocupado"}

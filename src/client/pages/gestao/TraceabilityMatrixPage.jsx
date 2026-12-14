@@ -71,7 +71,7 @@ export function TraceabilityMatrixPage() {
 
       {/* Alerta de Exportação */}
       {exportNotice && (
-        <div className="p-3 bg-[#DCFCE7] border border-[#22C55E] text-[#166534] rounded-lg text-xs font-semibold flex items-center justify-between animate-fadeIn">
+        <div className="p-3 bg-tone-success-bg border border-tone-success-solid text-tone-success-fg rounded-lg text-xs font-semibold flex items-center justify-between animate-fadeIn">
           <span>{exportNotice}</span>
           <button onClick={() => setExportNotice("")} className="underline hover:font-bold">
             Dispensar
@@ -93,7 +93,7 @@ export function TraceabilityMatrixPage() {
           change="Cobertura total"
           trend="positive"
           subtitle="Histórias, testes e código"
-          icon={<CheckCircle2 className="w-5 h-5 text-[#16A34A]" />}
+          icon={<CheckCircle2 className="w-5 h-5 text-tone-success-fg" />}
         />
 
         <MetricCard
@@ -102,7 +102,7 @@ export function TraceabilityMatrixPage() {
           change="Em validação"
           trend="neutral"
           subtitle="Testes ou código pendentes"
-          icon={<AlertTriangle className="w-5 h-5 text-[#F59E0B]" />}
+          icon={<AlertTriangle className="w-5 h-5 text-tone-warning-fg" />}
         />
 
         <MetricCard
@@ -111,7 +111,7 @@ export function TraceabilityMatrixPage() {
           change="Atenção"
           trend="negative"
           subtitle="Requer associação de US"
-          icon={<XCircle className="w-5 h-5 text-[#DC2626]" />}
+          icon={<XCircle className="w-5 h-5 text-tone-danger-fg" />}
         />
       </div>
 
@@ -141,8 +141,8 @@ export function TraceabilityMatrixPage() {
             onClick={() => setStatusFilter("tracked")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               statusFilter === "tracked"
-                ? "bg-[#15803D] text-white"
-                : "bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]"
+                ? "bg-tone-success-fg text-white"
+                : "bg-tone-success-bg text-tone-success-fg border border-tone-success-border"
             }`}
           >
             Rastreado ({trackedCount})
@@ -151,8 +151,8 @@ export function TraceabilityMatrixPage() {
             onClick={() => setStatusFilter("partially_tracked")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               statusFilter === "partially_tracked"
-                ? "bg-[#B45309] text-white"
-                : "bg-[#FEF3C7] text-[#7A4D00] border border-[#FDE68A]"
+                ? "bg-tone-warning-fg text-white"
+                : "bg-tone-warning-bg text-tone-warning-fg border border-tone-warning-border"
             }`}
           >
             Parcial ({partialCount})
@@ -161,8 +161,8 @@ export function TraceabilityMatrixPage() {
             onClick={() => setStatusFilter("untracked")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               statusFilter === "untracked"
-                ? "bg-[#B91C1C] text-white"
-                : "bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]"
+                ? "bg-tone-danger-fg text-white"
+                : "bg-tone-danger-bg text-tone-danger-fg border border-tone-danger-border"
             }`}
           >
             Sem Cobertura ({untrackedCount})
@@ -221,14 +221,14 @@ export function TraceabilityMatrixPage() {
                           {item.stories.map((st) => (
                             <span
                               key={st.id}
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold bg-[#EDE9FE] text-[#5B21B6] border border-[#DDD6FE] px-2 py-0.5 rounded"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold bg-tone-accent-bg text-tone-accent-fg border border-tone-accent-border px-2 py-0.5 rounded"
                             >
                               {st.id}
                             </span>
                           ))}
                         </div>
                       ) : (
-                        <span className="text-[11px] text-[#DC2626] dark:text-[#FCA5A5] font-semibold">
+                        <span className="text-[11px] text-tone-danger-fg font-semibold">
                           Sem US
                         </span>
                       )}
@@ -242,7 +242,9 @@ export function TraceabilityMatrixPage() {
                             <div key={tc.id} className="flex items-center gap-1.5 text-[11px]">
                               <span
                                 className={`w-2 h-2 rounded-full ${
-                                  tc.status === "pass" ? "bg-[#16A34A]" : "bg-[#F59E0B]"
+                                  tc.status === "pass"
+                                    ? "bg-tone-success-solid"
+                                    : "bg-tone-warning-solid"
                                 }`}
                               />
                               <span className="font-mono font-medium text-fg-primary">{tc.id}</span>
@@ -251,7 +253,7 @@ export function TraceabilityMatrixPage() {
                           ))}
                         </div>
                       ) : (
-                        <span className="text-[11px] text-[#DC2626] dark:text-[#FCA5A5] font-semibold">
+                        <span className="text-[11px] text-tone-danger-fg font-semibold">
                           Sem Testes
                         </span>
                       )}
@@ -280,10 +282,10 @@ export function TraceabilityMatrixPage() {
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                           item.status === "tracked"
-                            ? "bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]"
+                            ? "bg-tone-success-bg text-tone-success-fg border border-tone-success-border"
                             : item.status === "partially_tracked"
-                              ? "bg-[#FEF3C7] text-[#7A4D00] border border-[#FDE68A]"
-                              : "bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]"
+                              ? "bg-tone-warning-bg text-tone-warning-fg border border-tone-warning-border"
+                              : "bg-tone-danger-bg text-tone-danger-fg border border-tone-danger-border"
                         }`}
                       >
                         {item.status === "tracked"

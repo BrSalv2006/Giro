@@ -147,35 +147,35 @@ export function OverviewPage() {
         label: "Por analisar",
         count: pendingCount,
         pct: pct(pendingCount),
-        color: "#707987",
+        color: "var(--color-border-control)",
       },
       {
         key: "analysis",
         label: "Em análise",
         count: analysisCount,
         pct: pct(analysisCount),
-        color: "#F59E0B",
+        color: "var(--color-tone-warning-solid)",
       },
       {
         key: "development",
         label: "Em desenvolvimento",
         count: devCount,
         pct: pct(devCount),
-        color: "#8B5CF6",
+        color: "var(--color-tone-accent-solid)",
       },
       {
         key: "complete",
         label: "Concluído",
         count: completeCount,
         pct: pct(completeCount),
-        color: "#22C55E",
+        color: "var(--color-tone-success-solid)",
       },
       {
         key: "rejected",
         label: "Rejeitado",
         count: rejectedCount,
         pct: pct(rejectedCount),
-        color: "#EF4444",
+        color: "var(--color-tone-danger-solid)",
       },
     ];
 
@@ -248,8 +248,8 @@ export function OverviewPage() {
               Visão Geral
             </h1>
             {/* Presença em tempo real */}
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]">
-              <span className="w-2 h-2 rounded-full bg-[#16A34A] animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-tone-success-bg text-tone-success-fg border border-tone-success-border">
+              <span className="w-2 h-2 rounded-full bg-tone-success-solid animate-pulse" />
               {onlineMembersCount > 0
                 ? `${onlineMembersCount} ${onlineMembersCount === 1 ? "membro ativo" : "membros ativos"}`
                 : "Sessão ativa"}
@@ -277,14 +277,14 @@ export function OverviewPage() {
 
       {/* Alerta temporário de exportação */}
       {exportNotice && (
-        <div className="p-3 bg-[#DCFCE7] border border-[#22C55E] text-[#166534] rounded-lg text-sm flex items-center justify-between animate-fadeIn">
+        <div className="p-3 bg-tone-success-bg border border-tone-success-solid text-tone-success-fg rounded-lg text-sm flex items-center justify-between animate-fadeIn">
           <span className="flex items-center gap-2">
             <CheckIcon size={16} />
             {exportNotice}
           </span>
           <button
             onClick={() => setExportNotice("")}
-            className="text-[#166534] hover:font-bold text-xs"
+            className="text-tone-success-fg hover:font-bold text-xs"
           >
             Fechar
           </button>
@@ -363,7 +363,7 @@ export function OverviewPage() {
           change={`${sprintStoriesDone}/${sprintStories.length} stories`}
           trend={sprintPercent >= 50 ? "positive" : "neutral"}
           subtitle={`${activeSprintLabel} (${sprintPointsDone} de ${sprintPointsTotal} SP)`}
-          icon={<CheckCircle2 className="w-5 h-5 text-[#16A34A]" />}
+          icon={<CheckCircle2 className="w-5 h-5 text-tone-success-fg" />}
         />
 
         <MetricCard
@@ -372,7 +372,7 @@ export function OverviewPage() {
           change={`${velocityDiff >= 0 ? "+" : ""}${velocityDiff} SP`}
           trend={sprintPointsTotal <= capacityMax ? "positive" : "negative"}
           subtitle={`Meta: ${capacityMax} SP por ciclo`}
-          icon={<TrendingUp className="w-5 h-5 text-[#8B5CF6]" />}
+          icon={<TrendingUp className="w-5 h-5 text-tone-accent-fg" />}
         />
 
         <MetricCard
@@ -381,7 +381,7 @@ export function OverviewPage() {
           change={`${triagedCount}/${totalPedidos} triados`}
           trend="positive"
           subtitle="Tempo médio de triagem (PO)"
-          icon={<ClockIcon size={20} className="text-[#F59E0B]" />}
+          icon={<ClockIcon size={20} className="text-tone-warning-fg" />}
         />
       </div>
 
@@ -447,11 +447,13 @@ export function OverviewPage() {
           <div className="mt-5 pt-3.5 border-t border-border-subtle flex flex-wrap items-center justify-between text-xs text-fg-secondary">
             <span>Divisão por categorias:</span>
             <div className="flex items-center gap-2 font-medium">
-              <span className="text-[#B91C1C]">Bug: {pedidoStats.categories.bug}</span>
+              <span className="text-tone-danger-fg">Bug: {pedidoStats.categories.bug}</span>
               <span>·</span>
-              <span className="text-[#0369A1]">Melhoria: {pedidoStats.categories.melhoria}</span>
+              <span className="text-tone-info-fg">Melhoria: {pedidoStats.categories.melhoria}</span>
               <span>·</span>
-              <span className="text-[#15803D]">Nova Func.: {pedidoStats.categories.novaFunc}</span>
+              <span className="text-tone-success-fg">
+                Nova Func.: {pedidoStats.categories.novaFunc}
+              </span>
             </div>
           </div>
         </div>
@@ -515,7 +517,7 @@ export function OverviewPage() {
 
             {/* Alerta Crítico de Bloqueios */}
             {blockedStories.length > 0 ? (
-              <div className="p-3 bg-[#FFE3DC] border border-[#F8C1B7] rounded-lg">
+              <div className="p-3 bg-brand-selection border border-brand-border rounded-lg">
                 <div className="flex items-center gap-2 text-xs font-bold text-brand-action mb-1">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   <span>
@@ -536,7 +538,7 @@ export function OverviewPage() {
                 </ul>
               </div>
             ) : (
-              <div className="p-3 bg-[#DCFCE7] border border-[#BBF7D0] rounded-lg text-xs text-[#166534] font-semibold flex items-center gap-2">
+              <div className="p-3 bg-tone-success-bg border border-tone-success-border rounded-lg text-xs text-tone-success-fg font-semibold flex items-center gap-2">
                 <CheckIcon size={16} />
                 <span>Sem bloqueios ativos no {activeSprintLabel}</span>
               </div>
@@ -570,7 +572,7 @@ export function OverviewPage() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs px-2.5 py-1 rounded bg-[#EDE9FE] text-[#5B21B6] font-medium border border-[#DDD6FE]">
+              <span className="text-xs px-2.5 py-1 rounded bg-tone-accent-bg text-tone-accent-fg font-medium border border-tone-accent-border">
                 Próxima Release: {nextRelease?.tituloRelease || "Por definir"}
               </span>
             </div>
@@ -592,16 +594,16 @@ export function OverviewPage() {
             ))}
 
             {/* Evento 4 - Marco Crítico Dinâmico */}
-            <div className="p-3.5 rounded-lg border border-[#FDE68A] bg-[#FEF3C7]/40">
+            <div className="p-3.5 rounded-lg border border-tone-warning-border bg-tone-warning-bg/40">
               <div className="flex items-center justify-between mb-2">
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#B45309] text-white">
+                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-tone-warning-bg text-tone-warning-fg border border-tone-warning-border">
                   {nextRelease?.marcoCritico ? "MARCO CRÍTICO" : "RELEASE"}
                 </span>
-                <span className="text-[11px] text-[#7A4D00] font-medium">
+                <span className="text-[11px] text-tone-warning-fg font-medium">
                   {nextReleaseDateLabel}
                 </span>
               </div>
-              <p className="text-xs font-semibold text-[#7A4D00]">
+              <p className="text-xs font-semibold text-tone-warning-fg">
                 {nextRelease?.tituloRelease || "Próxima Release"}
               </p>
               <p className="text-xs text-fg-secondary mt-1 line-clamp-2">

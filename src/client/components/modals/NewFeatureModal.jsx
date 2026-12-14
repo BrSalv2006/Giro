@@ -235,7 +235,7 @@ export function NewFeatureModal() {
                   </div>
 
                   {voteNotice && (
-                    <p className="text-xs font-medium text-[#166534] dark:text-[#86EFAC] bg-[#DCFCE7] dark:bg-[#123823] border border-[#BBF7D0] dark:border-[#22C55E]/40 rounded-lg px-2.5 py-1.5">
+                    <p className="text-xs font-medium text-tone-success-fg bg-tone-success-bg border border-tone-success-border rounded-lg px-2.5 py-1.5">
                       {voteNotice}
                     </p>
                   )}
@@ -275,7 +275,7 @@ export function NewFeatureModal() {
                                   "inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer",
                                   hasVoted
                                     ? "bg-brand-action text-white border-brand-action"
-                                    : "bg-bg-surface text-brand-action border-[#F8C1B7] hover:bg-brand-selection",
+                                    : "bg-bg-surface text-brand-action border-brand-border hover:bg-brand-selection",
                                 )}
                               >
                                 <ArrowUp className="w-3 h-3" aria-hidden="true" />
@@ -285,7 +285,7 @@ export function NewFeatureModal() {
                               <button
                                 type="button"
                                 onClick={() => handleOpenSimilar(liveItem)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium bg-bg-page text-fg-primary border border-border-subtle hover:bg-[#E4E5EA] transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium bg-bg-page text-fg-primary border border-border-subtle hover:bg-bg-disabled-emphasis transition-colors cursor-pointer"
                               >
                                 <ExternalLink className="w-3 h-3" aria-hidden="true" />
                                 <span>Abrir</span>

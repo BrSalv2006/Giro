@@ -42,8 +42,8 @@ export function AppLayout({ children }) {
         >
           <div className="max-w-md w-full bg-bg-surface rounded-2xl border border-border-subtle p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-150">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-[#FEF3C7] dark:bg-[#453009] text-[#7A4D00] dark:text-[#FCD34D] flex items-center justify-center">
-                <Clock className="w-6 h-6 text-[#F59E0B]" aria-hidden="true" />
+              <div className="w-12 h-12 rounded-xl bg-tone-warning-bg text-tone-warning-fg flex items-center justify-center">
+                <Clock className="w-6 h-6 text-tone-warning-fg" aria-hidden="true" />
               </div>
               <div>
                 <h3 id="inactivity-warning-title" className="text-base font-bold text-fg-primary">

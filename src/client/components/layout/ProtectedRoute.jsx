@@ -56,13 +56,13 @@ export function ProtectedRoute({ allowedRoles = EMPTY_ROLES, children }) {
       <div className="min-h-[70vh] flex items-center justify-center p-6 select-none">
         <div className="max-w-lg w-full bg-bg-surface rounded-2xl border border-border-subtle p-8 shadow-sm text-center space-y-6">
           {/* Ícone de Acesso Negado */}
-          <div className="w-16 h-16 rounded-2xl bg-[#FEE2E2] dark:bg-[#451B1B] text-[#DC2626] dark:text-[#FCA5A5] mx-auto flex items-center justify-center">
+          <div className="w-16 h-16 rounded-2xl bg-tone-danger-bg text-tone-danger-fg mx-auto flex items-center justify-center">
             <ShieldAlert className="w-8 h-8" aria-hidden="true" />
           </div>
 
           {/* Mensagem Explicativa */}
           <div className="space-y-2">
-            <div className="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FEE2E2] dark:bg-[#451B1B] text-[#DC2626] dark:text-[#FCA5A5]">
+            <div className="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-tone-danger-bg text-tone-danger-fg">
               403 · Acesso Restrito
             </div>
             <h2 className="text-2xl font-bold text-fg-primary">Permissão Insuficiente</h2>

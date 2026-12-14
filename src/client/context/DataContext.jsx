@@ -7,7 +7,6 @@ import {
   WORKSPACE_CONFIG_KEY,
   loadWorkspaceConfig,
   BACKEND_PEDIDO_STATUS,
-  STORY_STATUS,
   BACKEND_STORY_STATUS,
   WORKSPACE_CHANNELS,
   loadInitialMessages,
@@ -19,10 +18,8 @@ import {
   normalizeCommentRecord,
   normalizePedidoRecord,
   normalizeLogRecord,
-  deriveStoryPriority,
-  deriveStoryEpic,
-  mapNotificationCategoryAndType,
-  computeNotificationTimeGroup,
+  normalizeStoryRecord,
+  normalizeNotificationRecord,
   formatSprintDateRange,
 } from "../data/normalizers.js";
 
@@ -102,77 +99,10 @@ export function DataProvider({ children }) {
         .toSorted((a, b) => a.numeroSprint - b.numeroSprint);
 
       setPedidos(apiPedidos.map(normalizePedidoRecord));
-      setStories(
-        apiStories.map((story) => ({
-          id: story.codigoUs,
-          backendId: story.idTarefa,
-          title: story.titulo,
-          description: story.descricao,
-          acceptanceCriteria:
-            typeof story.criteriosAceitacao === "string"
-              ? story.criteriosAceitacao
-                  .split("\n")
-                  .map((line) => line.trim())
-                  .filter(Boolean)
-              : [],
-          target: story.sprint?.numeroSprint
-            ? `Sprint ${story.sprint.numeroSprint}`
-            : "Backlog do produto",
-          sprint: story.idSprint ? `sprint-${story.sprint?.numeroSprint || story.idSprint}` : null,
-          sprintId: story.idSprint || null,
-          status: STORY_STATUS[story.estadoTecnico] || "todo",
-          backendStatus: story.estadoTecnico,
-          priority: deriveStoryPriority(story),
-          epic: deriveStoryEpic(story),
-          points: story.storyPoints || null,
-          effort: story.tempoRegistado || null,
-          assignee: story.responsavel
-            ? {
-                name: story.responsavel.nome,
-                initials: story.responsavel.nome
-                  .split(" ")
-                  .map((part) => part[0])
-                  .join("")
-                  .slice(0, 2)
-                  .toUpperCase(),
-                role: getRoleLabel(story.responsavel.papel),
-              }
-            : null,
-          impediment: story.estadoTecnico === "BLOQUEADO",
-          linkedPedidoId: story.idPedido,
-          pedidoCode: story.pedido?.idPedido,
-          releaseId: story.idRelease,
-          createdAt: story.dataCriacao,
-        })),
-      );
+      setStories(apiStories.map(normalizeStoryRecord));
       setSprints(normalizedSprints);
       setRoadmap(apiRoadmap);
-      setNotifications(
-        apiNotifications.map((notification) => {
-          const { category, type } = mapNotificationCategoryAndType(notification.tipo);
-          return {
-            id: notification.idNotificacao,
-            title: notification.tipo,
-            description: notification.mensagem,
-            category,
-            type,
-            read: notification.lida,
-            createdAt: notification.dataCriacao,
-            timeGroup: computeNotificationTimeGroup(notification.dataCriacao),
-            timestamp: notification.dataCriacao
-              ? new Date(notification.dataCriacao).toLocaleDateString("pt-PT")
-              : "Agora",
-            refCode: notification.idPedido || "GIRO",
-            assignee: notification.utilizador?.nome || "Equipa",
-            author: notification.utilizador
-              ? {
-                  name: notification.utilizador.nome,
-                  initials: notification.utilizador.nome.slice(0, 2).toUpperCase(),
-                }
-              : null,
-          };
-        }),
-      );
+      setNotifications(apiNotifications.map(normalizeNotificationRecord));
       setUsers(normalizedUsers);
       setLogs(
         canReadInternal ? apiLogs.map((entry) => normalizeLogRecord(entry, normalizedUsers)) : [],

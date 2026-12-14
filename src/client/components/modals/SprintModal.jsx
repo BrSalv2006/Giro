@@ -350,7 +350,7 @@ function SprintModalInner({ editingSprint, onClose }) {
             </div>
 
             {overlappingSprints.length > 0 && (
-              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-[#FEF3C7] dark:bg-[#453009] border border-[#F59E0B]/40 text-xs text-[#7A4D00] dark:text-[#FCD34D]">
+              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-tone-warning-bg border border-tone-warning-solid/40 text-xs text-tone-warning-fg">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
                   As datas selecionadas sobrepõem-se a{" "}
@@ -384,7 +384,7 @@ function SprintModalInner({ editingSprint, onClose }) {
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#DC2626] dark:text-[#FCA5A5] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-tone-danger-fg hover:underline cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                   Eliminar este Sprint
@@ -398,7 +398,7 @@ function SprintModalInner({ editingSprint, onClose }) {
                     type="button"
                     onClick={handleDelete}
                     disabled={isSubmitting}
-                    className="px-2.5 py-1 rounded bg-[#DC2626] text-white font-semibold hover:bg-[#B91C1C] cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-tone-danger-solid text-white font-semibold hover:bg-tone-danger-fg cursor-pointer"
                   >
                     Confirmar
                   </button>

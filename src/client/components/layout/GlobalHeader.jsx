@@ -106,9 +106,6 @@ export function GlobalHeader() {
         >
           <Search className="w-4 h-4 text-fg-secondary" aria-hidden="true" />
           <span className="hidden sm:inline">Pesquisar pedidos, histórias...</span>
-          <kbd className="hidden lg:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-medium text-fg-secondary bg-bg-surface border border-border-subtle rounded">
-            ⌘K
-          </kbd>
         </button>
 
         <div className="relative" ref={notificationsRef}>
@@ -307,10 +304,10 @@ export function GlobalHeader() {
                   closeProfileMenu();
                   logout();
                 }}
-                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#DC2626] dark:text-[#FCA5A5] hover:bg-[#FEE2E2] dark:hover:bg-[#451B1B] transition-colors text-left cursor-pointer"
+                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-tone-danger-fg hover:bg-tone-danger-bg transition-colors text-left cursor-pointer"
                 role="menuitem"
               >
-                <LogOut className="w-4 h-4 text-[#DC2626] dark:text-[#FCA5A5]" aria-hidden="true" />
+                <LogOut className="w-4 h-4 text-tone-danger-fg" aria-hidden="true" />
                 <span>Terminar Sessão</span>
               </button>
             </div>

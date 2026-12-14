@@ -4,38 +4,38 @@ import { cn } from "../../utils/cn.js";
 const STATUS_CONFIG = {
   pending: {
     label: "Por analisar",
-    badgeClass: "bg-[#E4E5EA] text-[#292D35]",
-    dotClass: "bg-[#707987]",
+    badgeClass: "bg-bg-disabled-emphasis text-fg-primary",
+    dotClass: "bg-border-control",
   },
   analysis: {
     label: "Em análise",
-    badgeClass: "bg-[#FEF3C7] text-[#7A4D00]",
-    dotClass: "bg-[#F59E0B]",
+    badgeClass: "bg-tone-warning-bg text-tone-warning-fg",
+    dotClass: "bg-tone-warning-solid",
   },
   approved: {
     label: "Aprovado",
-    badgeClass: "bg-[#E0F2FE] text-[#0369A1]",
-    dotClass: "bg-[#0284C7]",
+    badgeClass: "bg-tone-info-bg text-tone-info-fg",
+    dotClass: "bg-tone-info-solid",
   },
   planned: {
     label: "Planeado",
-    badgeClass: "bg-[#EDE9FE] text-[#5B21B6]",
-    dotClass: "bg-[#7C3AED]",
+    badgeClass: "bg-tone-accent-bg text-tone-accent-fg",
+    dotClass: "bg-tone-accent-solid",
   },
   development: {
     label: "Em desenvolvimento",
-    badgeClass: "bg-[#EDE9FE] text-[#5B21B6]",
-    dotClass: "bg-[#8B5CF6]",
+    badgeClass: "bg-tone-accent-bg text-tone-accent-fg",
+    dotClass: "bg-tone-accent-solid",
   },
   complete: {
     label: "Concluído",
-    badgeClass: "bg-[#DCFCE7] text-[#166534]",
-    dotClass: "bg-[#22C55E]",
+    badgeClass: "bg-tone-success-bg text-tone-success-fg",
+    dotClass: "bg-tone-success-solid",
   },
   rejected: {
     label: "Rejeitado",
-    badgeClass: "bg-[#FEE2E2] text-[#DC2626]",
-    dotClass: "bg-[#EF4444]",
+    badgeClass: "bg-tone-danger-bg text-tone-danger-fg",
+    dotClass: "bg-tone-danger-solid",
   },
 };
 

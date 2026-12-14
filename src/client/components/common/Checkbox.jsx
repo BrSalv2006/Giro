@@ -76,7 +76,7 @@ export const Checkbox = React.forwardRef(function Checkbox(
               !isCheckedOrIndeterminate &&
                 !hasError &&
                 "bg-bg-surface border border-border-control group-hover:border-border-control-hover",
-              // Estado marcado ou indeterminado (#B93826)
+              // Estado marcado ou indeterminado
               isCheckedOrIndeterminate &&
                 !hasError &&
                 "bg-brand-action border border-brand-action text-white",

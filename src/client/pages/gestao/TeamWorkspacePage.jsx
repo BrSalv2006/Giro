@@ -12,7 +12,7 @@ import {
   Clock,
 } from "lucide-react";
 import { Avatar, Button, StatusBadge } from "../../components/common";
-import { formatShortDate } from "../../components/common/SprintTimelineStrip.jsx";
+import { formatShortDate } from "../../data/normalizers.js";
 import { useAuth, ROLES, getRoleLabel } from "../../context/AuthContext.jsx";
 import { useData } from "../../context/DataContext.jsx";
 import { cn } from "../../utils/cn.js";
@@ -193,7 +193,7 @@ export function TeamWorkspacePage() {
             <h1 className="text-2xl lg:text-3xl font-bold text-fg-primary tracking-tight">
               Team Workspace
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-selection text-brand-action border border-[#F8C1B7]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-selection text-brand-action border border-brand-border">
               <Users className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{teamMembers.length} membros internos</span>
             </span>
@@ -251,7 +251,7 @@ export function TeamWorkspacePage() {
               <span
                 className={cn(
                   "font-semibold",
-                  sprintMetrics.isOverCapacity ? "text-[#DC2626]" : "text-fg-secondary",
+                  sprintMetrics.isOverCapacity ? "text-tone-danger-fg" : "text-fg-secondary",
                 )}
               >
                 Capacidade máx.: {sprintMetrics.capacityMax} SP
@@ -271,13 +271,13 @@ export function TeamWorkspacePage() {
                 <button
                   type="button"
                   onClick={() => setActiveChannelId("bloqueios")}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-selection border border-[#F8C1B7] text-brand-action font-semibold hover:bg-[#FCD2C9] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-selection border border-brand-border text-brand-action font-semibold hover:bg-brand-selection-hover transition-colors cursor-pointer"
                 >
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>{sprintMetrics.blockedCount} bloqueio(s) ativo(s) — ver #bloqueios</span>
                 </button>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#DCFCE7] border border-[#BBF7D0] text-[#166534] font-semibold">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-tone-success-bg border border-tone-success-border text-tone-success-fg font-semibold">
                   <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Fluxo sem bloqueios ativos</span>
                 </span>
@@ -293,7 +293,7 @@ export function TeamWorkspacePage() {
         </section>
 
         {/* Card: Próximo Ritual Scrum */}
-        <section className="lg:col-span-5 bg-gradient-to-br from-[#FFE3DC]/65 via-white to-[#EDE9FE]/55 dark:from-[#3A1D19] dark:via-[#181B22] dark:to-[#2E1F4D] border border-[#F8C1B7] dark:border-[#7B2118] rounded-2xl p-5 shadow-xs flex flex-col justify-between space-y-4">
+        <section className="lg:col-span-5 bg-gradient-to-br from-brand-selection/65 via-bg-surface to-tone-accent-bg/55 border border-brand-border rounded-2xl p-5 shadow-xs flex flex-col justify-between space-y-4">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-brand-action">
@@ -356,7 +356,7 @@ export function TeamWorkspacePage() {
                       className={cn(
                         "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer",
                         isActive
-                          ? "bg-brand-selection text-brand-action font-semibold border border-[#F8C1B7]"
+                          ? "bg-brand-selection text-brand-action font-semibold border border-brand-border"
                           : "bg-bg-page text-fg-secondary hover:text-fg-primary border border-transparent",
                       )}
                     >
@@ -480,7 +480,7 @@ export function TeamWorkspacePage() {
                     key={act.id}
                     type="button"
                     onClick={() => navigate(act.route)}
-                    className="p-3.5 rounded-xl border border-border-subtle bg-bg-page/50 hover:bg-brand-selection/25 hover:border-[#F8C1B7] transition-all text-left space-y-1.5 cursor-pointer"
+                    className="p-3.5 rounded-xl border border-border-subtle bg-bg-page/50 hover:bg-brand-selection/25 hover:border-brand-border transition-all text-left space-y-1.5 cursor-pointer"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-bg-surface border border-border-subtle text-brand-action">

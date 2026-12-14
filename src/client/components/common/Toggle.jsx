@@ -12,6 +12,7 @@ export function Toggle({
   size = "md",
   disabled = false,
   id: idProp,
+  ariaLabel,
   className,
   containerClassName,
   ...props
@@ -75,6 +76,9 @@ export function Toggle({
         id={toggleId}
         aria-checked={isChecked}
         aria-disabled={disabled}
+        aria-label={
+          ariaLabel || props["aria-label"] || (typeof label === "string" ? label : undefined)
+        }
         aria-describedby={subText ? descId : undefined}
         disabled={disabled}
         onClick={handleToggle}

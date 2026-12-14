@@ -45,11 +45,7 @@ function assertSugestao(corpo, idPedido) {
   assert.ok(typeof corpo.justificacao === "string" && corpo.justificacao.length > 0);
 }
 
-/**
- * Simula o Gemini só para os pedidos ao Gemini; os restantes fetch (os do teste para o servidor local) passam
- * normalmente. Define uma chave falsa e repõe tudo no fim do teste.
- * Usa `gemini.responder(fn)` para escolher o que o Gemini "responde" (ou lança) em cada cenário.
- */
+// Simula o Gemini apenas para pedidos ao Gemini; restantes fetch passam para o servidor local e usa gemini.responder(fn) por cenário.
 function simularGemini(_t) {
   const fetchOriginal = globalThis.fetch;
   const chamadas = [];

@@ -30,7 +30,7 @@ function HighlightText({ text = "", query = "" }) {
         part.toLowerCase() === query.toLowerCase() ? (
           <mark
             key={key}
-            className="bg-[#FFE3DC] text-brand-action font-semibold rounded-xs px-0.5"
+            className="bg-brand-selection text-brand-action font-semibold rounded-xs px-0.5"
           >
             {part}
           </mark>
@@ -264,7 +264,7 @@ export function AdvancedSearchPage() {
               key={suggestion}
               type="button"
               onClick={() => handlePillQuery(suggestion)}
-              className="px-2.5 py-1 rounded-md bg-bg-page hover:bg-[#FFE3DC] text-fg-primary hover:text-brand-action border border-border-subtle transition-colors cursor-pointer text-xs"
+              className="px-2.5 py-1 rounded-md bg-bg-page hover:bg-brand-selection text-fg-primary hover:text-brand-action border border-border-subtle transition-colors cursor-pointer text-xs"
             >
               {suggestion}
             </button>
@@ -287,7 +287,7 @@ export function AdvancedSearchPage() {
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   selectedCategory === cat.id
-                    ? "bg-[#FFE3DC] text-brand-action font-semibold ring-1 ring-[#F8C1B7]"
+                    ? "bg-brand-selection text-brand-action font-semibold ring-1 ring-[#F8C1B7]"
                     : "bg-bg-page text-fg-secondary hover:text-fg-primary"
                 }`}
               >
@@ -393,7 +393,7 @@ export function AdvancedSearchPage() {
                     <span
                       className={`text-[11px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider ${
                         isPedido
-                          ? "bg-[#FFE3DC] text-brand-action"
+                          ? "bg-brand-selection text-brand-action"
                           : isStory
                             ? "bg-[#EDE9FE] text-[#5B21B6]"
                             : isNotif
@@ -413,7 +413,7 @@ export function AdvancedSearchPage() {
                   <div className="flex items-center gap-3">
                     {item.status && <StatusBadge status={item.status} />}
                     {item.votes !== undefined && (
-                      <span className="text-xs font-semibold text-brand-action bg-[#FFE3DC] px-2 py-0.5 rounded">
+                      <span className="text-xs font-semibold text-brand-action bg-brand-selection px-2 py-0.5 rounded">
                         ▲ {item.votes} votos
                       </span>
                     )}

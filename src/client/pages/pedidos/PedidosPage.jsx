@@ -220,7 +220,7 @@ export function PedidosPage() {
             onClick={() => setSelectedCategory("ALL")}
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
               selectedCategory === "ALL"
-                ? "bg-fg-primary text-white"
+                ? "bg-fg-primary text-bg-surface"
                 : "bg-bg-surface text-fg-secondary border border-border-subtle hover:bg-bg-page"
             }`}
           >
@@ -232,7 +232,7 @@ export function PedidosPage() {
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
               selectedCategory === "BUG"
                 ? "bg-[#DC2626] text-white"
-                : "bg-bg-surface text-[#DC2626] border border-[#FECACA] hover:bg-[#FEE2E2]/50"
+                : "bg-bg-surface text-[#DC2626] dark:text-[#FCA5A5] border border-[#FECACA] dark:border-[#7F1D1D] hover:bg-[#FEE2E2]/50 dark:hover:bg-[#7F1D1D]/30"
             }`}
           >
             Bug ({counts.bugs})
@@ -243,7 +243,7 @@ export function PedidosPage() {
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
               selectedCategory === "MELHORIA"
                 ? "bg-[#0369A1] text-white"
-                : "bg-bg-surface text-[#0369A1] border border-[#BAE6FD] hover:bg-[#E0F2FE]/50"
+                : "bg-bg-surface text-[#0369A1] dark:text-[#7DD3FC] border border-[#BAE6FD] dark:border-[#075985] hover:bg-[#E0F2FE]/50 dark:hover:bg-[#075985]/30"
             }`}
           >
             Melhoria ({counts.melhorias})
@@ -254,7 +254,7 @@ export function PedidosPage() {
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
               selectedCategory === "NOVA_FUNCIONALIDADE"
                 ? "bg-[#15803D] text-white"
-                : "bg-bg-surface text-[#15803D] border border-[#BBF7D0] hover:bg-[#DCFCE7]/50"
+                : "bg-bg-surface text-[#15803D] dark:text-[#86EFAC] border border-[#BBF7D0] dark:border-[#166534] hover:bg-[#DCFCE7]/50 dark:hover:bg-[#166534]/30"
             }`}
           >
             Nova Funcionalidade ({counts.novas})

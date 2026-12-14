@@ -322,7 +322,7 @@ test("US09 #2 (extra) — desativar uma conta bloqueia também os tokens já emi
   );
 });
 
-test("US09 #3 (parcial) — matriz de leitura por papel: o que cada papel pode listar (a escrita pelos routers genéricos fica pendente)", async (t) => {
+test("US09 #3 — matriz de leitura por papel: o que cada papel pode listar", async (t) => {
   const { base } = await startApp(t);
   const utilizadores = await createRoleUsers(base);
 
@@ -345,7 +345,7 @@ test("US09 #3 (parcial) — matriz de leitura por papel: o que cada papel pode l
   }
 });
 
-test("US09 #3 (parcial) — matriz de escrita por papel nas rotas de domínio (quem não tem privilégio recebe 403)", async (t) => {
+test("US09 #3 — matriz de escrita por papel nas rotas de domínio e routers genéricos (quem não tem privilégio recebe 403)", async (t) => {
   const { base } = await startApp(t);
   const utilizadores = await createRoleUsers(base);
 
@@ -362,7 +362,13 @@ test("US09 #3 (parcial) — matriz de escrita por papel nas rotas de domínio (q
       caminho: `${PEDIDOS}/${UUID_INEXISTENTE}/ia-priorizacao`,
       permitidos: TRIAGEM,
     },
+    { metodo: "POST", caminho: "/api/v1/notifications", permitidos: TODOS },
+    { metodo: "POST", caminho: "/api/v1/analytics", permitidos: ["P05"] },
+    { metodo: "PATCH", caminho: `/api/v1/analytics/${UUID_INEXISTENTE}`, permitidos: ["P05"] },
+    { metodo: "DELETE", caminho: `/api/v1/analytics/${UUID_INEXISTENTE}`, permitidos: ["P05"] },
+    { metodo: "POST", caminho: "/api/v1/users", permitidos: ["P05"] },
     { metodo: "PATCH", caminho: `${USERS}/${UUID_INEXISTENTE}`, permitidos: ["P05"] },
+    { metodo: "DELETE", caminho: `${USERS}/${UUID_INEXISTENTE}`, permitidos: ["P05"] },
   ];
   for (const { metodo, caminho, permitidos } of escrita) {
     const corpo = metodo === "DELETE" ? undefined : {};

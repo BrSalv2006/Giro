@@ -92,7 +92,8 @@ export function NotificationItem({
         "bg-bg-surface border-border-subtle hover:border-border-control/60 hover:shadow-xs",
         isCompact ? "p-2.5 gap-2" : "p-3.5 gap-3",
         // Destaque visual para notificação não lida
-        !read && "bg-blue-50/20 border-l-4 border-l-[#005FCC]",
+        !read &&
+          "bg-blue-50/20 dark:bg-blue-950/30 border-l-4 border-l-[#005FCC] dark:border-l-[#60A5FA]",
         read && "opacity-80 hover:opacity-100",
         (onClick || !read) && "cursor-pointer",
         className,

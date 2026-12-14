@@ -42,7 +42,7 @@ async function criarDependencia(base, token, tipoDependencia, origem, destino) {
   return res.body;
 }
 
-test("US07 #1 (parcial) — cria release com marco crítico e rejeita datas inválidas (datas iguais: pendente)", async (t) => {
+test("US07 #1 — cria release com marco crítico e rejeita datas inválidas e iguais", async (t) => {
   const { base } = await startApp(t);
   const pm = await createUser(base, "P02");
   const cliente = await createUser(base, "P04");
@@ -81,6 +81,11 @@ test("US07 #1 (parcial) — cria release com marco crítico e rejeita datas inv�
     "dataFim anterior a dataInicio": {
       tituloRelease: "X",
       dataInicio: "2026-12-31",
+      dataFim: "2026-12-01",
+    },
+    "datas iguais": {
+      tituloRelease: "X",
+      dataInicio: "2026-12-01",
       dataFim: "2026-12-01",
     },
     "sem título": { dataInicio: "2026-12-01", dataFim: "2026-12-31" },

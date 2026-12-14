@@ -275,7 +275,7 @@ export function NewFeatureModal() {
                                   "inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer",
                                   hasVoted
                                     ? "bg-brand-action text-white border-brand-action"
-                                    : "bg-bg-surface text-brand-action border-[#F8C1B7] hover:bg-[#FFE3DC]",
+                                    : "bg-bg-surface text-brand-action border-[#F8C1B7] hover:bg-brand-selection",
                                 )}
                               >
                                 <ArrowUp className="w-3 h-3" aria-hidden="true" />
